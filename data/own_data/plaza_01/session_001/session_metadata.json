@@ -1,13 +1,53 @@
 {
   "site_id": "PLAZA_01",
   "session_id": "session_001",
-  "status": "placeholder",
-  "note": "Chưa có video plaza tự quay. Thư mục raw/ hiện trống.",
-  "instructions": [
-    "Quay 1-3 video 3-5 phút, góc cao nhìn xuống lối đi/sân.",
-    "Đặt vào raw/ với tên cam01.mp4, cam02.mp4, ...",
-    "Cập nhật session_metadata.json với thời gian, vị trí camera, điều kiện ánh sáng.",
-    "Sau đó annotation: zones.yaml (polygon), lines.yaml (virtual line), zone_occupancy.csv (đếm mỗi 30s)."
+  "status": "ready",
+  "recorded_at": null,
+  "duration_seconds": 2099.6,
+  "location_description": "Quảng trường - 3 camera góc cao",
+  "weather": null,
+  "cameras": [
+    {
+      "camera_id": "CAM01",
+      "file": "raw/cam01.mp4",
+      "description": "Góc Tây Bắc",
+      "position": "Góc Tây Bắc, nhìn vào quảng trường",
+      "resolution": "1920x1080",
+      "fps": 59.94,
+      "frames": 125851,
+      "duration_seconds": 2099.6,
+      "notes": "Camera chính - quan sát lối phía Tây Bắc"
+    },
+    {
+      "camera_id": "CAM02",
+      "file": "raw/cam02.mp4",
+      "description": "Rìa phía Nam",
+      "position": "Rìa phía Nam, nhìn vào quảng trường",
+      "resolution": "1920x1080",
+      "fps": 59.94,
+      "frames": 125851,
+      "duration_seconds": 2099.6,
+      "notes": "Camera phía Nam - quan sát lối phía Nam"
+    },
+    {
+      "camera_id": "CAM03",
+      "file": "raw/cam03.mp4",
+      "description": "Góc Tây Nam",
+      "position": "Góc Tây Nam, nhìn vào quảng trường",
+      "resolution": "1920x1080",
+      "fps": 59.94,
+      "frames": 125864,
+      "duration_seconds": 2099.8,
+      "notes": "Camera góc Tây Nam - quan sát vùng giao giữa lối Tây và lối Nam"
+    }
   ],
-  "not_plaza_hint": "Video ghép từ MOT20 nằm ở data/raw/mot20_stitched.mp4, chỉ dùng test pipeline."
+  "sync_note": "Ba camera dài gần bằng nhau (~35 phút). Cam01 và Cam02 trùng số frame -> có thể cùng nguồn quay liên tục; Cam03 lệch 13 frame ở cuối.",
+  "consent_note": "CHƯA GHI: cần bổ sung xác nhận cho phép ghi hình tại địa điểm và sự đồng ý của người xuất hiện trong khung.",
+  "annotation_status": "pending",
+  "annotation_todo": [
+    "Vẽ zone polygon trên frame trích từ mỗi camera -> configs/geometry.yaml",
+    "Vẽ virtual line cho mỗi lối đi (CAM01, CAM02, CAM03)",
+    "Đếm occupancy thủ công mỗi 30s -> annotations/zone_occupancy_gt.csv",
+    "Đo diện tích thực (m2) của zone để tính density"
+  ]
 }

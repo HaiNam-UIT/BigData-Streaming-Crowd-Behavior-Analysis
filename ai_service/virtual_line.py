@@ -374,6 +374,37 @@ def zone_occupancy(
 # --------------------------------------------------------------------------- config
 
 
+def validate_geometry_bounds(
+    lines: Sequence[VirtualLine],
+    zones: Sequence[Zone],
+    frame_width: int,
+    frame_height: int,
+) -> list[str]:
+    """Cảnh báo geometry vượt khung hình (lỗi hay gặp khi vẽ trên ảnh khác kích thước).
+
+    Trả về danh sách message cảnh báo; rỗng nếu mọi toạ độ nằm trong frame.
+    """
+    warnings: list[str] = []
+
+    def _check(name: str, pts: list[tuple[float, float]]) -> None:
+        xs = [p[0] for p in pts]
+        ys = [p[1] for p in pts]
+        if min(xs) < 0 or max(xs) > frame_width:
+            warnings.append(
+                f"{name}: x=[{min(xs):.0f},{max(xs):.0f}] vượt frame width={frame_width}"
+            )
+        if min(ys) < 0 or max(ys) > frame_height:
+            warnings.append(
+                f"{name}: y=[{min(ys):.0f},{max(ys):.0f}] vượt frame height={frame_height}"
+            )
+
+    for ln in lines:
+        _check(f"line {ln.line_id}", [(ln.x1, ln.y1), (ln.x2, ln.y2)])
+    for z in zones:
+        _check(f"zone {z.zone_id}", list(z.polygon))
+    return warnings
+
+
 def load_lines_from_dict(data: dict) -> list[VirtualLine]:
     """Tạo danh sách VirtualLine từ config YAML đã parse."""
     out: list[VirtualLine] = []

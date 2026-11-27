@@ -17,7 +17,8 @@ paths:
 
 video:
   # FPS lấy mẫu để inference; -1 = giữ nguyên fps gốc
-  sample_fps: 5.0
+  # Plaza quay 59.94fps -> 10fps đủ mượt cho người đi bộ, vẫn nhanh hơn realtime
+  sample_fps: 10.0
   # Resize chiều rộng trước khi detect (giữ tỉ lệ); 0 = giữ nguyên
   resize_width: 960
   # Bỏ qua frame đầu (giây) để tránh logo/black frame

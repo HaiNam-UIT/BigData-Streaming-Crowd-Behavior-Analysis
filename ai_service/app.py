@@ -56,6 +56,7 @@ from ai_service.virtual_line import (  # noqa: E402
     count_crossings,
     load_lines_from_dict,
     load_zones_from_dict,
+    validate_geometry_bounds,
     zone_occupancy,
 )
 
@@ -590,6 +591,18 @@ def _write_geometry_outputs(
     all_zones: list[Zone] = load_zones_from_dict(geometry)
     cam_lines = [ln for ln in all_lines if ln.camera_id in (camera_id, "*")]
     cam_zones = [z for z in all_zones if z.camera_id in (camera_id, "*")]
+
+    # Kiểm tra toạ độ có nằm trong frame không (lỗi hay gặp khi vẽ sai khung hình)
+    if cam_lines or cam_zones:
+        fh = int(tracking_df["frame_height"].iloc[0]) if "frame_height" in tracking_df else 0
+        fw = int(tracking_df["frame_width"].iloc[0]) if "frame_width" in tracking_df else 0
+        if fw and fh:
+            for msg in validate_geometry_bounds(cam_lines, cam_zones, fw, fh):
+                logger.warning(
+                    "GEOMETRY NGOÀI KHUNG HÌNH (%dx%d): %s -> shape này sẽ không sinh event. "
+                    "Vẽ lại bằng scripts/draw_geometry.py trên frame %dx%d.",
+                    fw, fh, msg, fw, fh,
+                )
 
     # ---- line crossings
     if cam_lines:
