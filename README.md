@@ -1,287 +1,98 @@
-# SE363 - Multi-Camera Plaza Crowd Streaming
+# SE363 · Phân tích đám đông đa camera tại quảng trường
 
-Nền tảng phân tích mật độ và luồng di chuyển người tại quảng trường từ video đa camera,
-tổng hợp bằng Kafka + Spark Structured Streaming và dự báo occupancy/flow.
+Hệ thống hiện phát lại 7 video Plaza theo timeline chung, phát hiện người bằng YOLO11n,
+theo dõi bằng ByteTrack và đo số người trong vùng cùng lưu lượng qua vạch.
+Bản hiện tại xử lý lần lượt từng camera. Mục tiêu GD3 là xử lý đồng thời qua Kafka và Spark.
 
-Thiết kế đầy đủ: [PROJECT_DESIGN_AND_DATA.md](PROJECT_DESIGN_AND_DATA.md).
+**Đang làm GD1** · Gán nhãn 210 ảnh và 21 video. Có thể bắt đầu **GD2.1** song song
+bằng cách tách YOLO dùng chung cho dòng lệnh và API.
 
-## Trạng thái hiện tại (cập nhật 12/2026)
+## Bắt đầu
 
-| Phase | Nội dung | Trạng thái |
-|---|---|---|
-| P1 | Environment setup | ✅ `.venv` Python 3.11 + ultralytics/opencv/lapx |
-| P2 | Single-camera prototype (detect + track + motion + line + zone) | ✅ Hoàn thành |
-| P3 | Đánh giá AI trên MOT20 | ✅ MOTA 39.8% / 6.8%, chi tiết ở [evaluation/RESULTS_MOT20.md](evaluation/RESULTS_MOT20.md) |
-| P4 | Thu thập dữ liệu plaza (7 camera) | ✅ Đã quay + nén 10fps |
-| P4 | Annotation zone/line | 🔶 7 zone, 7 boundary và 7 flow đã chạy thử trên 21 đoạn, cần đối chiếu nhãn thủ công |
-| P4 | Ground truth occupancy | ⬜ Chưa đếm |
-| P5 | Multi-camera aggregation | ⬜ |
-| P6 | Kafka + Spark Streaming | ⬜ |
-| P7 | Forecasting | ⬜ |
-| P8 | Dashboard | ⬜ |
-| P9 | Evaluation tổng hợp | 🔶 Script đánh giá tracker đã có |
-
-## Dữ liệu hiện có
-
-| Dataset | Vị trí | Quy mô |
-|---|---|---|
-| MOT20 train (4 sequence) | `data/public/MOT20/train/` | Có ground truth tracking |
-| Plaza 7 camera | `data/own_data/plaza_01/session_001/processed/` | 7 × 35 phút, 1920×1080 @ 10fps |
-
-Video plaza đã được nén từ 60fps xuống 10fps (ffmpeg, CRF 26) để giảm dung lượng
-từ 54 GB xuống 4.6 GB. AI chỉ dùng 10fps nên không mất thông tin.
-
-### Đồng bộ thời gian khi phát lại Plaza
-
-Lệnh `python -m ai_service.app --all-cameras` dùng cấu hình `timeline` trong
-[`producer/video_sources.yaml`](producer/video_sources.yaml) cho các tệp Plaza đã hiệu chỉnh.
-Mốc 1970-01-01 UTC biểu diễn giây 0 của phiên phát lại, không phải giờ quay.
-Ghép sự kiện theo `timestamp`. Cột `frame_id` vẫn là chỉ số gốc để mở lại video.
-`--skip-seconds` tính theo đồng hồ chung. Video khác truyền qua `--source` không dùng các độ lệch này.
-
-Ở 10 FPS, phiên chung có 20.983 mốc từ 0 đến 2.098,2 giây. Với mốc k,
-CAM03 lấy frame k+2, CAM04 lấy k+3, CAM01/02/05/06 lấy k.
-CAM07 lấy k đến hết 8377, thiếu hình tại k=8378, rồi lấy k+11 từ k=8379.
-Video có chú thích hiển thị `NO FRAME` tại mốc thiếu. Khi tổng hợp dữ liệu,
-phân biệt camera thiếu hình với camera có hình và không có người.
-Đây là kết quả ước lượng từ hình ảnh. CAM06 có độ tin cậy thấp hơn trong đoạn đầu.
-
-### Sơ đồ bố trí 7 camera tại quảng trường
-
-Mỗi dấu ● biểu thị vị trí một camera. Phía trên sơ đồ là hướng Bắc.
-Sơ đồ chỉ thể hiện vị trí tương đối, không theo tỷ lệ thực tế.
-
-```text
-                      Bắc
-                       ↑
-┌──────────────────────────────────────────────┐
-│                                              │
-│   ● CAM02                                    │
-│                                              │
-│                                  CAM03 ●     │
-│                                              │
-│   ● CAM05                                    │
-│                                              │
-│                                      CAM07 ● │
-│                                              │
-│                                              │
-│   CAM06 ●                      ● CAM01       │
-│                                              │
-│                            ● CAM04           │
-└──────────────────────────────────────────────┘
-```
-
-| Camera | Zone | Hướng |
-|---|---|---|
-| CAM01 | `Z_E` | Đông |
-| CAM02 | `Z_N` | Bắc |
-| CAM03 | `Z_NE` | Bắc-Đông |
-| CAM04 | `Z_S` | Nam |
-| CAM05 | `Z_W` | Tây |
-| CAM06 | `Z_SW` | Tây-Nam |
-| CAM07 | `Z_SE` | Đông-Nam |
-
-Thiếu camera trung tâm (`Z_C`) → không chứng minh được route xuyên tâm (xem §7.3 thiết kế).
-
-## Yêu cầu hệ thống
-
-- Windows 10/11 + PowerShell
-- Python **3.11** (`py -3.11`) — ổn định nhất cho ultralytics trên Windows
-- ffmpeg (để nén video; `winget install ffmpeg`)
-- GPU tùy chọn: RTX 3050 (torch mặc định CPU, xem mục CUDA)
-- Không cần Docker cho P2–P5
-
-## Cài đặt
-
-```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -U pip
-python -m pip install -r ai_service\requirements.txt
-python -m pip install motmetrics jsonschema pytest
-python scripts\check_env.py
-```
-
-Nếu PowerShell chặn `Activate.ps1`:
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-```
-
-### Bật CUDA (tùy chọn)
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install --force-reinstall torch torchvision `
-  --index-url https://download.pytorch.org/whl/cu124
-```
-
-## Chạy pipeline
-
-### Video plaza (7 camera)
-
-```powershell
-# Smoke test
-.\.venv\Scripts\python.exe -m ai_service.app --all-cameras --no-video --limit-seconds 30
-
-# Chạy full (khoảng 1 giờ/camera trên CPU)
-.\.venv\Scripts\python.exe -m ai_service.app --all-cameras --no-video
-```
-
-### MOT20 (có ground truth để đánh giá)
-
-```powershell
-.\.venv\Scripts\python.exe -m ai_service.app `
-  --source data\public\MOT20\train\MOT20-02 `
-  --camera-id CAM_MOT02 --no-video
-
-.\.venv\Scripts\python.exe -m evaluation.evaluate_tracking `
-  --pred artifacts\runs\<run_id>\CAM_MOT02\tracking_results.csv `
-  --seq  data\public\MOT20\train\MOT20-02
-```
-
-Chi tiết đánh giá: [evaluation/README.md](evaluation/README.md).
-
-## Output (`artifacts/runs/<run_id>/<CAMERA>/`)
-
-| File | Nội dung |
+| Nhu cầu | Tài liệu |
 |---|---|
-| `tracking_results.csv` | Mỗi detection: frame, track_id, bbox, conf, center, bottom_center |
-| `camera_metrics.csv` | Window 10s: unique_tracks, person_count avg/max |
-| `motion_metrics.csv` | F03: mỗi track có speed, bearing, direction, path_length |
-| `motion_directions.csv` | F03: phân bố 8 hướng |
-| `line_crossings.csv` | Qua cạnh vùng được giám sát (`boundary`), theo `zone_id` và chiều `IN/OUT` |
-| `flow_crossings.csv` | Qua lối đi (`flow`), theo `line_id` và chiều `FORWARD/REVERSE` |
-| `zone_occupancy.csv` | F05: occupancy/density theo zone mỗi 60s |
-| `run_metadata.json` | Cấu hình, thống kê, FPS xử lý |
+| Cài môi trường, chạy thử, xem CSV và đánh giá MOT20 | [Chạy dự án trên Windows](docs/chay-du-an.md) |
+| Đếm người trên ảnh, ghi lượt qua vạch đỏ và vàng | [Gán nhãn bằng Streamlit](docs/gan-nhan.md) |
+| Tra sơ đồ 7 camera, timeline và cách vẽ zone/line | [Camera và vùng đếm](docs/camera.md) |
+| Xem kiến trúc, đầu ra và cách kiểm tra từng giai đoạn | [Triển khai và nghiệm thu](docs/trien-khai.md) |
+| Tra phạm vi MVP, dữ liệu và yêu cầu SE363 | [Thiết kế tổng thể](PROJECT_DESIGN_AND_DATA.md) |
 
-## Công cụ annotation geometry
-
-Cần trước khi AI sinh được line/zone:
+Khi đã có `.venv`, các thư viện và bộ mẫu `gt_v1`, chạy từ thư mục gốc rồi mở
+[ứng dụng gán nhãn](http://127.0.0.1:8501).
 
 ```powershell
-# 1. Trích 1 frame + lưới toạ độ cho mỗi camera
-.\.venv\Scripts\python.exe scripts\extract_frames.py
-
-# 2. Vẽ zone + line bằng chuột (mỗi camera ~5 phút)
-.\.venv\Scripts\python.exe scripts\draw_geometry.py --camera CAM01
-
-# Hoặc để script tự đề xuất line từ dữ liệu người thật
-.\.venv\Scripts\python.exe scripts\auto_geometry.py --run <run_id> --report
+.\.venv\Scripts\python.exe -m streamlit run annotation/app.py --server.address 127.0.0.1 --server.port 8501
 ```
 
-**Phím trong draw_geometry:**
+<a id="roadmap"></a>
 
-| Phím | Tác dụng |
-|---|---|
-| `L-click` | Thêm điểm |
-| `R-click` | Xoá điểm cuối |
-| `z` | Đổi mode ZONE ↔ LINE |
-| `f` | Chọn loại đường mới, đỏ cho boundary hoặc vàng cho flow |
-| `c` | Chốt shape (giữ cửa sổ mở) |
-| `x` | Xoá shape cuối vừa chốt |
-| `r` | Reset điểm đang vẽ |
-| `i` | Đảo hướng mũi tên IN hoặc FORWARD trước khi chốt line |
-| `s` | Lưu file (giữ cửa sổ mở) |
-| `q` | Lưu + thoát |
+## Checklist triển khai
 
-Toạ độ lưu theo pixel của **frame sau resize** (`resize_width: 960` → frame 960×540).
+[GD1](#gd1) · [GD2](#gd2) · [GD3](#gd3) · [GD4](#gd4) · [GD5](#gd5) · [GD6](#gd6)
 
-Mỗi camera có một polygon xanh, một đường đỏ dọc cạnh vùng và một đường vàng
-cắt ngang luồng người. Mũi tên đỏ chỉ hướng IN vào polygon, mũi tên vàng
-chỉ chiều quy ước FORWARD. Chiều ngược lại lần lượt là OUT và REVERSE.
-Một người có thể qua cả hai đường. Tính riêng từng loại, không cộng thành tổng số người.
-Occupancy tính trực tiếp từ điểm giữa đáy khung nhận diện trong polygon, kể cả frame trống.
-Một cạnh chỉ đo phần biên được quan sát. Chưa gán `edge_id` cho các tuyến liên camera.
+Đánh dấu `[x]` khi đã kiểm tra xong. Gắn kết quả hoặc báo cáo bên cạnh công việc tương ứng.
+GD1–GD6 là thứ tự triển khai của nhóm. Mã P1–P9 dùng để tra cứu trong [bảng đối chiếu](docs/trien-khai.md).
 
-Cấu hình cũ thiếu `line_type` được đọc là `boundary`. Lệnh `auto_geometry.py --apply`
-chỉ cập nhật flow chính `F_<camera>_01`. Kiểm tra lại chiều quy ước sau khi vẽ.
+<a id="gd1"></a>
 
-Chạy mẫu 20 giây ở phút 8, 17 và 32 trên cả 7 camera bằng PowerShell.
-Mỗi lần chạy khởi tạo lại tracker, nên chỉ so sánh ID trong cùng camera và đoạn.
+### GD1 · Chuẩn bị dữ liệu và đánh giá thị giác máy tính
 
-```powershell
-foreach ($offset in 480, 1020, 1920) {
-    .\.venv\Scripts\python.exe -m ai_service.app --all-cameras --skip-seconds $offset --limit-seconds 20 --run-id "sample_$offset" --no-video
-}
-```
+- [x] **GD1.1** Chuẩn bị môi trường Python và 7 video Plaza khoảng 35 phút ở 10 FPS.
+- [x] **GD1.2** Đồng bộ phát lại, xử lý đoạn lỗi CAM07 và đối chiếu CAM06 tại bốn mốc. [Giới hạn phép đo](docs/camera.md).
+- [x] **GD1.3** Chạy YOLO11n, ByteTrack và trích xuất hướng, tốc độ, quỹ đạo từng camera.
+- [x] **GD1.4** Cấu hình 7 zone, 7 boundary line và 7 flow line. Kiểm thử mất dấu và đếm lặp trên cả phiên.
+- [x] **GD1.5** Đánh giá tracking trên [MOT20-02 và MOT20-05](evaluation/RESULTS_MOT20.md).
+- [x] **GD1.6** Trích 210 ảnh, 21 clip và xây [công cụ gán nhãn](annotation/app.py).
+- [ ] **GD1.7** Xác nhận hướng IN/OUT thực tế của CAM01, CAM03, CAM05 và CAM06.
+- [ ] **GD1.8** Đếm 30 ảnh mỗi camera, xử lý các ảnh chưa xác định trong `zone_occupancy_gt.csv`.
+- [ ] **GD1.9** Rà soát 3 clip mỗi camera, ghi lượt qua vạch và xác nhận cả clip có 0 lượt.
+- [ ] **GD1.10** Tách mẫu chỉnh ngưỡng và kiểm thử. Lập báo cáo MAE/RMSE cho occupancy, precision/recall/F1 cho crossing.
 
-Bỏ `--no-video` để xuất video có khung nhận diện và cả hai đường. Khi đối chiếu
-các file phát lại, dùng `frame_id` và FPS nguồn để tìm thời điểm trong video.
+<a id="gd2"></a>
 
-## Cấu trúc repo
+### GD2 · Triển khai Served AI bằng FastAPI
 
-```
-ai_service/
-├── preprocessing.py    đọc video file / RTSP / thư mục ảnh MOT
-├── app.py              pipeline chính: detect → track → motion → line → zone
-├── motion_features.py  F03: hướng, tốc độ, quỹ đạo
-├── virtual_line.py     F04/F05: line crossing + zone occupancy
-└── crowd_counter.py    (chưa làm — counting model riêng P3 mở rộng)
+- [ ] **GD2.1** Tách detector khỏi `ai_service/app.py`. Lưu kết quả đối chiếu trên cùng bộ frame.
+- [ ] **GD2.2** Nạp YOLO một lần khi khởi động, hỗ trợ CPU/GPU và kiểm tra `/health`.
+- [ ] **GD2.3** Xây `/detect` và `/detect/batch`. Kiểm thử ảnh trống, ảnh lỗi và batch trộn nhiều camera.
+- [ ] **GD2.4** Xuất `/metrics`, so sánh API với CLI và đo p50/p95, throughput, hàng đợi ở tải mục tiêu 70 FPS.
 
-producer/
-├── video_sources.yaml  7 camera + topology edge_map
-└── camera_producer.py  (chưa làm — Kafka producer, P6)
+<a id="gd3"></a>
 
-streaming/
-├── crowd_stream_job.py (chưa làm — Spark Structured Streaming, P6)
-└── rules.py            (chưa làm — Spark rules)
+### GD3 · Kafka, Spark Structured Streaming và lưu trữ
 
-evaluation/
-├── evaluate_tracking.py  MOTA/IDF1/IDP/IDR + MAE/RMSE
-├── RESULTS_MOT20.md      kết quả đánh giá AI
-└── README.md             hướng dẫn đánh giá
+- [ ] **GD3.1** Dựng Kafka và PostgreSQL bằng Docker Compose. Chốt schema và khóa phân vùng.
+- [ ] **GD3.2** Phát 7 luồng theo timeline chung. Phân biệt frame thiếu và frame có 0 người.
+- [ ] **GD3.3** Tạo worker gọi API, giữ thứ tự frame và ByteTrack riêng cho từng camera.
+- [ ] **GD3.4** Phát sự kiện camera, zone và hai loại line. Giữ tọa độ chân cho GD4.
+- [ ] **GD3.5** Tổng hợp theo event time trong Spark, cấu hình cửa sổ, watermark và checkpoint.
+- [ ] **GD3.6** Ghi PostgreSQL và Parquet. Đối chiếu kết quả khi gửi trùng, gửi muộn và khởi động lại.
 
-scripts/
-├── check_env.py         kiểm tra môi trường
-├── extract_frames.py    trích frame + lưới toạ độ
-├── draw_geometry.py     vẽ zone/line bằng chuột
-├── auto_geometry.py     tự đề xuất line từ tracking
-└── make_synthetic_video.py  video test synthetic
+<a id="gd4"></a>
 
-configs/
-├── app.yaml        cấu hình pipeline (fps, model, threshold)
-└── geometry.yaml   zone + line cho 7 camera
+### GD4 · Hiệu chỉnh camera và hợp nhất không gian
 
-schemas/            JSON schema: raw_frame, crowd_metadata, alert_event
-storage/            schema.sql + repository.py (chưa làm — PostgreSQL)
-dashboard/          app.py (chưa làm — Streamlit, P8)
-alerts/             notifier.py (chưa làm — P8)
-tests/              Kiểm thử schema, chuyển động, hai loại line và occupancy
-```
+- [ ] **GD4.1** Chọn mốc chung trên mặt sân, lập bản đồ và tính Homography từng camera.
+- [ ] **GD4.2** Chiếu điểm chân lên bản đồ, đo sai số trên mốc độc lập và xác định vùng giao.
+- [ ] **GD4.3** Phân công camera phụ trách vùng giao và kiểm tra đếm trùng bằng nhãn thủ công.
+- [ ] **GD4.4** Xuất chuỗi thời gian theo zone và tuyến đã xác minh. Giữ riêng số liệu chưa thể hợp nhất.
 
-## Tiêu chí hoàn thành P2 ✅
+<a id="gd5"></a>
 
-- ✅ Video ≥30s chạy hết không crash
-- ✅ `tracking_results.csv` có `track_id`
-- ✅ Track tồn tại ≥10 frame
-- ✅ `annotated.mp4` xem bằng mắt
-- ✅ `run_metadata.json` ghi `fps_processed`
+### GD5 · Dự báo và phát hiện bất thường
 
-## Kết quả đánh giá AI (MOT20)
+- [ ] **GD5.1** Tạo đặc trưng theo cửa sổ, chia tập theo thời gian và kiểm tra độ dài lịch sử.
+- [ ] **GD5.2** Dự báo occupancy và flow bằng giá trị gần nhất hoặc trung bình trượt. Đo MAE/RMSE.
+- [ ] **GD5.3** Xây luật cảnh báo tăng mật độ, tụ tập và đi ngược luồng. Chuẩn bị nhãn sự kiện.
+- [ ] **GD5.4** Khi đủ dữ liệu, thử Embedded AI trong Spark. So sánh với luật bằng precision, recall và độ trễ.
+- [ ] **GD5.5 · Ngoài MVP** Thử Person Re-ID và Global ID khi có nhãn liên kết xuyên camera.
 
-| Sequence | Người/frame | MOTA | IDF1 | MAE |
-|---|---:|---:|---:|---:|
-| MOT20-02 | 36.6 | 39.8% | 46.0% | 16.1 |
-| MOT20-05 | 169.4 | 6.8% | 11.6% | 152.1 |
+<a id="gd6"></a>
 
-Precision ổn định 62–64%, recall sụp 35.9% → 6.4% khi mật độ tăng 4.6×.
-Định lượng lý do cần crowd counting model riêng cho quảng trường đông.
+### GD6 · Dashboard, benchmark và báo cáo SE363
 
-## Ghi chú kỹ thuật
-
-- **Track ID chỉ có ý nghĩa trong 1 camera** — không ghép xuyên camera (thiết kế §6.3).
-- **Không cộng mù count giữa các camera** — cần ROI/ownership để tránh đếm trùng (§19).
-- **Line đếm cả 2 chiều** — 1 vạch cho IN và OUT, lọc cột `direction` nếu chỉ cần 1 chiều.
-- **Synthetic chỉ dùng test pipeline** — không dùng làm kết quả AI (§5.3).
-- **MOT20 dùng để đánh giá AI**, không thay thế dữ liệu plaza.
-- **`sample_fps: 10`** khớp với video plaza đã nén 10fps → không bỏ frame nào.
-- Đổi `configs/app.yaml` thay vì sửa code khi tinh chỉnh threshold.
-
-## Việc tiếp theo
-
-1. Xác nhận line CAM01, CAM03, CAM05, CAM06 có hướng IN/OUT đúng thực tế
-2. Đếm occupancy ground truth → `annotations/zone_occupancy_gt.csv`
-3. Chạy full pipeline 7 camera → time-series cho F06
-4. P6: Kafka producer + Spark Structured Streaming
-5. P7: Forecast occupancy/flow
-6. P8: Dashboard Streamlit
+- [ ] **GD6.1** Hiển thị tình trạng nguồn, bản đồ mật độ, lưu lượng, dự báo, lịch sử và cảnh báo.
+- [ ] **GD6.2** Đo độ trễ đầu cuối, throughput, Kafka lag, thời gian xử lý Spark và CPU/GPU với 1, 3 và 7 camera.
+- [ ] **GD6.3** Thử mất nguồn và khôi phục dịch vụ. Ghi số sự kiện thiếu hoặc trùng.
+- [ ] **GD6.4** Phân tích điểm nghẽn và đề xuất mở rộng đến 100–1.000 camera. Tách số đo thực khỏi dự tính.
+- [ ] **GD6.5** Tổng hợp kết quả AI và hệ thống, hoàn thiện báo cáo và chạy lại demo từ tài liệu cài đặt.
