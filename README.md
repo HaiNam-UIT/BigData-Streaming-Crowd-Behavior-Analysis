@@ -31,20 +31,29 @@ Thiết kế đầy đủ: [PROJECT_DESIGN_AND_DATA.md](PROJECT_DESIGN_AND_DATA.
 Video plaza đã được nén từ 60fps xuống 10fps (ffmpeg, CRF 26) để giảm dung lượng
 từ 54 GB xuống 4.6 GB. AI chỉ dùng 10fps nên không mất thông tin.
 
-### Topology quảng trường (7 camera)
+### Sơ đồ bố trí 7 camera tại quảng trường
 
-Sơ đồ vị trí camera (cạnh trên ảnh = hướng Bắc):
+Mỗi dấu ● biểu thị vị trí một camera. Phía trên sơ đồ là hướng Bắc.
+Sơ đồ chỉ thể hiện vị trí tương đối, không theo tỷ lệ thực tế.
 
-```
+```text
                       Bắc
-         ┌──────────────────────────┐
-         │  ● CAM02 (Z_N)           │
-         │              ● CAM03     │   Bắc-Đông (Z_NE)
-         │  ● CAM05 (Z_W)           │
-         │                ● CAM07   │   Đông-Nam (Z_SE)
-         │  ● CAM06       ● CAM01   │   Tây-Nam / Đông
-         │      ● CAM04             │   Nam (Z_S)
-         └──────────────────────────┘
+                       ↑
+┌──────────────────────────────────────────────┐
+│                                              │
+│   ● CAM02                                    │
+│                                              │
+│                                  CAM03 ●     │
+│                                              │
+│   ● CAM05                                    │
+│                                              │
+│                                      CAM07 ● │
+│                                              │
+│                                              │
+│   CAM06 ●                      ● CAM01       │
+│                                              │
+│                            ● CAM04           │
+└──────────────────────────────────────────────┘
 ```
 
 | Camera | Zone | Hướng |
