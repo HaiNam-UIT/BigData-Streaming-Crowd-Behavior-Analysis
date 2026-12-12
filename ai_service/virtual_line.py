@@ -1,6 +1,6 @@
 """Virtual line counting (F04) + zone occupancy (F05).
 
-Đếm số người đi qua một đoạn thẳng ảo theo hướng IN/OUT.
+Đếm riêng lượt qua biên zone (IN/OUT) và qua mặt cắt lối đi (FORWARD/REVERSE).
 
 Nguyên tắc thiết kế (PROJECT_DESIGN_AND_DATA.md):
 - §6.5: dùng vị trí đại diện bottom-center của bbox; tạo event khi quỹ đạo
@@ -12,7 +12,7 @@ Cách xác định cắt line an toàn với detection jitter:
 1. Chiếu điểm (x, y) lên pháp tuyến của line -> giá trị signed distance `d`.
 2. Dấu d đổi giữa 2 frame liên tiếp => có crossing tiềm năng.
 3. Kiểm tra thêm: giao điểm phải nằm TRONG đoạn line (không nằm trên đường kéo dài).
-4. Cooldown theo track: một track chỉ được tính 1 lần cho mỗi lần cắt.
+4. Chỉ xác nhận khi track ở phía mới đủ lâu và vượt vùng đệm quanh line.
 
 IN/OUT quy ước:
 - `side_in` = phía được coi là "trong" (âm hoặc dương theo pháp tuyến).
@@ -50,8 +50,14 @@ class VirtualLine:
     edge_id: str | None = None
     # Phía nào của line được coi là "trong"? "positive" hoặc "negative" của signed distance.
     inside_side: str = "positive"
+    line_type: str = "boundary"
+    zone_id: str | None = None
 
     def __post_init__(self) -> None:
+        if self.line_type not in ("boundary", "flow"):
+            raise ValueError(f"Line {self.line_id}: line_type không hợp lệ")
+        if self.line_type == "flow" and self.zone_id is not None:
+            raise ValueError("Line flow không gán lượt vào/ra cho zone")
         if self.x1 == self.x2 and self.y1 == self.y2:
             raise ValueError(f"Line {self.line_id}: hai đầu trùng nhau")
         if self.inside_side not in ("positive", "negative"):
@@ -89,7 +95,7 @@ class VirtualLine:
         t_min: float = 0.0,
         t_max: float = 1.0,
     ) -> int | None:
-        """Trả về +1 (IN), -1 (OUT) hoặc None nếu không cắt.
+        """Trả về +1 (IN/FORWARD), -1 (OUT/REVERSE) hoặc None nếu không cắt.
 
         t_min/t_max cho phép co lại đoạn hiệu dụng để tránh đếm sát mép ảnh.
         """
@@ -124,7 +130,15 @@ class LineCountingConfig:
     # Tỉ lệ co đoạn hiệu dụng hai đầu (0.05 = bỏ 5% mỗi phía)
     margin_ratio: float = 0.05
     # Số điểm liên tiếp phải cùng phía để xác nhận (giảm nhiễu detection)
-    min_consecutive: int = 1
+    min_consecutive: int = 2
+    hysteresis_px: float = 4.0
+    min_dwell_seconds: float = 0.0
+    frame_step: int = 1
+
+    def __post_init__(self) -> None:
+        if (self.min_consecutive < 1 or self.hysteresis_px < 0 or self.min_dwell_seconds < 0
+                or self.frame_step < 1 or self.fps <= 0):
+            raise ValueError("Cấu hình chống đếm lặp không hợp lệ")
 
 
 @dataclass
@@ -137,10 +151,12 @@ class CrossingEvent:
     track_id: int
     frame_id: int
     timestamp: str
-    direction: str           # "IN" | "OUT"
+    direction: str           # IN/OUT hoặc FORWARD/REVERSE
     x: float
     y: float
     count: int = 1
+    line_type: str = "boundary"
+    zone_id: str | None = None
 
 
 def _iter_track_points(track: pd.DataFrame) -> Iterable[tuple[int, float, float, str]]:
@@ -185,64 +201,66 @@ def count_crossings(
 
     for line in lines:
         t_lo, t_hi = cfg.margin_ratio, 1.0 - cfg.margin_ratio
+        labels = ("IN", "OUT") if line.line_type == "boundary" else ("FORWARD", "REVERSE")
 
         cam_df = df[df["camera_id"] == line.camera_id] if "camera_id" in df.columns else df
         for tid, g in cam_df.groupby("track_id", sort=True):
-            g = g.sort_values("frame_id")
-            pts = list(_iter_track_points(g))
-            if len(pts) < 2:
-                continue
+            g = g.sort_values("frame_id").drop_duplicates("frame_id")
+            stable = None
+            previous = None
+            pending = None
+            streak = 0
+            last_frame = None
 
-            # Phía hợp lệ gần nhất (bỏ các điểm nằm chính xác trên line).
-            # Crossing = khi phía hợp lệ ĐỔI dấu -> đếm 1 lần, bất kể số frame chạm line ở giữa.
-            last_side: int | None = None
-            last_point: tuple[float, float] | None = None
-
-            for f_curr, x_curr, y_curr, ts_curr in pts:
-                d_curr = line.signed_distance(x_curr, y_curr)
-                eps = 1e-6
-                if abs(d_curr) < eps:
-                    # điểm chạm line -> bỏ qua, chờ điểm thực sự đổi phía
+            for frame, x, y, ts in _iter_track_points(g):
+                if last_frame is not None and frame - last_frame > cfg.frame_step:
+                    streak = 0
+                last_frame = frame
+                d = line.signed_distance(x, y)
+                if abs(d) < 1e-6:
+                    streak = 0
                     continue
-                side = 1 if d_curr > 0 else -1
-
-                if last_side is None or last_point is None:
-                    last_side = side
-                    last_point = (x_curr, y_curr)
+                side = 1 if d > 0 else -1
+                # Lưu giao điểm thực, kể cả khi cần thêm frame để xác nhận.
+                if previous is not None:
+                    px, py, prev_d = previous
+                    if prev_d * d < 0:
+                        streak = 0
+                        direction = line.crosses((px, py), (x, y), t_lo, t_hi)
+                        pending = None
+                        if direction is not None:
+                            alpha = prev_d / (prev_d - d)
+                            pending = CrossingEvent(
+                                site_id=site_id, session_id=session_id,
+                                camera_id=line.camera_id, line_id=line.line_id,
+                                edge_id=line.edge_id, track_id=int(tid),
+                                frame_id=frame, timestamp=ts,
+                                line_type=line.line_type, zone_id=line.zone_id,
+                                direction=labels[0] if direction > 0 else labels[1],
+                                x=round(px + alpha * (x - px), 2),
+                                y=round(py + alpha * (y - py), 2),
+                            )
+                previous = (x, y, d)
+                if abs(d) < cfg.hysteresis_px:
+                    streak = 0
                     continue
-
-                if side == last_side:
-                    last_point = (x_curr, y_curr)
+                if stable is None or side == stable:
+                    stable = side
+                    pending = None
+                    streak = 0
                     continue
-
-                # đổi phía: kiểm tra giao điểm có nằm trong đoạn line hiệu dụng
-                direction = line.crosses(
-                    last_point, (x_curr, y_curr), t_min=t_lo, t_max=t_hi
-                )
-                if direction is not None:
-                    x_prev, y_prev = last_point
-                    d_prev = line.signed_distance(x_prev, y_prev)
-                    alpha = d_prev / (d_prev - d_curr) if (d_prev - d_curr) != 0 else 0.5
-                    cx = x_prev + alpha * (x_curr - x_prev)
-                    cy = y_prev + alpha * (y_curr - y_prev)
-                    events.append(
-                        CrossingEvent(
-                            site_id=site_id,
-                            session_id=session_id,
-                            camera_id=line.camera_id,
-                            line_id=line.line_id,
-                            edge_id=line.edge_id,
-                            track_id=int(tid),
-                            frame_id=int(f_curr),
-                            timestamp=ts_curr,
-                            direction="IN" if direction > 0 else "OUT",
-                            x=round(cx, 2),
-                            y=round(cy, 2),
-                        )
-                    )
-
-                last_side = side
-                last_point = (x_curr, y_curr)
+                streak += 1
+                if streak < cfg.min_consecutive:
+                    continue
+                # Bỏ qua lượt chạm rồi quay về ngay. Giữ timestamp lúc cắt
+                # để việc chờ xác nhận không đẩy sự kiện sang cửa sổ sau.
+                if pending is not None and frame - pending.frame_id < cfg.min_dwell_seconds * cfg.fps:
+                    continue
+                stable = side
+                streak = 0
+                if pending is not None:
+                    events.append(pending)
+                    pending = None
 
     events.sort(key=lambda e: (e.line_id, e.frame_id))
     logger.info("line counting: %d event trên %d line", len(events), len(lines))
@@ -284,14 +302,13 @@ def assign_zones(tracking: pd.DataFrame, zones: Sequence[Zone]) -> pd.DataFrame:
     if tracking.empty:
         return tracking
     df = tracking.copy()
-    if "zone_id" not in df.columns:
-        df["zone_id"] = pd.NA
+    # Nhãn camera từ nguồn không chứng minh detection nằm trong polygon.
+    df["zone_id"] = pd.NA
 
     for zone in zones:
-        mask = (
-            (df["camera_id"] == zone.camera_id) if "camera_id" in df.columns else True
-        )
-        sub = df[mask]
+        sub = df
+        if "camera_id" in df.columns and zone.camera_id != "*":
+            sub = df[df["camera_id"] == zone.camera_id]
         if sub.empty:
             continue
         hit = [
@@ -308,66 +325,59 @@ def zone_occupancy(
     zones: Sequence[Zone],
     fps: float,
     window_seconds: float = 10.0,
+    frame_times: dict[int, Any] | None = None,
 ) -> pd.DataFrame:
-    """Occupancy theo zone theo cửa sổ thời gian.
+    """Trung bình trên mọi frame đã xử lý, kể cả frame trống.
 
-    Trả về DataFrame: camera_id, zone_id, window_start_frame, window_end_frame,
-    window_start, window_end, occupancy (count trung bình), occupancy_max,
-    unique_tracks, density_persons_per_m2 (nếu zone có area_m2).
+    frame_times là timeline của một camera. Khi chỉ có CSV detection,
+    giả định frame liên tục từ frame đầu tới frame cuối của từng camera.
     """
-    if tracking.empty or not zones:
+    if not zones or (tracking.empty and not frame_times):
         return pd.DataFrame()
-
-    fps = float(fps) if fps and fps > 0 else 25.0
+    if fps <= 0 or window_seconds <= 0:
+        raise ValueError("fps và window_seconds phải dương")
     df = assign_zones(tracking, zones)
-    df = df[df["zone_id"].notna()]
-    if df.empty:
-        return pd.DataFrame()
+    rows = []
+    for zone in zones:
+        cam = zone.camera_id
+        camera = df if df.empty else df[df["camera_id"] == cam]
+        if frame_times is not None:
+            if not frame_times:
+                continue
+            ids = sorted(frame_times)
+            times = pd.to_datetime([frame_times[i] for i in ids], utc=True)
+            buckets = (times - times[0]) // pd.Timedelta(seconds=window_seconds)
+            stamps = {i: t.isoformat() for i, t in zip(ids, times)}
+        else:
+            if camera.empty:
+                continue
+            first = int(camera.frame_id.min())
+            ids = range(first, int(camera.frame_id.max()) + 1)
+            buckets = np.arange(len(ids)) // max(1, round(window_seconds * fps))
+            stamps = dict(zip(camera.frame_id, camera.timestamp)) if "timestamp" in camera else {}
 
-    area_by_zone = {z.zone_id: z.area_m2 for z in zones}
-    rows: list[dict[str, Any]] = []
-
-    for (cam, zid), g in df.groupby(["camera_id", "zone_id"], sort=True):
-        per_frame = g.groupby("frame_id").size().sort_index()
-        if per_frame.empty:
-            continue
-        f_start, f_end = int(per_frame.index.min()), int(per_frame.index.max())
-        wframes = max(1, int(round(window_seconds * fps)))
-
-        bucket = ((per_frame.index - f_start) // wframes).astype(int)
-        for b, sub in per_frame.groupby(bucket):
-            start_f = f_start + int(b) * wframes
-            end_f = min(f_end, start_f + wframes - 1)
-            sub_g = g[(g["frame_id"] >= start_f) & (g["frame_id"] <= end_f)]
-            uniq = sub_g["track_id"].dropna().nunique()
-            occ_avg = float(sub.mean())
-            occ_max = int(sub.max())
-            area = area_by_zone.get(zid)
-            density = round(occ_avg / area, 4) if area else None
-
-            ts_col = "timestamp" if "timestamp" in g.columns else None
-            w_start = w_end = ""
-            if ts_col:
-                s_rows = sub_g[sub_g["frame_id"] == start_f]
-                e_rows = sub_g[sub_g["frame_id"] == end_f]
-                w_start = str(s_rows["timestamp"].iloc[0]) if not s_rows.empty else ""
-                w_end = str(e_rows["timestamp"].iloc[0]) if not e_rows.empty else ""
-
-            rows.append(
-                {
-                    "camera_id": cam,
-                    "zone_id": zid,
-                    "window_start_frame": start_f,
-                    "window_end_frame": end_f,
-                    "window_start": w_start,
-                    "window_end": w_end,
-                    "occupancy": round(occ_avg, 2),
-                    "occupancy_max": occ_max,
-                    "unique_tracks": int(uniq),
-                    "density_persons_per_m2": density,
-                }
-            )
-
+        hits = camera if camera.empty else camera[camera.zone_id == zone.zone_id]
+        counts = pd.Series(0, index=ids, dtype=int)
+        unique = {}
+        if not hits.empty:
+            counts = hits.groupby("frame_id").size().reindex(ids, fill_value=0)
+            windows = hits.frame_id.map(pd.Series(buckets, index=ids))
+            unique = hits.groupby(windows)["track_id"].nunique().to_dict()
+        for key, sub in counts.groupby(buckets):
+            start, end = int(sub.index[0]), int(sub.index[-1])
+            avg = float(sub.mean())
+            rows.append({
+                "camera_id": cam,
+                "zone_id": zone.zone_id,
+                "window_start_frame": start,
+                "window_end_frame": end,
+                "window_start": str(stamps.get(start, "")),
+                "window_end": str(stamps.get(end, "")),
+                "occupancy": round(avg, 2),
+                "occupancy_max": int(sub.max()),
+                "unique_tracks": int(unique.get(key, 0)),
+                "density_persons_per_m2": round(avg / zone.area_m2, 4) if zone.area_m2 else None,
+            })
     return pd.DataFrame(rows)
 
 
@@ -408,10 +418,17 @@ def validate_geometry_bounds(
 def load_lines_from_dict(data: dict) -> list[VirtualLine]:
     """Tạo danh sách VirtualLine từ config YAML đã parse."""
     out: list[VirtualLine] = []
+    seen = set()
     for item in data.get("lines", []) or []:
+        key = (item["camera_id"], item["line_id"])
+        if key in seen:
+            raise ValueError(f"Trùng line {key}")
+        seen.add(key)
         out.append(
             VirtualLine(
                 line_id=str(item["line_id"]),
+                line_type=item.get("line_type", "boundary"),
+                zone_id=item.get("zone_id"),
                 camera_id=str(item["camera_id"]),
                 x1=float(item["x1"]),
                 y1=float(item["y1"]),

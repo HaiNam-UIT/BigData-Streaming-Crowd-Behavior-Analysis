@@ -13,7 +13,7 @@ Thiết kế đầy đủ: [PROJECT_DESIGN_AND_DATA.md](PROJECT_DESIGN_AND_DATA.
 | P2 | Single-camera prototype (detect + track + motion + line + zone) | ✅ Hoàn thành |
 | P3 | Đánh giá AI trên MOT20 | ✅ MOTA 39.8% / 6.8%, chi tiết ở [evaluation/RESULTS_MOT20.md](evaluation/RESULTS_MOT20.md) |
 | P4 | Thu thập dữ liệu plaza (7 camera) | ✅ Đã quay + nén 10fps |
-| P4 | Annotation zone/line | 🔶 7/7 zone + line đã vẽ, line còn cần tinh chỉnh |
+| P4 | Annotation zone/line | 🔶 7 zone, 7 boundary và 7 flow đã chạy thử trên 21 đoạn, cần đối chiếu nhãn thủ công |
 | P4 | Ground truth occupancy | ⬜ Chưa đếm |
 | P5 | Multi-camera aggregation | ⬜ |
 | P6 | Kafka + Spark Streaming | ⬜ |
@@ -134,7 +134,8 @@ Chi tiết đánh giá: [evaluation/README.md](evaluation/README.md).
 | `camera_metrics.csv` | Window 10s: unique_tracks, person_count avg/max |
 | `motion_metrics.csv` | F03: mỗi track có speed, bearing, direction, path_length |
 | `motion_directions.csv` | F03: phân bố 8 hướng |
-| `line_crossings.csv` | F04: event IN/OUT qua virtual line |
+| `line_crossings.csv` | Qua cạnh vùng được giám sát (`boundary`), theo `zone_id` và chiều `IN/OUT` |
+| `flow_crossings.csv` | Qua lối đi (`flow`), theo `line_id` và chiều `FORWARD/REVERSE` |
 | `zone_occupancy.csv` | F05: occupancy/density theo zone mỗi 60s |
 | `run_metadata.json` | Cấu hình, thống kê, FPS xử lý |
 
@@ -160,17 +161,37 @@ Cần trước khi AI sinh được line/zone:
 | `L-click` | Thêm điểm |
 | `R-click` | Xoá điểm cuối |
 | `z` | Đổi mode ZONE ↔ LINE |
+| `f` | Chọn loại đường mới, đỏ cho boundary hoặc vàng cho flow |
 | `c` | Chốt shape (giữ cửa sổ mở) |
 | `x` | Xoá shape cuối vừa chốt |
 | `r` | Reset điểm đang vẽ |
-| `i` | Đảo `inside_side` (chiều mũi tên IN) |
+| `i` | Đảo hướng mũi tên IN hoặc FORWARD trước khi chốt line |
 | `s` | Lưu file (giữ cửa sổ mở) |
 | `q` | Lưu + thoát |
 
 Toạ độ lưu theo pixel của **frame sau resize** (`resize_width: 960` → frame 960×540).
 
-Nguyên tắc đặt line: **vuông góc với hướng người đi**, đặt giữa lối đi (không sát mép zone).
-Mũi tên IN trỏ về phía quảng trường. 1 line đếm cả 2 chiều (IN và OUT).
+Mỗi camera có một polygon xanh, một đường đỏ dọc cạnh vùng và một đường vàng
+cắt ngang luồng người. Mũi tên đỏ chỉ hướng IN vào polygon, mũi tên vàng
+chỉ chiều quy ước FORWARD. Chiều ngược lại lần lượt là OUT và REVERSE.
+Một người có thể qua cả hai đường. Tính riêng từng loại, không cộng thành tổng số người.
+Occupancy tính trực tiếp từ điểm giữa đáy khung nhận diện trong polygon, kể cả frame trống.
+Một cạnh chỉ đo phần biên được quan sát. Chưa gán `edge_id` cho các tuyến liên camera.
+
+Cấu hình cũ thiếu `line_type` được đọc là `boundary`. Lệnh `auto_geometry.py --apply`
+chỉ cập nhật flow chính `F_<camera>_01`. Kiểm tra lại chiều quy ước sau khi vẽ.
+
+Chạy mẫu 20 giây ở phút 8, 17 và 32 trên cả 7 camera bằng PowerShell.
+Mỗi lần chạy khởi tạo lại tracker, nên chỉ so sánh ID trong cùng camera và đoạn.
+
+```powershell
+foreach ($offset in 480, 1020, 1920) {
+    .\.venv\Scripts\python.exe -m ai_service.app --all-cameras --skip-seconds $offset --limit-seconds 20 --run-id "sample_$offset" --no-video
+}
+```
+
+Bỏ `--no-video` để xuất video có khung nhận diện và cả hai đường. Khi đối chiếu
+các file phát lại, dùng `frame_id` và FPS nguồn để tìm thời điểm trong video.
 
 ## Cấu trúc repo
 
@@ -210,7 +231,7 @@ schemas/            JSON schema: raw_frame, crowd_metadata, alert_event
 storage/            schema.sql + repository.py (chưa làm — PostgreSQL)
 dashboard/          app.py (chưa làm — Streamlit, P8)
 alerts/             notifier.py (chưa làm — P8)
-tests/              39 test pass (schemas, motion, line/zone)
+tests/              Kiểm thử schema, chuyển động, hai loại line và occupancy
 ```
 
 ## Tiêu chí hoàn thành P2 ✅

@@ -211,6 +211,40 @@ def test_count_crossings_margin_filters_edge_hits() -> None:
 # --------------------------------------------------------------------------- zone
 
 
+def test_jitter_and_real_return() -> None:
+    line = VirtualLine("L", "CAM01", 0, 100, 100, 100)
+    cfg = LineCountingConfig(fps=10, min_consecutive=2, hysteresis_px=4)
+    ys = [70, 99, 101, 98, 110, 112, 80, 115, 117, 120, 105, 85, 75]
+    df = _track_df([(i, 50, y) for i, y in enumerate(ys)])
+    events = count_crossings(df, [line], "P", "S", cfg)
+    assert [(e.frame_id, e.direction) for e in events] == [(4, "IN"), (11, "OUT")]
+
+
+def test_dwell_rejects_brief_reversal_and_preserves_crossing_time() -> None:
+    line = VirtualLine("L", "CAM01", 0, 100, 100, 100)
+    ys = [80, 110, 120, 82, 83, 115, 120, 120, 121, 122, 125]
+    events = count_crossings(
+        _track_df([(i, 50, y) for i, y in enumerate(ys)]), [line], "P", "S",
+        LineCountingConfig(fps=10, min_dwell_seconds=0.5),
+    )
+    assert [e.direction for e in events] == ["IN"]
+    assert events[0].frame_id == 5
+
+
+def test_occupancy_ignores_camera_label_and_counts_empty_frames() -> None:
+    zone = Zone("Z", "CAM01", ((0, 0), (100, 0), (100, 100), (0, 100)))
+    df = _track_df([(2, 50, 50), (4, 120, 50), (6, 130, 50)])
+    df["zone_id"] = "Z"
+    timeline = {i * 2: pd.Timestamp("2026-01-01", tz="UTC") + pd.Timedelta(seconds=i)
+                for i in range(5)}
+    occ = zone_occupancy(df, [zone], 1, 2, frame_times=timeline)
+    assert occ.occupancy.tolist() == [0.5, 0, 0]
+    assert occ.unique_tracks.tolist() == [1, 0, 0]
+    assert occ.window_start_frame.tolist() == [0, 4, 8]
+    assert occ.window_end_frame.tolist() == [2, 6, 8]
+    assert zone_occupancy(pd.DataFrame(), [zone], 1, 2, timeline).occupancy.tolist() == [0, 0, 0]
+
+
 def test_zone_contains_square() -> None:
     z = Zone("Z1", "CAM01", ((0, 0), (100, 0), (100, 100), (0, 100)))
     assert z.contains(50, 50) is True
@@ -286,3 +320,36 @@ def test_load_zones_from_dict() -> None:
     }
     zones = load_zones_from_dict(data)
     assert zones[0].area_m2 == 50.0
+
+
+def test_two_types_are_independent_even_for_one_track(tmp_path):
+    from ai_service.app import _write_geometry_outputs
+
+    geometry = {"lines": [
+        dict(line_id="L", camera_id="CAM01", x1=0, y1=50, x2=100, y2=50,
+             line_type="boundary", zone_id="Z"),
+        dict(line_id="F", camera_id="CAM01", x1=0, y1=80, x2=100, y2=80,
+             line_type="flow", inside_side="negative"),
+    ]}
+    ys = [20, 60, 70, 90, 100, 70, 60, 30, 20]
+    tracking = _track_df([(i, 50, y) for i, y in enumerate(ys)])
+    result = _write_geometry_outputs(tracking, geometry, "CAM01", "P", "S", 10, {}, tmp_path)
+    boundary = pd.read_csv(result["line_crossings_csv"])
+    flow = pd.read_csv(result["flow_crossings_csv"])
+    assert boundary.direction.tolist() == ["IN", "OUT"]
+    assert boundary.zone_id.tolist() == ["Z", "Z"]
+    assert flow.direction.tolist() == ["REVERSE", "FORWARD"]
+    assert flow.zone_id.isna().all()
+    assert set(flow.line_type) == {"flow"}
+    assert set(boundary.line_type) == {"boundary"}
+
+
+def test_invalid_line_roles_and_duplicate_ids():
+    basic = dict(line_id="L", camera_id="CAM01", x1=0, y1=0, x2=20, y2=0)
+    assert load_lines_from_dict({"lines": [basic]})[0].line_type == "boundary"
+    with pytest.raises(ValueError):
+        load_lines_from_dict({"lines": [basic, basic]})
+    with pytest.raises(ValueError):
+        VirtualLine(**basic, line_type="flow", zone_id="Z")
+    with pytest.raises(ValueError):
+        VirtualLine(**basic, line_type="other")

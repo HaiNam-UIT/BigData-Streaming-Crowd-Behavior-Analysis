@@ -117,6 +117,12 @@ def iter_frames(
     frame_id = 0
     sampled_index = 0
     try:
+        # Tua video cục bộ, giữ nguyên chỉ số frame và timestamp gốc.
+        if skip_frames and isinstance(resolved, str) and Path(resolved).is_file():
+            if cap.set(cv2.CAP_PROP_POS_FRAMES, skip_frames):
+                frame_id = round(cap.get(cv2.CAP_PROP_POS_FRAMES))
+                if frame_id > skip_frames:
+                    raise VideoOpenError(f"Không tua đúng frame {skip_frames}: {frame_id}")
         while True:
             ok, frame = cap.read()
             if not ok:
