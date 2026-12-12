@@ -30,6 +30,34 @@ class VideoOpenError(RuntimeError):
 
 
 @dataclass(frozen=True)
+class ReplayTimeline:
+    epoch: datetime
+    fps: float
+    ticks: int
+    segments: tuple[tuple[int, int, int], ...]
+
+    @classmethod
+    def from_config(cls, config: dict, camera_id: str) -> ReplayTimeline:
+        epoch = datetime.fromisoformat(config["epoch"])
+        segments = tuple(tuple(s) for s in config["segments"][camera_id])
+        if not segments or epoch.tzinfo is None or config["fps"] <= 0 or config["ticks"] <= 0:
+            raise ValueError("Timeline không hợp lệ")
+        prev_stop = prev_tick = 0
+        for start, stop, lag in segments:
+            if start < prev_stop or stop <= start or start - lag < prev_tick:
+                raise ValueError("Timeline bị trùng hoặc đảo thứ tự")
+            prev_stop, prev_tick = stop, stop - lag
+        return cls(epoch, config["fps"], config["ticks"], segments)
+
+    def source_frame(self, tick: int) -> int | None:
+        if 0 <= tick < self.ticks:
+            for start, stop, lag in self.segments:
+                if start <= tick + lag < stop:
+                    return tick + lag
+        return None
+
+
+@dataclass(frozen=True)
 class FramePacket:
     """Một frame đã lấy mẫu, sẵn sàng đưa vào detector."""
 
@@ -79,6 +107,7 @@ def iter_frames(
     resize_width: int = 0,
     skip_seconds: float = 0.0,
     start_time: datetime | None = None,
+    timeline: ReplayTimeline | None = None,
 ) -> Iterator[FramePacket]:
     """Sinh FramePacket theo thứ tự thời gian.
 
@@ -108,6 +137,19 @@ def iter_frames(
         start_time = start_time.replace(tzinfo=timezone.utc)
 
     skip_frames = max(0, int(round(skip_seconds * source_fps)))
+    if timeline:
+        if abs(source_fps - timeline.fps) > 1e-5:
+            cap.release()
+            raise VideoOpenError("FPS video khác FPS hiệu chỉnh timeline")
+        start_time = timeline.epoch
+        # Chọn mẫu theo tick chung. Không nhân bản frame khi thiếu hình.
+        samples = {f: t for t in range(skip_frames, timeline.ticks, step)
+                   if (f := timeline.source_frame(t)) is not None}
+        if not samples:
+            cap.release()
+            return
+        skip_frames = min(samples)
+        last_source = max(samples)
 
     logger.info(
         "Mở video %s | fps=%.2f sample_fps=%.2f step=%d skip=%d",
@@ -124,13 +166,17 @@ def iter_frames(
                 if frame_id > skip_frames:
                     raise VideoOpenError(f"Không tua đúng frame {skip_frames}: {frame_id}")
         while True:
+            if timeline and frame_id > last_source:
+                break
             ok, frame = cap.read()
             if not ok:
+                if timeline:
+                    raise VideoOpenError(f"Video hết sớm tại frame {frame_id}")
                 break
             if frame_id < skip_frames:
                 frame_id += 1
                 continue
-            if (frame_id - skip_frames) % step != 0:
+            if (frame_id not in samples if timeline else (frame_id - skip_frames) % step != 0):
                 frame_id += 1
                 continue
 
@@ -139,7 +185,8 @@ def iter_frames(
                 new_h = max(1, int(round(frame.shape[0] * scale)))
                 frame = cv2.resize(frame, (resize_width, new_h), interpolation=cv2.INTER_AREA)
 
-            timestamp = start_time + timedelta(seconds=frame_id / source_fps)
+            tick = samples[frame_id] if timeline else frame_id
+            timestamp = start_time + timedelta(seconds=tick / source_fps)
 
             yield FramePacket(
                 frame=frame,
@@ -294,6 +341,7 @@ def iter_frames_auto(
     resize_width: int = 0,
     skip_seconds: float = 0.0,
     start_time: datetime | None = None,
+    timeline: ReplayTimeline | None = None,
 ) -> Iterator[FramePacket]:
     """Chọn reader phù hợp: thư mục MOT sequence hoặc video/RTSP."""
     if is_mot_sequence(source):
@@ -307,6 +355,7 @@ def iter_frames_auto(
     else:
         yield from iter_frames(
             source,
+            timeline=timeline,
             sample_fps=sample_fps,
             resize_width=resize_width,
             skip_seconds=skip_seconds,

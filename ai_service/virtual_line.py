@@ -134,10 +134,12 @@ class LineCountingConfig:
     hysteresis_px: float = 4.0
     min_dwell_seconds: float = 0.0
     frame_step: int = 1
+    # Khoảng cách tối thiểu giữa hai lần đếm cùng track trên cùng line.
+    cooldown_seconds: float = 0.0
 
     def __post_init__(self) -> None:
         if (self.min_consecutive < 1 or self.hysteresis_px < 0 or self.min_dwell_seconds < 0
-                or self.frame_step < 1 or self.fps <= 0):
+                or self.frame_step < 1 or self.fps <= 0 or self.cooldown_seconds < 0):
             raise ValueError("Cấu hình chống đếm lặp không hợp lệ")
 
 
@@ -211,9 +213,12 @@ def count_crossings(
             pending = None
             streak = 0
             last_frame = None
+            last_counted = None
 
             for frame, x, y, ts in _iter_track_points(g):
                 if last_frame is not None and frame - last_frame > cfg.frame_step:
+                    # Không nội suy qua đoạn mất dấu, kể cả khi đang chờ xác nhận.
+                    previous = pending = None
                     streak = 0
                 last_frame = frame
                 d = line.signed_distance(x, y)
@@ -252,6 +257,10 @@ def count_crossings(
                 streak += 1
                 if streak < cfg.min_consecutive:
                     continue
+                # Sau mất dấu hoặc đi vòng đầu mút, chỉ đổi phía tham chiếu
+                # khi đã đứng vững bên mới. Không tính lần đổi phía này.
+                if pending is None and (streak - 1) * cfg.frame_step < cfg.min_dwell_seconds * cfg.fps:
+                    continue
                 # Bỏ qua lượt chạm rồi quay về ngay. Giữ timestamp lúc cắt
                 # để việc chờ xác nhận không đẩy sự kiện sang cửa sổ sau.
                 if pending is not None and frame - pending.frame_id < cfg.min_dwell_seconds * cfg.fps:
@@ -259,7 +268,12 @@ def count_crossings(
                 stable = side
                 streak = 0
                 if pending is not None:
-                    events.append(pending)
+                    # Vẫn cập nhật phía ổn định khi bỏ một lượt đảo chiều nhanh.
+                    # Dùng thời điểm cắt thực tế, không dùng thời điểm xác nhận.
+                    if (last_counted is None
+                            or pending.frame_id - last_counted > cfg.cooldown_seconds * cfg.fps):
+                        events.append(pending)
+                        last_counted = pending.frame_id
                     pending = None
 
     events.sort(key=lambda e: (e.line_id, e.frame_id))

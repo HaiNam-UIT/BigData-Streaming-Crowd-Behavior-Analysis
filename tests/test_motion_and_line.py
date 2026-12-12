@@ -231,6 +231,36 @@ def test_dwell_rejects_brief_reversal_and_preserves_crossing_time() -> None:
     assert events[0].frame_id == 5
 
 
+@pytest.mark.parametrize("frames", [[0, 4, 6, 8], [0, 2, 6, 8]])
+def test_gap_cancels_crossing_and_pending_confirmation(frames) -> None:
+    line = VirtualLine("L", "CAM01", 0, 100, 100, 100)
+    df = _track_df([(f, 50, 110 if f else 80) for f in frames] +
+                   [(10, 50, 80), (12, 50, 75)])
+    events = count_crossings(df, [line], "P", "S", LineCountingConfig(frame_step=2))
+    assert [(e.frame_id, e.direction) for e in events] == [(10, "OUT")]
+
+
+def test_brief_jump_after_occlusion_does_not_invent_a_return() -> None:
+    line = VirtualLine("L", "CAM01", 0, 100, 100, 100)
+    points = [(0, 50, 120), (4, 50, 75), (5, 50, 80)]
+    points.extend((f, 50, 115) for f in range(6, 14))
+    cfg = LineCountingConfig(fps=10, min_dwell_seconds=0.5)
+    assert count_crossings(_track_df(points), [line], "P", "S", cfg) == []
+
+
+def test_cooldown_is_per_line_and_track_and_uses_source_fps() -> None:
+    lines = [VirtualLine(name, "CAM01", 0, 100, 100, 100) for name in ("L", "M")]
+    ys = [80] + [120] * 5 + [80] * 6 + [120, 120]
+    df = pd.concat([_track_df([(i*2, 50, y) for i, y in enumerate(ys)], track_id=t)
+                    for t in (1, 2)])
+    cfg = LineCountingConfig(fps=10, frame_step=2, cooldown_seconds=1)
+    events = count_crossings(df, lines, "P", "S", cfg)
+    assert len(events) == 8
+    assert {e.frame_id for e in events} == {2, 24}
+    with pytest.raises(ValueError):
+        LineCountingConfig(cooldown_seconds=-1)
+
+
 def test_occupancy_ignores_camera_label_and_counts_empty_frames() -> None:
     zone = Zone("Z", "CAM01", ((0, 0), (100, 0), (100, 100), (0, 100)))
     df = _track_df([(2, 50, 50), (4, 120, 50), (6, 130, 50)])

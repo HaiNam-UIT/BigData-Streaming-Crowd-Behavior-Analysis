@@ -31,6 +31,21 @@ Thiết kế đầy đủ: [PROJECT_DESIGN_AND_DATA.md](PROJECT_DESIGN_AND_DATA.
 Video plaza đã được nén từ 60fps xuống 10fps (ffmpeg, CRF 26) để giảm dung lượng
 từ 54 GB xuống 4.6 GB. AI chỉ dùng 10fps nên không mất thông tin.
 
+### Đồng bộ thời gian khi phát lại Plaza
+
+Lệnh `python -m ai_service.app --all-cameras` dùng cấu hình `timeline` trong
+[`producer/video_sources.yaml`](producer/video_sources.yaml) cho các tệp Plaza đã hiệu chỉnh.
+Mốc 1970-01-01 UTC biểu diễn giây 0 của phiên phát lại, không phải giờ quay.
+Ghép sự kiện theo `timestamp`. Cột `frame_id` vẫn là chỉ số gốc để mở lại video.
+`--skip-seconds` tính theo đồng hồ chung. Video khác truyền qua `--source` không dùng các độ lệch này.
+
+Ở 10 FPS, phiên chung có 20.983 mốc từ 0 đến 2.098,2 giây. Với mốc k,
+CAM03 lấy frame k+2, CAM04 lấy k+3, CAM01/02/05/06 lấy k.
+CAM07 lấy k đến hết 8377, thiếu hình tại k=8378, rồi lấy k+11 từ k=8379.
+Video có chú thích hiển thị `NO FRAME` tại mốc thiếu. Khi tổng hợp dữ liệu,
+phân biệt camera thiếu hình với camera có hình và không có người.
+Đây là kết quả ước lượng từ hình ảnh. CAM06 có độ tin cậy thấp hơn trong đoạn đầu.
+
 ### Sơ đồ bố trí 7 camera tại quảng trường
 
 Mỗi dấu ● biểu thị vị trí một camera. Phía trên sơ đồ là hướng Bắc.

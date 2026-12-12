@@ -37,6 +37,7 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 from ai_service.preprocessing import (  # noqa: E402
+    ReplayTimeline,
     VideoOpenError,
     is_mot_sequence,
     iter_frames_auto,
@@ -248,6 +249,7 @@ def run_inference(
     cfg: dict[str, Any],
     output_dir: Path,
     geometry_cfg: dict[str, Any] | None = None,
+    timeline: ReplayTimeline | None = None,
 ) -> dict[str, Any]:
     """Chạy detect+track trên một video, ghi CSV/JSON/video. Trả về summary."""
     from ultralytics import YOLO
@@ -300,6 +302,11 @@ def run_inference(
     eff_fps = float(video_cfg.get("sample_fps", 5.0))
     if not (0 < eff_fps < info["source_fps"]):
         eff_fps = info["source_fps"]
+    if timeline:
+        step = max(1, round(timeline.fps / eff_fps))
+        eff_fps = timeline.fps / step
+        first_tick = max(0, round(float(video_cfg.get("skip_seconds", 0)) * timeline.fps))
+        next_tick = first_tick
 
     output_dir.mkdir(parents=True, exist_ok=True)
     limit_seconds = video_cfg.get("_limit_seconds")
@@ -320,14 +327,19 @@ def run_inference(
     try:
         for packet in iter_frames_auto(
             source,
+            timeline=timeline,
             sample_fps=eff_fps,
             resize_width=int(video_cfg.get("resize_width", 0) or 0),
             skip_seconds=float(video_cfg.get("skip_seconds", 0.0) or 0.0),
         ):
             frame_h, frame_w = packet.frame.shape[:2]
 
+            if timeline:
+                tick = round((packet.timestamp - timeline.epoch).total_seconds() * timeline.fps)
             if limit_seconds is not None:
                 elapsed_video = (packet.timestamp - frames[0][0]).total_seconds() if frames else 0.0
+                if timeline:
+                    elapsed_video = (tick - first_tick) / timeline.fps
                 if elapsed_video >= float(limit_seconds):
                     logger.info("Đạt giới hạn %.1fs (smoke test), dừng.", float(limit_seconds))
                     break
@@ -406,6 +418,15 @@ def run_inference(
 
             if video_writer is not None:
                 _draw_geometry(packet.frame, zones, lines)
+                if timeline:
+                    # Giữ độ dài video xuất, không đưa ảnh trống vào detector.
+                    while next_tick < tick:
+                        missing = packet.frame.copy()
+                        missing.fill(0)
+                        cv2.putText(missing, "NO FRAME", (20, 50), 0, 1, (255, 255, 255), 2)
+                        video_writer.write(missing)
+                        next_tick += step
+                    next_tick = tick + step
                 video_writer.write(packet.frame)
 
             frames.append((packet.timestamp, person_count))
@@ -474,6 +495,8 @@ def run_inference(
         "zone_id": zone_id,
         "source": str(source),
         "video_info": info,
+        "timeline": ({**asdict(timeline), "epoch": timeline.epoch.isoformat()}
+                     if timeline else None),
         "config": {
             "model": model_name,
             "device": device,
@@ -728,6 +751,7 @@ def main(argv: list[str] | None = None) -> int:
 
     cfg = load_yaml(Path(args.config))
     site_id, session_id, cams = load_camera_sources(Path(args.sources))
+    replay = load_yaml(Path(args.sources)).get("timeline")
 
     geometry_cfg: dict[str, Any] = {}
     geo_path = Path(args.geometry)
@@ -798,6 +822,11 @@ def main(argv: list[str] | None = None) -> int:
                 exit_code = 3
                 continue
         output_dir = runs_dir / run_id / camera_id
+        timeline = None
+        if replay and camera_id in cams and cams[camera_id].get("file"):
+            original = _REPO_ROOT / cams[camera_id]["file"]
+            if src_path.resolve() == original.resolve():
+                timeline = ReplayTimeline.from_config(replay, camera_id)
         logger.info("=== Run %s | camera=%s | source=%s ===", run_id, camera_id, src_path)
         try:
             summary = run_inference(
@@ -809,6 +838,7 @@ def main(argv: list[str] | None = None) -> int:
                 cfg=cfg,
                 output_dir=output_dir,
                 geometry_cfg=geometry_cfg,
+                timeline=timeline,
             )
             logger.info(
                 "Xong %s: frames=%d detections=%d tracks=%d fps=%.2f -> %s",
