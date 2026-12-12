@@ -1,25 +1,69 @@
 site_id: PLAZA_01
 session_id: session_001
 lines:
-- {line_id: L_NW_01, camera_id: CAM01, edge_id: E_NW_S, x1: 882, y1: 150, x2: 815, y2: 503, inside_side: positive}
-- {line_id: L_S_01, camera_id: CAM02, edge_id: E_S_SW, x1: 14, y1: 192, x2: 453, y2: 94, inside_side: positive}
+- {line_id: L_S_01, camera_id: CAM04, edge_id: null, x1: 744, y1: 193, x2: 751, y2: 526, inside_side: positive}
+- {line_id: L_SE_01, camera_id: CAM07, edge_id: null, x1: 155, y1: 464, x2: 715, y2: 397, inside_side: negative}
+- {line_id: L_E_01, camera_id: CAM01, edge_id: null, x1: 846, y1: 173, x2: 743, y2: 481, inside_side: positive}
+- {line_id: L_NE_01, camera_id: CAM03, edge_id: null, x1: 135, y1: 179, x2: 255, y2: 492, inside_side: negative}
+- {line_id: L_N_01, camera_id: CAM02, edge_id: null, x1: 454, y1: 98, x2: 18, y2: 191, inside_side: negative}
+- {line_id: L_SW_01, camera_id: CAM06, edge_id: null, x1: 93, y1: 128, x2: 136, y2: 494, inside_side: negative}
+- {line_id: L_W_01, camera_id: CAM05, edge_id: null, x1: 90, y1: 461, x2: 890, y2: 431, inside_side: negative}
 zones:
-- zone_id: Z_NW
+- zone_id: Z_S
+  camera_id: CAM04
+  polygon:
+  - [746, 192]
+  - [752, 524]
+  - [135, 517]
+  - [158, 227]
+  area_m2: null
+- zone_id: Z_SE
+  camera_id: CAM07
+  polygon:
+  - [118, 175]
+  - [824, 151]
+  - [713, 393]
+  - [155, 459]
+  area_m2: null
+- zone_id: Z_E
   camera_id: CAM01
   polygon:
-  - [884, 149]
-  - [816, 503]
-  - [111, 491]
-  - [109, 200]
-  - [501, 115]
+  - [108, 433]
+  - [745, 479]
+  - [847, 171]
+  - [483, 144]
   area_m2: null
-- zone_id: Z_S
+- zone_id: Z_NE
+  camera_id: CAM03
+  polygon:
+  - [137, 175]
+  - [255, 488]
+  - [916, 251]
+  - [486, 132]
+  area_m2: null
+- zone_id: Z_N
   camera_id: CAM02
   polygon:
   - [15, 192]
   - [421, 509]
   - [899, 231]
   - [453, 94]
+  area_m2: null
+- zone_id: Z_SW
+  camera_id: CAM06
+  polygon:
+  - [93, 129]
+  - [133, 494]
+  - [774, 400]
+  - [381, 118]
+  area_m2: null
+- zone_id: Z_W
+  camera_id: CAM05
+  polygon:
+  - [150, 231]
+  - [815, 218]
+  - [891, 428]
+  - [93, 460]
   area_m2: null
 line_counting: {margin_ratio: 0.05, min_consecutive: 1}
 zone_occupancy: {window_seconds: 60.0}

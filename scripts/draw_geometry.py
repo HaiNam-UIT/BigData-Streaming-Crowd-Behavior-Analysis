@@ -44,11 +44,15 @@ for _s in (sys.stdout, sys.stderr):
 REPO_ROOT = Path(__file__).resolve().parent.parent
 GEOMETRY_PATH = REPO_ROOT / "configs" / "geometry.yaml"
 
-# Tên zone theo topology plaza (khớp producer/video_sources.yaml + PROJECT_DESIGN §7)
+# Tên zone theo topology thật (mũi tên Bắc = cạnh trên ảnh)
 CAMERA_ZONE = {
-    "CAM01": "Z_NW",   # Góc Tây Bắc
-    "CAM02": "Z_S",    # Rìa phía Nam
-    "CAM03": "Z_SW",   # Góc Tây Nam
+    "CAM01": "Z_E",    # Đông
+    "CAM02": "Z_N",    # Bắc
+    "CAM03": "Z_NE",   # Bắc-Đông
+    "CAM04": "Z_S",    # Nam
+    "CAM05": "Z_W",    # Tây
+    "CAM06": "Z_SW",   # Tây-Nam
+    "CAM07": "Z_SE",   # Đông-Nam
 }
 
 COL_ZONE = (60, 180, 60)
@@ -249,8 +253,9 @@ class Drawer:
             print(f"LINE cần đúng 2 điểm (đang có {len(self.points)}).")
             return False
         # Line ID: L_<hậu tố zone>_<số>
-        suffix = CAMERA_ZONE.get(self.camera_id, f"_{self.camera_id}").lstrip("Z_") or self.camera_id
-        lid = f"L_{suffix}_{self.line_seq:02d}"
+        zname = CAMERA_ZONE.get(self.camera_id, self.camera_id)
+        suffix = zname[2:] if zname.startswith(Z_) else zname
+        lid = fL_{suffix}_{self.line_seq:02d}
         self.line_seq += 1
         (x1, y1), (x2, y2) = self.points
         self.lines.append({

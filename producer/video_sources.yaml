@@ -1,37 +1,82 @@
 # Nguồn video cho producer / AI service (demo mode).
-# Mỗi camera là một nguồn độc lập; dùng file mp4 hoặc RTSP.
-# Bắt buộc: camera_id, zone_id (zone quan sát chính), file hoặc rtsp.
-# Tuỳ chọn: description, fps_override, start_offset_seconds (để đồng bộ đa camera).
+#
+# Sơ đồ quảng trường (mũi tên = hướng Bắc):
+#                          Bắc ↑
+#    ┌──────────────────────────────────────┐
+#    │  ● CAM02 (Z_N)                        │
+#    │                        CAM03 (Z_NE) ● │
+#    │  ● CAM05 (Z_W)                        │
+#    │                        CAM07 (Z_SE) ● │
+#    │  CAM06 (Z_SW) ●      ● CAM01 (Z_E)    │
+#    │             ● CAM04 (Z_S)             │
+#    └──────────────────────────────────────┘
+#
+# Ghi chú: tên zone = hướng trong ảnh (cạnh trên = Bắc).
 
 site_id: PLAZA_01
 session_id: session_001
 
 cameras:
   - camera_id: CAM01
-    zone_id: Z_NW
-    description: "Góc Tây Bắc"
-    file: data/own_data/plaza_01/session_001/raw/cam01.mp4
+    zone_id: Z_E
+    description: "Đông (dưới-phải sơ đồ)"
+    file: data/own_data/plaza_01/session_001/processed/cam01.mp4
     start_offset_seconds: 0.0
-    notes: "1920x1080 @59.94fps, 35 phút"
+    notes: "1920x1080 -> 10fps, 35 phút. Lối vào tòa nhà ở mép phải ảnh."
 
   - camera_id: CAM02
-    zone_id: Z_S
-    description: "Rìa phía Nam"
-    file: data/own_data/plaza_01/session_001/raw/cam02.mp4
+    zone_id: Z_N
+    description: "Bắc (trên-trái sơ đồ)"
+    file: data/own_data/plaza_01/session_001/processed/cam02.mp4
     start_offset_seconds: 0.0
-    notes: "1920x1080 @59.94fps, 35 phút"
+    notes: "1920x1080 -> 10fps, 35 phút"
 
   - camera_id: CAM03
-    zone_id: Z_SW
-    description: "Góc Tây Nam"
-    file: data/own_data/plaza_01/session_001/raw/cam03.mp4
+    zone_id: Z_NE
+    description: "Bắc-Đông (trên-phải sơ đồ)"
+    file: data/own_data/plaza_01/session_001/processed/cam03.mp4
     start_offset_seconds: 0.0
-    notes: "1920x1080 @59.94fps, 35 phút"
+    notes: "1920x1080 -> 10fps, 35 phút"
 
+  - camera_id: CAM04
+    zone_id: Z_S
+    description: "Nam (đáy-giữa sơ đồ)"
+    file: data/own_data/plaza_01/session_001/processed/cam4.mp4
+    start_offset_seconds: 0.0
+    notes: "1920x1080 -> 10fps, 35 phút"
+
+  - camera_id: CAM05
+    zone_id: Z_W
+    description: "Tây (giữa-trái sơ đồ)"
+    file: data/own_data/plaza_01/session_001/processed/cam5.mp4
+    start_offset_seconds: 0.0
+    notes: "1920x1080 -> 10fps, 35 phút"
+
+  - camera_id: CAM06
+    zone_id: Z_SW
+    description: "Tây-Nam (dưới-trái sơ đồ)"
+    file: data/own_data/plaza_01/session_001/processed/cam6.mp4
+    start_offset_seconds: 0.0
+    notes: "1920x1080 -> 10fps, 35 phút"
+
+  - camera_id: CAM07
+    zone_id: Z_SE
+    description: "Đông-Nam (giữa-phải sơ đồ)"
+    file: data/own_data/plaza_01/session_001/processed/cam7.mp4
+    start_offset_seconds: 0.0
+    notes: "1920x1080 -> 10fps, 35 phút"
+
+# Topology: các cặp zone kề nhau theo vị trí thật.
 edge_map:
-  # Map edge_id -> 2 zone.
-  # Topology 3 camera (chưa có camera trung tâm quan sát Z_C).
-  # Ghi chú: cần xác nhận khi vẽ zone trên frame thật.
-  E_NW_S: [Z_NW, Z_S]     # CAM01 <-> CAM02
-  E_S_SW: [Z_S, Z_SW]     # CAM02 <-> CAM03
-  E_SW_NW: [Z_SW, Z_NW]   # CAM03 <-> CAM01
+  # Vành đai quanh chu vi (theo thứ tự trên sơ đồ)
+  E_N_NE: [Z_N, Z_NE]        # CAM02 <-> CAM03
+  E_NE_SE: [Z_NE, Z_SE]      # CAM03 <-> CAM07
+  E_SE_E: [Z_SE, Z_E]        # CAM07 <-> CAM01
+  E_E_S: [Z_E, Z_S]          # CAM01 <-> CAM04
+  E_S_SW: [Z_S, Z_SW]        # CAM04 <-> CAM06
+  E_SW_W: [Z_SW, Z_W]        # CAM06 <-> CAM05
+  E_W_N: [Z_W, Z_N]          # CAM05 <-> CAM02
+  # Đường chéo (các cặp đối diện)
+  E_N_S: [Z_N, Z_S]          # Bắc <-> Nam
+  E_NE_SW: [Z_NE, Z_SW]      # Bắc-Đông <-> Tây-Nam
+  E_W_E: [Z_W, Z_E]          # Tây <-> Đông

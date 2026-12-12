@@ -53,6 +53,8 @@ artifacts/runs/*
 !artifacts/runs/.gitkeep
 artifacts/eval/*
 !artifacts/eval/.gitkeep
+artifacts/frames/*
+!artifacts/frames/.gitkeep
 artifacts/*.csv
 artifacts/*.json
 artifacts/*.mp4

@@ -4,50 +4,124 @@
   "status": "ready",
   "recorded_at": null,
   "duration_seconds": 2099.6,
-  "location_description": "Quảng trường - 3 camera góc cao",
+  "location_description": "Quảng trường - 7 camera góc cao quanh chu vi",
   "weather": null,
   "cameras": [
     {
       "camera_id": "CAM01",
-      "file": "raw/cam01.mp4",
-      "description": "Góc Tây Bắc",
+      "file": "processed/cam01.mp4",
+      "description": "Đông (dưới-phải sơ đồ)",
       "position": "Góc Tây Bắc, nhìn vào quảng trường",
+      "zone_id": "Z_E",
       "resolution": "1920x1080",
-      "fps": 59.94,
-      "frames": 125851,
+      "source_fps": 59.94,
+      "processed_fps": 10,
+      "frames": 20996,
       "duration_seconds": 2099.6,
-      "notes": "Camera chính - quan sát lối phía Tây Bắc"
+      "notes": "Quan sát lối Tây Bắc"
     },
     {
       "camera_id": "CAM02",
-      "file": "raw/cam02.mp4",
-      "description": "Rìa phía Nam",
+      "file": "processed/cam02.mp4",
+      "description": "Bắc (trên-trái sơ đồ)",
       "position": "Rìa phía Nam, nhìn vào quảng trường",
+      "zone_id": "Z_N",
       "resolution": "1920x1080",
-      "fps": 59.94,
-      "frames": 125851,
+      "source_fps": 59.94,
+      "processed_fps": 10,
+      "frames": 20996,
       "duration_seconds": 2099.6,
-      "notes": "Camera phía Nam - quan sát lối phía Nam"
+      "notes": "Quan sát lối phía Nam"
     },
     {
       "camera_id": "CAM03",
-      "file": "raw/cam03.mp4",
-      "description": "Góc Tây Nam",
+      "file": "processed/cam03.mp4",
+      "description": "Bắc-Đông (trên-phải sơ đồ)",
       "position": "Góc Tây Nam, nhìn vào quảng trường",
+      "zone_id": "Z_NE",
       "resolution": "1920x1080",
-      "fps": 59.94,
-      "frames": 125864,
+      "source_fps": 59.94,
+      "processed_fps": 10,
+      "frames": 20998,
       "duration_seconds": 2099.8,
-      "notes": "Camera góc Tây Nam - quan sát vùng giao giữa lối Tây và lối Nam"
+      "notes": "Vùng giao giữa lối Tây và lối Nam"
+    },
+    {
+      "camera_id": "CAM04",
+      "file": "processed/cam4.mp4",
+      "description": "Nam (đáy-giữa sơ đồ)",
+      "position": "Rìa phía Bắc, nghiêng về phía Tây",
+      "zone_id": "Z_S",
+      "resolution": "1920x1080",
+      "source_fps": 59.94,
+      "processed_fps": 10,
+      "frames": 20999,
+      "duration_seconds": 2099.9,
+      "notes": "Bao phía Bắc - phía Tây"
+    },
+    {
+      "camera_id": "CAM05",
+      "file": "processed/cam5.mp4",
+      "description": "Tây (giữa-trái sơ đồ)",
+      "position": "Mép phía Đông, hướng vào trung tâm",
+      "zone_id": "Z_W",
+      "resolution": "1920x1080",
+      "source_fps": 59.94,
+      "processed_fps": 10,
+      "frames": 20995,
+      "duration_seconds": 2099.5,
+      "notes": "Bao phía Đông, có thể thấy vùng giữa quảng trường"
+    },
+    {
+      "camera_id": "CAM06",
+      "file": "processed/cam6.mp4",
+      "description": "Tây-Nam (dưới-trái sơ đồ)",
+      "position": "Rìa phía Bắc, nghiêng về phía Đông",
+      "zone_id": "Z_SW",
+      "resolution": "1920x1080",
+      "source_fps": 59.94,
+      "processed_fps": 10,
+      "frames": 20995,
+      "duration_seconds": 2099.5,
+      "notes": "Bao phía Bắc - phía Đông"
+    },
+    {
+      "camera_id": "CAM07",
+      "file": "processed/cam7.mp4",
+      "description": "Đông-Nam (giữa-phải sơ đồ)",
+      "position": "Mép phía Tây, nghiêng về phía Bắc",
+      "zone_id": "Z_SE",
+      "resolution": "1920x1080",
+      "source_fps": 59.94,
+      "processed_fps": 10,
+      "frames": 20994,
+      "duration_seconds": 2099.4,
+      "notes": "Bao phía Tây - phía Bắc"
     }
   ],
-  "sync_note": "Ba camera dài gần bằng nhau (~35 phút). Cam01 và Cam02 trùng số frame -> có thể cùng nguồn quay liên tục; Cam03 lệch 13 frame ở cuối.",
+  "coverage": {
+    "zones_covered": [
+      "Z_N",
+      "Z_NE",
+      "Z_E",
+      "Z_SE",
+      "Z_S",
+      "Z_SW",
+      "Z_W"
+    ],
+    "zones_missing": [
+      "Z_C"
+    ],
+    "note": "Đủ 7 hướng quanh chu vi. Thiếu camera trung tâm Z_C => không chứng minh được route xuyên tâm."
+  },
+  "sync_note": "7 camera dài ~35 phút, lệch tối đa vài chục frame ở cuối (~0.5 giây). Đủ điều kiện đồng bộ cho aggregation theo window 60s.",
   "consent_note": "CHƯA GHI: cần bổ sung xác nhận cho phép ghi hình tại địa điểm và sự đồng ý của người xuất hiện trong khung.",
-  "annotation_status": "pending",
+  "annotation_status": "in_progress",
   "annotation_todo": [
-    "Vẽ zone polygon trên frame trích từ mỗi camera -> configs/geometry.yaml",
-    "Vẽ virtual line cho mỗi lối đi (CAM01, CAM02, CAM03)",
-    "Đếm occupancy thủ công mỗi 30s -> annotations/zone_occupancy_gt.csv",
-    "Đo diện tích thực (m2) của zone để tính density"
-  ]
+    "Vẽ zone polygon cho CAM03, CAM04, CAM05, CAM06, CAM07 -> configs/geometry.yaml",
+    "Sửa line CAM01 (hiện chỉ đếm IN) -> vẽ lại dài hơn cắt ngang lối",
+    "Đếm occupancy thủ công mỗi 60s -> annotations/zone_occupancy_gt.csv",
+    "Đo diện tích thực (m2) của từng zone để tính density"
+  ],
+  "layout_note": "Sơ đồ vị trí camera (cạnh trên ảnh = hướng Bắc): CAM02 Bắc, CAM03 Bắc-Đông, CAM07 Đông-Nam, CAM01 Đông, CAM04 Nam, CAM06 Tây-Nam, CAM05 Tây."
 }
