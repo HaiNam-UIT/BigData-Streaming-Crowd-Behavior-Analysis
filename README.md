@@ -43,7 +43,7 @@ GD1–GD6 là thứ tự triển khai của nhóm. Mã P1–P9 dùng để tra c
 - [x] **GD1.4** Cấu hình 7 zone, 7 boundary line và 7 flow line. Kiểm thử mất dấu và đếm lặp trên cả phiên.
 - [x] **GD1.5** Đánh giá tracking trên [MOT20-02 và MOT20-05](evaluation/RESULTS_MOT20.md).
 - [x] **GD1.6** Trích 210 ảnh, 21 clip và xây [công cụ gán nhãn](annotation/app.py).
-- [ ] **GD1.7** Xác nhận hướng IN/OUT thực tế của CAM01, CAM03, CAM05 và CAM06.
+- [x] **GD1.7** Đối chiếu hướng IN/OUT của cả 7 camera với polygon và video. [Kết quả và frame mẫu](docs/camera.md#gd17).
 - [ ] **GD1.8** Đếm 30 ảnh mỗi camera, xử lý các ảnh chưa xác định trong `zone_occupancy_gt.csv`.
 - [ ] **GD1.9** Rà soát 3 clip mỗi camera, ghi lượt qua vạch và xác nhận cả clip có 0 lượt.
 - [ ] **GD1.10** Tách mẫu chỉnh ngưỡng và kiểm thử. Lập báo cáo MAE/RMSE cho occupancy, precision/recall/F1 cho crossing.
