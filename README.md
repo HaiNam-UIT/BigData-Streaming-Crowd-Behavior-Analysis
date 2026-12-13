@@ -1,7 +1,7 @@
 # SE363 - Multi-Camera Plaza Crowd Streaming
 
 Nền tảng phân tích mật độ và luồng di chuyển người tại quảng trường từ video đa camera,
-tổng hợp bằng Kafka + Spark Structured Streaming và dự báo occupancy/flow.
+tổng hợp bằng Kafka + Flink và dự báo occupancy/flow.
 
 Thiết kế đầy đủ: [PROJECT_DESIGN_AND_DATA.md](PROJECT_DESIGN_AND_DATA.md).
 
@@ -16,9 +16,9 @@ Thiết kế đầy đủ: [PROJECT_DESIGN_AND_DATA.md](PROJECT_DESIGN_AND_DATA.
 | P4 | Annotation zone/line | 🔶 7/7 zone + line đã vẽ, line còn cần tinh chỉnh |
 | P4 | Ground truth occupancy | ⬜ Chưa đếm |
 | P5 | Multi-camera aggregation | ⬜ |
-| P6 | Kafka + Spark Streaming | ⬜ |
+| P6 | Kafka + Flink | 🔶 Demo ghép khung hình hai camera |
 | P7 | Forecasting | ⬜ |
-| P8 | Dashboard | ⬜ |
+| P8 | Dashboard | 🔶 Streamlit hiển thị video từ Flink |
 | P9 | Evaluation tổng hợp | 🔶 Script đánh giá tracker đã có |
 
 ## Dữ liệu hiện có
@@ -172,6 +172,31 @@ Toạ độ lưu theo pixel của **frame sau resize** (`resize_width: 960` → 
 Nguyên tắc đặt line: **vuông góc với hướng người đi**, đặt giữa lối đi (không sát mép zone).
 Mũi tên IN trỏ về phía quảng trường. 1 line đếm cả 2 chiều (IN và OUT).
 
+## Demo video hai camera với Kafka, Flink và Streamlit
+
+Đặt weights tại `artifacts/models/yolo11n.pt` rồi chạy Docker Compose từ thư mục gốc.
+
+```bash
+docker compose --profile demo up -d --wait
+```
+
+Mở [Streamlit](http://127.0.0.1:8501) để xem `CAM01` và `CAM03` cạnh nhau. Producer đọc `data/raw/cam01.mp4` và `data/raw/cam03.mp4`, chạy YOLO trên CPU để mô phỏng thiết bị biên, rồi gửi ảnh JPEG đã vẽ bounding box cùng tọa độ và độ tin cậy của từng detection vào Kafka. Nếu cả hai video đều vắng mặt, producer dùng hai cảnh tổng hợp làm đầu vào YOLO.
+
+Flink ghép khung hình trong cửa sổ 100 ms theo timestamp. Streamlit hiển thị các bounding box, số người phát hiện được, thời gian inference và độ lệch giữa hai góc nhìn. Theo dõi job trên [Flink](http://127.0.0.1:8081).
+
+Có thể ghi đè đường dẫn video, offset và cấu hình YOLO trong `.env`.
+
+```dotenv
+CAM01_VIDEO=data/raw/cam01.mp4
+CAM03_VIDEO=data/raw/cam03.mp4
+CAM01_OFFSET_MS=0
+CAM03_OFFSET_MS=0
+EDGE_MODEL_PATH=artifacts/models/yolo11n.pt
+EDGE_IMGSZ=512
+```
+
+Đặt offset theo mốc chung đo được trong hai video. Offset dương nghĩa là video bắt đầu muộn hơn. Chạy lại lệnh Compose để áp dụng cấu hình.
+
 ## Cấu trúc repo
 
 ```
@@ -184,11 +209,12 @@ ai_service/
 
 producer/
 ├── video_sources.yaml  7 camera + topology edge_map
-└── camera_producer.py  (chưa làm — Kafka producer, P6)
+└── camera_producer.py  phát lại hai camera vào Kafka
 
 streaming/
-├── crowd_stream_job.py (chưa làm — Spark Structured Streaming, P6)
-└── rules.py            (chưa làm — Spark rules)
+├── camera_demo.sql     ghép khung hình theo thời điểm ghi hình trong Flink
+├── crowd_stream_job.py (chưa làm — tổng hợp chỉ số)
+└── rules.py            (chưa làm — quy tắc cảnh báo)
 
 evaluation/
 ├── evaluate_tracking.py  MOTA/IDF1/IDP/IDR + MAE/RMSE
@@ -208,7 +234,7 @@ configs/
 
 schemas/            JSON schema: raw_frame, crowd_metadata, alert_event
 storage/            schema.sql + repository.py (chưa làm — PostgreSQL)
-dashboard/          app.py (chưa làm — Streamlit, P8)
+dashboard/          app.py (Streamlit, phát lại hai góc nhìn)
 alerts/             notifier.py (chưa làm — P8)
 tests/              39 test pass (schemas, motion, line/zone)
 ```
@@ -246,6 +272,6 @@ Precision ổn định 62–64%, recall sụp 35.9% → 6.4% khi mật độ tă
 1. Xác nhận line CAM01, CAM03, CAM05, CAM06 có hướng IN/OUT đúng thực tế
 2. Đếm occupancy ground truth → `annotations/zone_occupancy_gt.csv`
 3. Chạy full pipeline 7 camera → time-series cho F06
-4. P6: Kafka producer + Spark Structured Streaming
+4. P6: Mở rộng Kafka + Flink từ demo hai camera sang tổng hợp chỉ số
 5. P7: Forecast occupancy/flow
 6. P8: Dashboard Streamlit
