@@ -1,0 +1,165 @@
+x-flink: &flink
+  image: plaza-flink:2.2.2
+  pull_policy: build
+  build:
+    context: ./streaming
+    dockerfile_inline: |
+      # syntax=docker/dockerfile:1
+      FROM flink:2.2.2-scala_2.12-java17
+      ADD --chmod=644 --checksum=sha256:f3db8802b23523d6dbc2142ac6c6a5fecdc99881b24d5e1db82256aa32568b6e \
+        https://repo.maven.apache.org/maven2/org/apache/flink/flink-sql-connector-kafka/5.1.0-2.2/flink-sql-connector-kafka-5.1.0-2.2.jar \
+        /opt/flink/lib/flink-sql-connector-kafka-5.1.0-2.2.jar
+
+services:
+  kafka:
+    image: apache/kafka:4.1.2
+    ports:
+      - "127.0.0.1:${KAFKA_HOST_PORT:-9092}:9092"
+    environment:
+      CLUSTER_ID: "4L6g3nShT-eMCtK--X86sw"
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_LISTENERS: INTERNAL://:29092,HOST://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,HOST://127.0.0.1:${KAFKA_HOST_PORT:-9092}
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "kafka:29092", "--list"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+  kafka-init:
+    image: apache/kafka:4.1.2
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 \
+          --create --if-not-exists --topic camera-frames --partitions 7 --replication-factor 1 \
+          --config retention.ms=3600000 --config retention.bytes=268435456 --config segment.bytes=33554432
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 \
+          --create --if-not-exists --topic camera-metrics --partitions 7 --replication-factor 1
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 \
+          --create --if-not-exists --topic camera-demo-01-03-frames --partitions 2 --replication-factor 1 \
+          --config retention.ms=600000 --config retention.bytes=134217728 --config segment.bytes=16777216
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 \
+          --create --if-not-exists --topic camera-demo-01-03-pairs --partitions 1 --replication-factor 1 \
+          --config retention.ms=600000 --config retention.bytes=134217728 --config segment.bytes=16777216
+
+  jobmanager:
+    <<: *flink
+    command: jobmanager
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${FLINK_UI_PORT:-8081}:8081"
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        jobmanager.memory.process.size: 1024m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/overview"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 15s
+
+  taskmanager:
+    <<: *flink
+    command: taskmanager
+    depends_on:
+      jobmanager:
+        condition: service_healthy
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        taskmanager.memory.process.size: 1536m
+        taskmanager.numberOfTaskSlots: 2
+
+  demo-flink:
+    <<: *flink
+    profiles: [demo]
+    depends_on:
+      taskmanager:
+        condition: service_started
+    command: ["/opt/flink/bin/sql-client.sh", "-f", "/demo/camera_demo.sql"]
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        rest.address: jobmanager
+    volumes:
+      - ./streaming/camera_demo.sql:/demo/camera_demo.sql:ro
+
+  demo-producer:
+    profiles: [demo]
+    image: plaza-camera-edge:local
+    pull_policy: build
+    build:
+      context: ./producer
+      dockerfile_inline: |
+        FROM python:3.12-slim
+        RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.11.0 torchvision==0.26.0
+        COPY requirements.txt /tmp/requirements.txt
+        RUN pip install --no-cache-dir -r /tmp/requirements.txt
+        WORKDIR /app
+    depends_on:
+      demo-flink:
+        condition: service_started
+    command: ["python", "-u", "/app/camera_producer.py"]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      CAM01_VIDEO: ${CAM01_VIDEO:-}
+      CAM03_VIDEO: ${CAM03_VIDEO:-}
+      CAM01_OFFSET_MS: ${CAM01_OFFSET_MS:-0}
+      CAM03_OFFSET_MS: ${CAM03_OFFSET_MS:-}
+      EDGE_MODEL_PATH: ${EDGE_MODEL_PATH:-artifacts/models/yolo11n.pt}
+      EDGE_IMGSZ: ${EDGE_IMGSZ:-512}
+    volumes:
+      - ./producer/camera_producer.py:/app/camera_producer.py:ro
+      - ./data:/app/data:ro
+      - ./artifacts/models:/app/artifacts/models:ro
+
+  streamlit:
+    profiles: [demo]
+    image: plaza-camera-demo:local
+    pull_policy: build
+    build:
+      context: ./streaming
+      dockerfile_inline: |
+        FROM python:3.12-slim
+        COPY requirements.txt /tmp/requirements.txt
+        RUN pip install --no-cache-dir -r /tmp/requirements.txt
+        WORKDIR /app
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    command: ["streamlit", "run", "/app/app.py", "--server.address=0.0.0.0", "--server.headless=true", "--browser.gatherUsageStats=false"]
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+    ports:
+      - "127.0.0.1:${STREAMLIT_PORT:-8501}:8501"
+    volumes:
+      - ./dashboard/app.py:/app/app.py:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8501/_stcore/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  kafka-data:
