@@ -248,6 +248,42 @@ def test_brief_jump_after_occlusion_does_not_invent_a_return() -> None:
     assert count_crossings(_track_df(points), [line], "P", "S", cfg) == []
 
 
+def test_short_occlusion_needs_approach_and_new_confirmation():
+    line = VirtualLine("F", "CAM01", 0, 100, 100, 100, line_type="flow")
+    cfg = LineCountingConfig(fps=10, min_dwell_seconds=0.3, max_gap_seconds=0.6)
+    points = [(0, 50, 85), (1, 50, 98)] + [(f, 50, 110) for f in range(8, 12)]
+    assert not count_crossings(_track_df(points[:-1]), [line], "P", "S", cfg)
+    assert not count_crossings(_track_df(points), [line], "P", "S")
+    event, = count_crossings(_track_df(points), [line], "P", "S", cfg)
+    assert (event.frame_id, event.direction, event.x, event.y) == (8, "FORWARD", 50, 100)
+    assert event.timestamp == "2026-01-01T00:00:08+00:00"
+
+
+@pytest.mark.parametrize("a,b,x,resume", [
+    (85, 98, 50, 9),   # seven missing frames
+    (97, 90, 50, 5),   # moving away
+    (85, 98, 2, 5),    # outside effective segment
+    (55, 60, 50, 3),   # implausible displacement
+])
+def test_occlusion_rejects_unreliable_crossing(a, b, x, resume):
+    line = VirtualLine("L", "CAM01", 0, 100, 100, 100)
+    cfg = LineCountingConfig(fps=10, min_dwell_seconds=0.3, max_gap_seconds=0.6)
+    points = [(0, x, a), (1, x, b)] + [(f, x, 110) for f in range(resume, resume + 6)]
+    assert not count_crossings(_track_df(points), [line], "P", "S", cfg)
+
+
+def test_occlusion_does_not_join_ids_or_confirm_an_interrupted_crossing():
+    line = VirtualLine("L", "CAM01", 0, 100, 100, 100)
+    cfg = LineCountingConfig(fps=10, min_dwell_seconds=0.3, max_gap_seconds=0.6)
+    before = _track_df([(0, 50, 85), (1, 50, 98)])
+    after = _track_df([(f, 50, 110) for f in range(5, 10)], track_id=2)
+    assert not count_crossings(pd.concat([before, after]), [line], "P", "S", cfg)
+    split = pd.concat([before, _track_df([(2, 50, 108)]), after.assign(track_id=1)])
+    assert not count_crossings(split, [line], "P", "S", cfg)
+    with pytest.raises(ValueError):
+        LineCountingConfig(max_gap_seconds=-1)
+
+
 def test_cooldown_is_per_line_and_track_and_uses_source_fps() -> None:
     lines = [VirtualLine(name, "CAM01", 0, 100, 100, 100) for name in ("L", "M")]
     ys = [80] + [120] * 5 + [80] * 6 + [120, 120]
