@@ -9,6 +9,7 @@ from streamlit.runtime import get_instance
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from annotation.media import DEFAULT, preview
+from annotation.blind import prepare
 from annotation.store import Sheet, PHOTOS, CLIPS, EVENTS, crossing
 
 st.set_page_config(page_title="Plaza · Gán nhãn", layout="wide", page_icon="🎞️")
@@ -19,6 +20,8 @@ st.markdown("""<style>
 [data-testid="stImage"] img{border-radius:9px}
 </style>""", unsafe_allow_html=True)
 root = Path(os.environ.get("PLAZA_LABEL_DIR", DEFAULT))
+blind = os.environ.get("PLAZA_BLIND_REVIEW") == "1"
+answers = prepare(root) if blind else root
 s = st.session_state
 player = st.components.v2.component("plaza_player", **{
     ext: (HERE / ("player." + ext)).read_text(encoding="utf8") for ext in ("js", "css", "html")
@@ -53,9 +56,9 @@ def persist(sheet, message, target=None):
 
 def read_data():
     try:
-        return [Sheet(root, f) for f in (PHOTOS, CLIPS, EVENTS)]
+        return [Sheet(answers, f) for f in (PHOTOS, CLIPS, EVENTS)]
     except (ValueError, OSError) as exc:
-        st.error(f"Không đọc được bộ nhãn trong {root}. {exc}")
+        st.error(f"Không đọc được bộ nhãn trong {answers}. {exc}")
         st.stop()
 
 
@@ -70,12 +73,17 @@ if "pending" in s:
 
 with st.sidebar:
     st.caption("SE363   /   PLAZA 01")
-    st.header("Gán nhãn")
+    st.header("Kiểm tra độc lập" if blind else "Gán nhãn")
+    if blind:
+        st.caption("Ẩn nhãn ban đầu. Câu trả lời được lưu riêng trong independent_review.")
     video = st.segmented_control("Tác vụ", ["Ảnh · Đếm người", "Video · Qua vạch"],
                                  default="Ảnh · Đếm người", width="stretch",
                                  label_visibility="collapsed") == "Video · Qua vạch"
     sheet = clips if video else photos
     reviewer = st.text_input("Người gán nhãn", placeholder="Tên hoặc mã nhóm").strip()
+    if blind and not reviewer:
+        st.info("Nhập tên hoặc mã người kiểm tra để bắt đầu.")
+        st.stop()
     cameras = sorted({r["camera_id"] for r in sheet.rows})
     cam = st.selectbox("Camera", ["Tất cả"] + cameras)
     rows = [r for r in sheet.rows if cam == "Tất cả" or r["camera_id"] == cam]
@@ -178,6 +186,8 @@ with right:
     else:
         if st.button("Hoàn tất clip và tiếp tục", type="primary", width="stretch"):
             row["reviewed"] = "yes"
+            if blind:
+                row["reviewer"] = reviewer
             persist(clips, "Đã hoàn tất clip", nxt)
         st.caption("Chỉ hoàn tất sau khi xem hết, kể cả khi có 0 lượt.")
     with st.expander("Ghi chú clip"):

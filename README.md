@@ -4,7 +4,7 @@ Hệ thống hiện phát lại 7 video Plaza theo timeline chung, phát hiện 
 theo dõi bằng ByteTrack và đo số người trong vùng cùng lưu lượng qua vạch.
 Bản hiện tại xử lý lần lượt từng camera. Mục tiêu GD3 là xử lý đồng thời qua Kafka và Spark.
 
-**Đang làm GD1** · Gán nhãn 210 ảnh và 21 video. Có thể bắt đầu **GD2.1** song song
+**Đang làm GD1** · Đã có nhãn AI sơ bộ cho 210 ảnh và 21 clip. Cần kiểm tra độc lập trước khi đánh giá. Có thể bắt đầu **GD2.1** song song
 bằng cách tách YOLO dùng chung cho dòng lệnh và API.
 
 ## Bắt đầu
@@ -44,9 +44,14 @@ GD1–GD6 là thứ tự triển khai của nhóm. Mã P1–P9 dùng để tra c
 - [x] **GD1.5** Đánh giá tracking trên [MOT20-02 và MOT20-05](evaluation/RESULTS_MOT20.md).
 - [x] **GD1.6** Trích 210 ảnh, 21 clip và xây [công cụ gán nhãn](annotation/app.py).
 - [x] **GD1.7** Đối chiếu hướng IN/OUT của cả 7 camera với polygon và video. [Kết quả và frame mẫu](docs/camera.md#gd17).
-- [ ] **GD1.8** Đếm 30 ảnh mỗi camera, xử lý các ảnh chưa xác định trong `zone_occupancy_gt.csv`.
-- [ ] **GD1.9** Rà soát 3 clip mỗi camera, ghi lượt qua vạch và xác nhận cả clip có 0 lượt.
-- [ ] **GD1.10** Tách mẫu chỉnh ngưỡng và kiểm thử. Lập báo cáo MAE/RMSE cho occupancy, precision/recall/F1 cho crossing.
+- [x] **GD1.8** Đã đếm 30 ảnh mỗi camera trong `zone_occupancy_gt.csv` (210/210). [Kết quả và các ảnh cần rà soát](docs/gan-nhan.md#gd18).
+- [x] Rà lại 23 ảnh khó bằng video gốc, sửa 4 số đếm.
+- [x] **GD1.9** Gán nhãn sơ bộ 3 clip mỗi camera. [621 lượt qua vạch sau khi rà CAM03](docs/gan-nhan.md#gd19).
+- [x] **GD1.10** Tách mẫu theo thời gian và chạy [công cụ đánh giá sơ bộ](docs/danh-gia-plaza.md) trên 210 ảnh và 21 clip.
+- [x] Rà 12 lượt chưa khớp ban đầu, thử xử lý mất dấu và [so sánh bộ đếm trên cả phiên 7 camera](docs/danh-gia-plaza.md#gd110-review).
+- [x] [Đối chiếu tự động bằng YOLO26n và BoT-SORT](docs/danh-gia-plaza.md#blind-model) trên video gốc, không đọc đáp án khi dự đoán.
+- [ ] [Người kiểm tra gán nhãn độc lập trong Streamlit](docs/gan-nhan.md#blind-review), bao gồm cả những đoạn AI không ghi nhận lượt.
+- [ ] Chốt GD1.10 sau khi kiểm chứng nhãn và chạy lại báo cáo MAE/RMSE cho occupancy, precision/recall/F1 cho từng loại vạch.
 
 <a id="gd2"></a>
 

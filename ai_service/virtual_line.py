@@ -10,7 +10,7 @@ Nguyên tắc thiết kế (PROJECT_DESIGN_AND_DATA.md):
 
 Cách xác định cắt line an toàn với detection jitter:
 1. Chiếu điểm (x, y) lên pháp tuyến của line -> giá trị signed distance `d`.
-2. Dấu d đổi giữa 2 frame liên tiếp => có crossing tiềm năng.
+2. Dấu d đổi giữa 2 frame liên tiếp hoặc qua khoảng che ngắn đủ điều kiện.
 3. Kiểm tra thêm: giao điểm phải nằm TRONG đoạn line (không nằm trên đường kéo dài).
 4. Chỉ xác nhận khi track ở phía mới đủ lâu và vượt vùng đệm quanh line.
 
@@ -136,10 +136,13 @@ class LineCountingConfig:
     frame_step: int = 1
     # Khoảng cách tối thiểu giữa hai lần đếm cùng track trên cùng line.
     cooldown_seconds: float = 0.0
+    # Thời lượng bị mất quan sát, không gồm 2 frame hai bên. Mặc định tắt.
+    max_gap_seconds: float = 0.0
 
     def __post_init__(self) -> None:
         if (self.min_consecutive < 1 or self.hysteresis_px < 0 or self.min_dwell_seconds < 0
-                or self.frame_step < 1 or self.fps <= 0 or self.cooldown_seconds < 0):
+                or self.frame_step < 1 or self.fps <= 0 or self.cooldown_seconds < 0
+                or not math.isfinite(self.max_gap_seconds) or self.max_gap_seconds < 0):
             raise ValueError("Cấu hình chống đếm lặp không hợp lệ")
 
 
@@ -203,6 +206,7 @@ def count_crossings(
 
     for line in lines:
         t_lo, t_hi = cfg.margin_ratio, 1.0 - cfg.margin_ratio
+        max_missing = math.floor(cfg.max_gap_seconds * cfg.fps + 1e-9)
         labels = ("IN", "OUT") if line.line_type == "boundary" else ("FORWARD", "REVERSE")
 
         cam_df = df[df["camera_id"] == line.camera_id] if "camera_id" in df.columns else df
@@ -210,18 +214,31 @@ def count_crossings(
             g = g.sort_values("frame_id").drop_duplicates("frame_id")
             stable = None
             previous = None
+            approaching = False
             pending = None
             streak = 0
             last_frame = None
             last_counted = None
 
             for frame, x, y, ts in _iter_track_points(g):
-                if last_frame is not None and frame - last_frame > cfg.frame_step:
-                    # Không nội suy qua đoạn mất dấu, kể cả khi đang chờ xác nhận.
-                    previous = pending = None
-                    streak = 0
+                step = frame - last_frame if last_frame is not None else cfg.frame_step
                 last_frame = frame
                 d = line.signed_distance(x, y)
+                if step > cfg.frame_step:
+                    # Chỉ nối cùng ID đã tiến về vạch từ phía ổn định. Không dùng
+                    # thời gian mất dấu để xác nhận lượt cũ hay nối cú nhảy xa.
+                    bridge = (
+                        step - cfg.frame_step <= max_missing and approaching
+                        and previous is not None and pending is None
+                        and abs(d) >= cfg.hysteresis_px and previous[2] * d < 0
+                        and math.hypot(x - previous[0], y - previous[1])
+                        <= line.length * step / cfg.fps
+                    )
+                    if not bridge:
+                        previous = None
+                    pending = None
+                    streak = 0
+                approaching = False
                 if abs(d) < 1e-6:
                     streak = 0
                     continue
@@ -229,12 +246,16 @@ def count_crossings(
                 # Lưu giao điểm thực, kể cả khi cần thêm frame để xác nhận.
                 if previous is not None:
                     px, py, prev_d = previous
+                    approaching = (stable == side and prev_d * d > 0
+                                   and abs(prev_d) >= cfg.hysteresis_px
+                                   and abs(prev_d) > abs(d))
                     if prev_d * d < 0:
                         streak = 0
                         direction = line.crosses((px, py), (x, y), t_lo, t_hi)
                         pending = None
                         if direction is not None:
                             alpha = prev_d / (prev_d - d)
+                            # Qua khoảng che, dùng frame quan sát đầu tiên bên mới.
                             pending = CrossingEvent(
                                 site_id=site_id, session_id=session_id,
                                 camera_id=line.camera_id, line_id=line.line_id,
