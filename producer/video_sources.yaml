@@ -16,6 +16,21 @@
 site_id: PLAZA_01
 session_id: session_001
 
+# Timeline phát lại tương đối. Frame nguồn = tick chung + độ trễ.
+# Khoảng [start, stop) dùng chỉ số gốc, không sửa video.
+timeline:
+  fps: 10
+  epoch: "1970-01-01T00:00:00+00:00"
+  ticks: 20983
+  segments:
+    CAM01: [[0, 20996, 0]]
+    CAM02: [[0, 20996, 0]]
+    CAM03: [[2, 20998, 2]]
+    CAM04: [[3, 20999, 3]]
+    CAM05: [[0, 20995, 0]]
+    CAM06: [[0, 20995, 0]]
+    CAM07: [[0, 8378, 0], [8390, 20994, 11]]
+
 cameras:
   - camera_id: CAM01
     zone_id: Z_E

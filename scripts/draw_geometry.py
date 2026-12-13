@@ -7,6 +7,7 @@ Cách dùng:
     Chuột trái  : thêm điểm (khi đang vẽ shape mới)
     Chuột phải  : xoá điểm cuối
     z           : đổi mode  ZONE <-> LINE
+    f           : chọn boundary hoặc flow cho line mới
     c           : CHỐT shape đang vẽ vào danh sách (giữ cửa sổ mở)
     r           : reset điểm của shape đang vẽ
     x           : XOÁ shape cuối đã chốt (undo commit)
@@ -57,6 +58,8 @@ CAMERA_ZONE = {
 
 COL_ZONE = (60, 180, 60)
 COL_LINE = (60, 60, 220)
+COL_FLOW = (0, 215, 255)
+HUD_HEIGHT = 96
 COL_POINT = (0, 220, 255)
 COL_TEXT = (255, 255, 255)
 COL_HUD = (0, 0, 0)
@@ -69,6 +72,7 @@ class Drawer:
         self.camera_id = camera_id
         self.canvas = frame.copy()
         self.mode = "ZONE"
+        self.line_type = "boundary"
         self.points: list[tuple[int, int]] = []
         self.zones: list[dict] = []
         self.lines: list[dict] = []
@@ -100,7 +104,8 @@ class Drawer:
 
         self.zones = [z for z in (data.get("zones") or []) if z.get("camera_id") == self.camera_id]
         self.lines = [ln for ln in (data.get("lines") or []) if ln.get("camera_id") == self.camera_id]
-        self.inside_side = self.lines[-1].get("inside_side", "positive") if self.lines else "positive"
+        boundary = next((ln for ln in self.lines if ln.get("line_type", "boundary") == "boundary"), {})
+        self.inside_side = boundary.get("inside_side", "positive")
         self._next_ids()
 
         print(f"Đã nạp {len(self.zones)} zone và {len(self.lines)} line của {self.camera_id} từ file.")
@@ -144,7 +149,7 @@ class Drawer:
             nx, ny = -nx, -ny
         tip = (int(mx + nx * length), int(my + ny * length))
         cv2.arrowedLine(self.canvas, (mx, my), tip, (0, 255, 255), 2, tipLength=0.25)
-        cv2.putText(self.canvas, "IN", (tip[0] + 4, tip[1]),
+        cv2.putText(self.canvas, "IN" if self.line_type == "boundary" else "FWD", (tip[0] + 4, tip[1]),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 255), 1, cv2.LINE_AA)
 
     def render(self) -> np.ndarray:
@@ -162,11 +167,12 @@ class Drawer:
         for ln in self.lines:
             p1 = (int(ln["x1"]), int(ln["y1"]))
             p2 = (int(ln["x2"]), int(ln["y2"]))
-            cv2.line(self.canvas, p1, p2, COL_LINE, 2)
-            cv2.circle(self.canvas, p1, 5, COL_LINE, -1)
-            cv2.circle(self.canvas, p2, 5, COL_LINE, -1)
+            color = COL_FLOW if ln.get("line_type") == "flow" else COL_LINE
+            cv2.line(self.canvas, p1, p2, color, 2)
+            cv2.circle(self.canvas, p1, 5, color, -1)
+            cv2.circle(self.canvas, p2, 5, color, -1)
             cv2.putText(self.canvas, ln["line_id"], (p1[0] + 6, p1[1] - 8),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, COL_LINE, 2, cv2.LINE_AA)
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2, cv2.LINE_AA)
             # mũi tên inside cho line đã chốt
             mx = (p1[0] + p2[0]) // 2
             my = (p1[1] + p2[1]) // 2
@@ -176,7 +182,7 @@ class Drawer:
             if ln.get("inside_side", "positive") == "negative":
                 nx, ny = -nx, -ny
             tip = (int(mx + nx * 50), int(my + ny * 50))
-            cv2.arrowedLine(self.canvas, (mx, my), tip, (120, 120, 255), 1, tipLength=0.25)
+            cv2.arrowedLine(self.canvas, (mx, my), tip, color, 2, tipLength=0.25)
 
         if self.points:
             for i, p in enumerate(self.points):
@@ -184,7 +190,7 @@ class Drawer:
                 cv2.putText(self.canvas, str(i + 1), (p[0] + 7, p[1] - 6),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.45, COL_POINT, 1, cv2.LINE_AA)
             if len(self.points) >= 2:
-                color = COL_ZONE if self.mode == "ZONE" else COL_LINE
+                color = COL_ZONE if self.mode == "ZONE" else (COL_FLOW if self.line_type == "flow" else COL_LINE)
                 for i in range(1, len(self.points)):
                     cv2.line(self.canvas, self.points[i - 1], self.points[i], color, 2)
                 if self.mode == "ZONE" and len(self.points) >= 3:
@@ -192,29 +198,30 @@ class Drawer:
                 if self.mode == "LINE" and len(self.points) == 2:
                     self._arrow_normal(self.points[0], self.points[1])
 
-        h, w = self.canvas.shape[:2]
-        hud_h = 96
-        cv2.rectangle(self.canvas, (0, 0), (w, hud_h), COL_HUD, -1)
+        # Đặt thanh công cụ ngoài ảnh để vẽ được cả phần sát mép trên.
+        self.canvas = cv2.copyMakeBorder(self.canvas, HUD_HEIGHT, 0, 0, 0, cv2.BORDER_CONSTANT, value=COL_HUD)
         l1 = (f"{self.camera_id}  frame={self.frame_w}x{self.frame_h}  |  mode={self.mode}  "
               f"|  pts={len(self.points)}  zones={len(self.zones)}  lines={len(self.lines)}"
               f"{'  *UNSAVED*' if self.dirty else ''}")
         l2 = ("L-click add | R-click undo pt | z=mode | c=commit | x=undo commit | r=reset | "
-              "i=flip IN | s=save | q=save&quit")
-        l3 = f"inside_side={self.inside_side}  display_scale={self.display_scale:.2f}"
+              "i=flip | s=save | q=save&quit")
+        l3 = f"f=type: {self.line_type} | arrow: IN (red), FORWARD (yellow) | side={self.inside_side}"
         cv2.putText(self.canvas, l1, (10, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.5, COL_TEXT, 1, cv2.LINE_AA)
         cv2.putText(self.canvas, l2, (10, 44), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (180, 255, 180), 1, cv2.LINE_AA)
         cv2.putText(self.canvas, l3, (10, 64), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255, 220, 140), 1, cv2.LINE_AA)
         if self.warnings:
             cv2.putText(self.canvas, "! " + self.warnings[0][:90], (10, 84),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.4, COL_WARN, 1, cv2.LINE_AA)
+        if self.display_scale != 1.0:
+            return cv2.resize(self.canvas, None, fx=self.display_scale, fy=self.display_scale)
         return self.canvas
 
     # ------------------------------------------------------------------ mouse
     def on_mouse(self, event: int, x: int, y: int, flags: int, param) -> None:  # noqa: ARG002
         if event == cv2.EVENT_LBUTTONDOWN:
             fx = int(round(x / self.display_scale))
-            fy = int(round(y / self.display_scale))
-            if fy < 96:
+            fy = int(round(y / self.display_scale)) - HUD_HEIGHT
+            if fy < 0:
                 return
             fx = max(0, min(self.frame_w - 1, fx))
             fy = max(0, min(self.frame_h - 1, fy))
@@ -254,12 +261,15 @@ class Drawer:
             return False
         # Line ID: L_<hậu tố zone>_<số>
         zname = CAMERA_ZONE.get(self.camera_id, self.camera_id)
-        suffix = zname[2:] if zname.startswith(Z_) else zname
-        lid = fL_{suffix}_{self.line_seq:02d}
+        suffix = zname.removeprefix("Z_")
+        prefix = f"F_{self.camera_id}" if self.line_type == "flow" else f"L_{suffix}"
+        lid = f"{prefix}_{self.line_seq:02d}"
         self.line_seq += 1
         (x1, y1), (x2, y2) = self.points
         self.lines.append({
             "line_id": lid,
+            "line_type": self.line_type,
+            "zone_id": zname if self.line_type == "boundary" else None,
             "camera_id": self.camera_id,
             "edge_id": None,
             "x1": int(x1), "y1": int(y1),
@@ -302,7 +312,7 @@ class Drawer:
         existing["session_id"] = existing.get("session_id", "session_001")
         existing["lines"] = keep_lines + self.lines
         existing["zones"] = keep_zones + self.zones
-        existing.setdefault("line_counting", {"margin_ratio": 0.05, "min_consecutive": 1})
+        existing.setdefault("line_counting", {"margin_ratio": 0.05, "min_consecutive": 2, "hysteresis_px": 4.0, "min_dwell_seconds": 0.5})
         existing.setdefault("zone_occupancy", {"window_seconds": 60.0})
         existing.setdefault("tracking_motion", {
             "min_track_frames": 10, "smoothing_window": 5,
@@ -332,7 +342,7 @@ def load_frame_any_size(camera_id: str) -> np.ndarray | None:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Vẽ zone/line bằng chuột")
-    ap.add_argument("--camera", required=True, help="CAM01 | CAM02 | CAM03")
+    ap.add_argument("--camera", required=True, help="CAM01 ... CAM07")
     ap.add_argument("--window-width", type=int, default=0,
                     help="0 hoặc >= frame width: hiển thị 1:1 (khuyến nghị)")
     args = ap.parse_args(argv)
@@ -372,6 +382,10 @@ def main(argv: list[str] | None = None) -> int:
             break
         if key == ord("c"):
             drawer.commit_shape()
+        if key == ord("f"):
+            drawer.line_type = "flow" if drawer.line_type == "boundary" else "boundary"
+            if not drawer.points:
+                drawer.mode = "LINE"
         if key == ord("s"):
             drawer.save()
             print("Đã lưu. Cửa sổ vẫn mở.")

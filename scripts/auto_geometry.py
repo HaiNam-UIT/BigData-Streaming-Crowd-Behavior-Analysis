@@ -7,14 +7,14 @@ mà YOLO+ByteTrack đã detect, để đặt line đúng chỗ:
 2. Tính vector di chuyển chủ đạo của dòng người (PCA trên quỹ đạo track).
 3. Đặt line VUÔNG GÓC hướng di chuyển, tại vị trí trung tâm vùng người tập trung.
 4. Kéo dài line đủ dài để bao phủ phân bố người hiện tại (percentile 5..95).
-5. Chọn inside_side sao cho phía có NHIỀU người thường trú (phía zone) là "IN".
+5. Chọn phía FORWARD theo phân bố điểm. Kiểm tra lại mũi tên sau khi áp dụng.
 
 Chạy:
   .\\.venv\\Scripts\\python.exe scripts\\auto_geometry.py --run check_final
   .\\.venv\\Scripts\\python.exe scripts\\auto_geometry.py --run check_final --cameras CAM01 CAM03 --apply
   .\\.venv\\Scripts\\python.exe scripts\\auto_geometry.py --run check_final --report
 
---apply : ghi đè line trong configs/geometry.yaml (giữ zone)
+--apply : cập nhật flow chính F_<camera>_01, giữ nguyên các line khác và polygon
 --report: chỉ in toạ độ, không ghi
 """
 
@@ -153,12 +153,14 @@ def clamp_to_frame(rec: dict, w: int = 960, h: int = 540) -> dict:
 def apply_to_yaml(camera_id: str, rec: dict) -> None:
     data = yaml.safe_load(GEOMETRY_PATH.read_text(encoding="utf-8")) or {}
     lines = data.get("lines") or []
-    kept = [ln for ln in lines if ln.get("camera_id") != camera_id]
-
-    # Giữ edge_id cũ nếu có
-    old = next((ln for ln in lines if ln.get("camera_id") == camera_id), {})
+    # Chỉ cập nhật mặt cắt flow chính. Không suy ra biên polygon từ quỹ đạo.
+    flow_id = f"F_{camera_id}_01"
+    old = next((ln for ln in lines if ln.get("camera_id") == camera_id
+                and ln.get("line_type") == "flow" and ln.get("line_id") == flow_id), {})
+    kept = [ln for ln in lines if ln is not old]
     new_line = {
-        "line_id": old.get("line_id", f"L_{camera_id}"),
+        "line_id": flow_id,
+        "line_type": "flow",
         "camera_id": camera_id,
         "edge_id": old.get("edge_id"),
         "x1": rec["x1"], "y1": rec["y1"],
@@ -177,7 +179,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Tự đề xuất virtual line từ tracking thật")
     ap.add_argument("--run", required=True, help="tên run trong artifacts/runs/ (vd check_final)")
     ap.add_argument("--cameras", nargs="*", default=None)
-    ap.add_argument("--apply", action="store_true", help="ghi đè vào configs/geometry.yaml")
+    ap.add_argument("--apply", action="store_true", help="chỉ cập nhật flow F_<camera>_01")
     ap.add_argument("--report", action="store_true", help="chỉ in")
     ap.add_argument("--frame-width", type=int, default=960)
     ap.add_argument("--frame-height", type=int, default=540)

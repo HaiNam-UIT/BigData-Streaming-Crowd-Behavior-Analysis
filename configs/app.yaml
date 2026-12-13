@@ -58,6 +58,7 @@ output:
   motion_directions_name: motion_directions.csv
   # F04: line crossing event (chỉ ghi nếu configs/geometry.yaml có lines)
   line_crossings_name: line_crossings.csv
+  flow_crossings_name: flow_crossings.csv
   # F05: zone occupancy theo window (chỉ ghi nếu geometry có zones)
   zone_occupancy_name: zone_occupancy.csv
 
