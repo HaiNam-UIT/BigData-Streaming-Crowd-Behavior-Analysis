@@ -143,6 +143,8 @@ Invoke-RestMethod http://127.0.0.1:8000/metrics | ConvertTo-Json -Depth 4
 
 [Phát và kiểm tra sự kiện camera, vùng và hai loại vạch GD3.4](gd3-4.md)
 
+[Chạy Spark Structured Streaming và đối chiếu từng cửa sổ GD3.5](gd3-5.md)
+
 ## 3. Chạy thử rồi mở rộng
 
 ```powershell

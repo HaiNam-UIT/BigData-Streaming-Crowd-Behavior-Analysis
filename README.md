@@ -22,6 +22,7 @@ Thiết kế đầy đủ: [PROJECT_DESIGN_AND_DATA.md](PROJECT_DESIGN_AND_DATA.
 | P6 | Phát đồng bộ | ✅ [Đọc lại 146.881 sự kiện của 7 camera](docs/gd3-2.md) · GD3.2 |
 | P6 | Kafka → FastAPI → ByteTrack | ✅ [7 camera, 48,82 ảnh/giây trên đoạn 60 giây](docs/gd3-3.md) · GD3.3 |
 | P6 | Sự kiện camera, vùng và vạch | ✅ [Phát và đối chiếu 3 topic Kafka trên 7 camera](docs/gd3-4.md) · GD3.4 |
+| P6 | Spark Structured Streaming | ✅ [49/49 cửa sổ khớp trên 7 camera](docs/gd3-5.md) · GD3.5 |
 | P7 | Forecasting | ⬜ |
 | P8 | Dashboard | 🔶 Streamlit hiển thị video từ Flink |
 | P9 | Evaluation tổng hợp | 🔶 Script đánh giá tracker đã có |
@@ -105,12 +106,13 @@ Hệ thống hiện phát lại 7 video Plaza theo timeline chung, phát hiện 
 theo dõi bằng ByteTrack và đo số người trong vùng cùng lưu lượng qua vạch.
 CLI xử lý lần lượt từng camera. Producer Kafka đã phát đồng bộ tham chiếu frame của 7 nguồn.
 
-**Đã chốt phần ảnh GD1 và hoàn thành GD3.4.** [Báo cáo đếm người](docs/danh-gia-plaza.md#chot-anh)
+**Đã chốt phần ảnh GD1 và hoàn thành GD3.5.** [Báo cáo đếm người](docs/danh-gia-plaza.md#chot-anh)
 dùng 115 ảnh kiểm thử. Việc kiểm chứng độc lập 21 clip vẫn mở. [FastAPI](docs/chay-du-an.md#ai-server)
 đã nhận ảnh qua HTTP. [Đo riêng API](docs/trien-khai.md#gd24) đạt 70 FPS ở 2 trong 4 lượt dùng batch.
 [Worker trên 7 camera](docs/gd3-3.md) đạt 48,82 ảnh/giây khi tính cả đọc video và tracking.
 [GD3.4](docs/gd3-4.md) đã phát thống kê camera, trạng thái vùng và lượt qua vạch lên Kafka.
-Tiếp theo là **GD3.5** để tổng hợp theo thời gian sự kiện bằng Spark Structured Streaming.
+[GD3.5](docs/gd3-5.md) đã tổng hợp 440 sự kiện từ 4 phiên bằng Spark. Khi chạy đồng thời
+trên một đoạn 24 giây, worker đạt 27,11 ảnh/giây. Tiếp theo là **GD3.6** để ghi PostgreSQL và Parquet.
 
 ## Bắt đầu
 
@@ -226,7 +228,7 @@ workers/
 
 streaming/
 ├── camera_demo.sql     ghép khung hình theo thời điểm ghi hình trong Flink
-├── crowd_stream_job.py (chưa làm — tổng hợp chỉ số)
+├── crowd_stream_job.py tổng hợp sự kiện Kafka theo phút bằng Spark
 └── rules.py            (chưa làm — quy tắc cảnh báo)
 
 evaluation/
@@ -255,7 +257,7 @@ tests/              kiểm thử detector, timeline, đếm người, qua vạch
 - [x] **GD3.2** Phát 7 luồng theo timeline chung. [Đối chiếu toàn phiên, kiểm tra mốc thiếu hình và 0 phát hiện](docs/gd3-2.md).
 - [x] **GD3.3** [Worker gọi API theo tick và giữ ByteTrack riêng cho từng camera](docs/gd3-3.md).
 - [x] **GD3.4** [Phát sự kiện camera, zone và hai loại line](docs/gd3-4.md). Giữ tọa độ chân cho GD4.
-- [ ] **GD3.5** Tổng hợp theo event time trong Spark, cấu hình cửa sổ, watermark và checkpoint.
+- [x] **GD3.5** [Tổng hợp theo event time, cửa sổ, watermark và checkpoint Spark](docs/gd3-5.md).
 - [ ] **GD3.6** Ghi PostgreSQL và Parquet. Đối chiếu kết quả khi gửi trùng, gửi muộn và khởi động lại.
 
 <a id="gd4"></a>

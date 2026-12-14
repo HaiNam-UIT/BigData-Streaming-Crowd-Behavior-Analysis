@@ -2,7 +2,7 @@
 
 [Checklist chính](../README.md#roadmap) · [Thiết kế đầy đủ, mục 17](../PROJECT_DESIGN_AND_DATA.md)
 
-Cập nhật tiến độ ở README. Trang này mô tả cách kiểm chứng từng giai đoạn và kết quả đến GD3.4.
+Cập nhật tiến độ ở README. Trang này mô tả cách kiểm chứng từng giai đoạn và kết quả đến GD3.5.
 Sau mỗi lần thử, ghi lại commit, cấu hình, dữ liệu đầu vào, lệnh chạy và đường dẫn báo cáo.
 
 | Giai đoạn | Mã trong thiết kế | Bằng chứng cần có |
@@ -210,6 +210,7 @@ phát bằng `perf_counter` và dùng cùng giới hạn hai tick.
 [GD3.1 đã kiểm tra Kafka và PostgreSQL](gd3-1.md). Sơ đồ bên dưới là mục tiêu
 cho cả GD3. [GD3.2 đã phát và kiểm tra 7 nguồn qua Kafka](gd3-2.md). [GD3.3 đã chạy worker với FastAPI và ByteTrack](gd3-3.md).
 [GD3.4 đã phát và đọc lại ba topic sự kiện trên 7 camera](gd3-4.md).
+[GD3.5 đã đối chiếu 49 cửa sổ Spark và kiểm tra watermark, checkpoint](gd3-5.md).
 
 ```text
 7 video đồng bộ → Camera Producer → Kafka (camera-frames)
