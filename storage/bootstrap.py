@@ -39,6 +39,11 @@ def seed(conn):
     return site_id
 
 
+def migrate_windows(conn):
+    conn.execute((REPO_ROOT / "storage/windows.sql").read_text(encoding="utf8"))
+
+
 if __name__ == "__main__":
     with connect() as db:
         print("Initialized", seed(db))
+        migrate_windows(db)

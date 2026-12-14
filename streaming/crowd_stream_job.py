@@ -87,10 +87,10 @@ def normalize(raw, session, site, owners, lines):
         f.when(good, event).otherwise(f.raise_error("Invalid Plaza event, key or time span")).alias("event_time"),
         "window_start", "window_end", "frames_observed", "frames_missing", "person_count_end",
         "person_count_avg", "person_count_max", "occupancy", "inflow", "outflow",
-        "line_id", "track_id", "frame_id", "direction", "edge_id")
+        "line_id", "track_id", "frame_id", "direction", "edge_id", "line_type", "timestamp", "x", "y")
 
 
-def aggregate(events, watermark):
+def aggregate(events, watermark, store=False):
     from pyspark.sql import functions as f
 
     # One stateful operator. Distinct identities are kept only for open minute windows.
@@ -98,7 +98,10 @@ def aggregate(events, watermark):
     metrics = f.struct("window_end", "window_start", "frames_observed", "frames_missing",
                        "person_count_end", "person_count_avg", "person_count_max")
     snapshots = f.struct("window_end", "window_start", "occupancy", "inflow", "outflow")
-    hit = f.struct("line_id", "track_id", "frame_id", "direction", "edge_id")
+    hit_fields = ["line_id", "track_id", "frame_id", "direction", "edge_id"]
+    if store:
+        hit_fields.extend(["line_type", "timestamp", "x", "y"])
+    hit = f.struct(*hit_fields)
     groups = (events.withWatermark("event_time", f"{watermark} seconds")
               .groupBy("site_id", "session_id", "camera_id", "zone_id",
                        f.window("event_time", "60 seconds", "60 seconds"))
@@ -114,6 +117,7 @@ def aggregate(events, watermark):
     return (groups.where(f.when(unique, True).otherwise(f.raise_error("Conflicting Plaza event identity")))
             .selectExpr("site_id", "session_id", "camera_id", "zone_id",
                         "window.start AS window_start", "window.end AS window_end",
+                        *(["metrics", "snapshots", "hits"] if store else []),
                         "size(metrics) AS camera_windows", "size(snapshots) AS zone_windows",
                         "aggregate(metrics, 0L, (n,m) -> n + m.frames_observed) AS frames_observed",
                         "aggregate(metrics, 0L, (n,m) -> n + m.frames_missing) AS frames_missing",
@@ -135,22 +139,29 @@ def aggregate(events, watermark):
             .drop("weighted_count"))
 
 
-def run(spark, session, directory, brokers, watermark=90, available=True, trigger=5, live_seconds=None):
+def run(spark, session, directory, brokers, watermark=90, available=True, trigger=5, live_seconds=None,
+        store=False):
     site, owners, lines = topology()
     if not session.strip() or watermark < 1 or trigger < 1:
         raise ValueError("Expected session and positive watermark and trigger")
-    prepare(directory, dict(site=site, session=session, watermark=watermark, window=60, brokers=brokers,
-                            owners=owners, lines={k: list(v) for k, v in lines.items()}))
+    settings = dict(site=site, session=session, watermark=watermark, window=60, brokers=brokers,
+                    owners=owners, lines={k: list(v) for k, v in lines.items()})
+    if store:
+        from storage.repository import persist
+        settings["storage"] = "postgres-parquet-v1"
+    prepare(directory, settings)
     spark.conf.set("spark.sql.session.timeZone", "UTC")
     raw = (spark.readStream.format("kafka").option("kafka.bootstrap.servers", brokers)
            .option("subscribe", ",".join(TOPICS)).option("startingOffsets", "earliest")
            .option("failOnDataLoss", "true").load())
-    result = aggregate(normalize(raw, session, site, owners, lines), watermark)
+    result = aggregate(normalize(raw, session, site, owners, lines), watermark, store)
 
     def save(batch, batch_id):
         # A retry replaces the same batch. Read the highest batch ID per window.
         path = directory / "updates" / f"{batch_id:012d}"
         batch.write.mode("overwrite").option("ignoreNullFields", "false").json(path.as_uri())
+        if store:
+            persist(directory, site, session, batch_id)
 
     writer = (result.writeStream.outputMode("update").foreachBatch(save)
               .option("checkpointLocation", (directory / "checkpoint").as_uri()))
@@ -185,14 +196,17 @@ def main():
     load_dotenv(REPO_ROOT / ".env")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--session", nargs="+", required=True)
-    parser.add_argument("--out", type=Path, default=REPO_ROOT / "artifacts/runs/gd3_5")
+    parser.add_argument("--out", type=Path)
     parser.add_argument("--watermark", type=int, default=90, help="Allowed lateness in seconds")
     parser.add_argument("--trigger", type=int, default=5, help="Live micro-batch interval in seconds")
+    parser.add_argument("--store", action="store_true", help="Commit each update to PostgreSQL and Parquet")
     parser.add_argument("--live", action="store_true", help="Keep consuming instead of AvailableNow")
     parser.add_argument("--live-seconds", type=int, help="Timed demo with a finite producer, drain before stop")
     parser.add_argument("--brokers", default=os.getenv("KAFKA_BOOTSTRAP_SERVERS",
                                                        "127.0.0.1:" + os.getenv("KAFKA_HOST_PORT", "9092")))
     args = parser.parse_args()
+    if args.out is None:
+        args.out = REPO_ROOT / "artifacts/runs" / ("gd3_6" if args.store else "gd3_5")
     if args.live_seconds is not None and (not args.live or args.live_seconds < 1):
         parser.error("--live-seconds needs --live and a positive duration")
     if args.live and len(args.session) != 1:
@@ -205,7 +219,7 @@ def main():
             if not name or name in (".", "..") or Path(name).name != name:
                 parser.error("Invalid session directory name")
             run(spark, name, args.out.resolve() / name, args.brokers, args.watermark, not args.live, args.trigger,
-                args.live_seconds)
+                args.live_seconds, args.store)
     finally:
         spark.stop()
 

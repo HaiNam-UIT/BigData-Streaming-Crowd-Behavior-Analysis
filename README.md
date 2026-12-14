@@ -23,6 +23,7 @@ Thiết kế đầy đủ: [PROJECT_DESIGN_AND_DATA.md](PROJECT_DESIGN_AND_DATA.
 | P6 | Kafka → FastAPI → ByteTrack | ✅ [7 camera, 48,82 ảnh/giây trên đoạn 60 giây](docs/gd3-3.md) · GD3.3 |
 | P6 | Sự kiện camera, vùng và vạch | ✅ [Phát và đối chiếu 3 topic Kafka trên 7 camera](docs/gd3-4.md) · GD3.4 |
 | P6 | Spark Structured Streaming | ✅ [49/49 cửa sổ khớp trên 7 camera](docs/gd3-5.md) · GD3.5 |
+| P6 | PostgreSQL + Parquet | ✅ [542 sự kiện và 63 cửa sổ khớp trên 7 camera](docs/gd3-6.md) · GD3.6 |
 | P7 | Forecasting | ⬜ |
 | P8 | Dashboard | 🔶 Streamlit hiển thị video từ Flink |
 | P9 | Evaluation tổng hợp | 🔶 Script đánh giá tracker đã có |
@@ -106,13 +107,15 @@ Hệ thống hiện phát lại 7 video Plaza theo timeline chung, phát hiện 
 theo dõi bằng ByteTrack và đo số người trong vùng cùng lưu lượng qua vạch.
 CLI xử lý lần lượt từng camera. Producer Kafka đã phát đồng bộ tham chiếu frame của 7 nguồn.
 
-**Đã chốt phần ảnh GD1 và hoàn thành GD3.5.** [Báo cáo đếm người](docs/danh-gia-plaza.md#chot-anh)
+**Đã chốt phần ảnh GD1 và hoàn thành GD3.6.** [Báo cáo đếm người](docs/danh-gia-plaza.md#chot-anh)
 dùng 115 ảnh kiểm thử. Việc kiểm chứng độc lập 21 clip vẫn mở. [FastAPI](docs/chay-du-an.md#ai-server)
 đã nhận ảnh qua HTTP. [Đo riêng API](docs/trien-khai.md#gd24) đạt 70 FPS ở 2 trong 4 lượt dùng batch.
 [Worker trên 7 camera](docs/gd3-3.md) đạt 48,82 ảnh/giây khi tính cả đọc video và tracking.
 [GD3.4](docs/gd3-4.md) đã phát thống kê camera, trạng thái vùng và lượt qua vạch lên Kafka.
 [GD3.5](docs/gd3-5.md) đã tổng hợp 440 sự kiện từ 4 phiên bằng Spark. Khi chạy đồng thời
-trên một đoạn 24 giây, worker đạt 27,11 ảnh/giây. Tiếp theo là **GD3.6** để ghi PostgreSQL và Parquet.
+trên một đoạn 24 giây, worker đạt 27,11 ảnh/giây. [GD3.6](docs/gd3-6.md) đã ghi và đối chiếu
+PostgreSQL, Parquet và Kafka. Chạy lại cùng đoạn với lưu trữ đạt 36,96 ảnh/giây ở worker.
+Vẫn dưới mục tiêu 70 ảnh/giây. Tiếp theo là **GD4.1** để hiệu chỉnh tọa độ 7 camera.
 
 ## Bắt đầu
 
@@ -248,7 +251,7 @@ configs/
 └── geometry.yaml   zone + line cho 7 camera
 
 schemas/            JSON Schema cho frame, detection, sự kiện, chỉ số, dự báo và cảnh báo
-storage/            schema.sql, bootstrap.py và requirements.txt cho PostgreSQL
+storage/            schema.sql, windows.sql, bootstrap.py và repository.py cho PostgreSQL và Parquet
 dashboard/          app.py (Streamlit, phát lại hai góc nhìn)
 alerts/             notifier.py (chưa làm — P8)
 tests/              kiểm thử detector, timeline, đếm người, qua vạch và luồng dữ liệu
@@ -258,7 +261,7 @@ tests/              kiểm thử detector, timeline, đếm người, qua vạch
 - [x] **GD3.3** [Worker gọi API theo tick và giữ ByteTrack riêng cho từng camera](docs/gd3-3.md).
 - [x] **GD3.4** [Phát sự kiện camera, zone và hai loại line](docs/gd3-4.md). Giữ tọa độ chân cho GD4.
 - [x] **GD3.5** [Tổng hợp theo event time, cửa sổ, watermark và checkpoint Spark](docs/gd3-5.md).
-- [ ] **GD3.6** Ghi PostgreSQL và Parquet. Đối chiếu kết quả khi gửi trùng, gửi muộn và khởi động lại.
+- [x] **GD3.6** [Ghi PostgreSQL và Parquet, kiểm tra gửi trùng, gửi muộn và khôi phục](docs/gd3-6.md).
 
 <a id="gd4"></a>
 

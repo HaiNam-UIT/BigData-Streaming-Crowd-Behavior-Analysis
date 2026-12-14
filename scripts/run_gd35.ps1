@@ -5,9 +5,11 @@ param(
     [int]$Watermark = 90,
     [int]$Trigger = 5,
     [switch]$Live,
+    [switch]$Store,
     [int]$LiveSeconds = 0
 )
 $ErrorActionPreference = 'Stop'
+if ($Store -and !$PSBoundParameters.ContainsKey('Out')) { $Out = 'artifacts/runs/gd3_6' }
 $root = Split-Path -Parent $PSScriptRoot
 $submit = Join-Path $env:SPARK_HOME 'bin/spark-submit.cmd'
 $python = Join-Path $root '.venv/Scripts/python.exe'
@@ -30,6 +32,7 @@ if ($files | Where-Object { !(Test-Path -LiteralPath $_) }) {
 }
 $params = @('streaming/crowd_stream_job.py', '--out', $Out, '--watermark', $Watermark,
             '--trigger', $Trigger, '--session') + $Session
+if ($Store) { $params += '--store' }
 if ($Live) { $params += '--live' }
 if ($LiveSeconds) { $params += @('--live-seconds', $LiveSeconds) }
 $oldPath = $env:PYTHONPATH

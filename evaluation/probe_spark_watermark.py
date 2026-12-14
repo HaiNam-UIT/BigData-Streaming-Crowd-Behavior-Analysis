@@ -10,12 +10,17 @@ from streaming.contracts import encode_event
 from streaming.crowd_stream_job import aggregate, normalize, topology
 
 
-def probe(spark, root):
+def probe(spark, root, store=False):
     spark.conf.set("spark.sql.session.timeZone", "UTC")
     inbox = root / "input"
     inbox.mkdir(parents=True, exist_ok=False)
     site, owners, lines = topology()
     session = "gd35-probe"
+    if store:
+        from uuid import uuid4
+        from storage.repository import persist
+
+        session = "probe-gd36-" + uuid4().hex
 
     def send(batch, pairs):
         data = []
@@ -31,10 +36,13 @@ def probe(spark, root):
 
     def start():
         raw = spark.readStream.schema("topic string, key string, value string").json(inbox.as_uri())
-        result = aggregate(normalize(raw, session, site, owners, lines), 90)
+        result = aggregate(normalize(raw, session, site, owners, lines), 90, store)
 
         def save(frame, batch_id):
-            frame.write.mode("overwrite").json((root / "updates" / f"{batch_id:012d}").as_uri())
+            frame.write.mode("overwrite").option("ignoreNullFields", "false").json(
+                (root / "updates" / f"{batch_id:012d}").as_uri())
+            if store:
+                persist(root, site, session, batch_id)
 
         return (result.writeStream.outputMode("update").foreachBatch(save)
                 .option("checkpointLocation", (root / "checkpoint").as_uri())
@@ -58,6 +66,18 @@ def probe(spark, root):
         raise ValueError(f"Unexpected checkpoint or watermark result: {counts}, dropped={dropped}")
     report = dict(query_id=str(first.id), watermark_seconds=90, inputs=6, duplicate=1,
                   late_accepted=1, dropped_by_watermark=dropped, inflow_by_window_start=counts)
+    if store:
+        from psycopg.rows import dict_row
+        from evaluation.check_storage import history
+        from storage.bootstrap import connect
+
+        with connect() as conn, conn.cursor(row_factory=dict_row) as cur:
+            batches, versions, current = history(root, cur, (site, session))
+            cur.execute("SELECT count(*) n FROM plaza.zone_crossings WHERE site_id=%s AND session_id=%s",
+                        (site, session))
+            if (batches, versions, current, cur.fetchone()["n"]) != (2, 3, 2, 4):
+                raise ValueError("Unexpected stored counts")
+        report.update(session=session, files=batches, versions=versions, windows=current, crossings=4)
     (root / "verified.json").write_text(json.dumps(report, indent=2), encoding="utf8")
     print(report)
 
@@ -67,10 +87,11 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--store", action="store_true", help="Persist under a unique probe session")
     args = parser.parse_args()
     spark = (SparkSession.builder.appName("Plaza-watermark-test")
              .config("spark.sql.shuffle.partitions", "2").getOrCreate())
     try:
-        probe(spark, args.directory.resolve())
+        probe(spark, args.directory.resolve(), args.store)
     finally:
         spark.stop()

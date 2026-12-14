@@ -1,14 +1,14 @@
 # SE363 · Bàn giao đồ án phân tích đám đông đa camera
 
-Cập nhật ngày 14/12/2026 · Nhánh `gd3-5/spark-streaming` · Tách từ GD3.4 `2e2a7e7`.
+Cập nhật ngày 14/12/2026 · Nhánh `gd3-6/postgres-parquet` · Tách từ GD3.5 `97fa981`.
 
-**GD1 đã chốt phần ảnh. GD3.5 đã hoàn thành.** Đã phân xử 60 bất đồng trên 210 ảnh, điều chỉnh 17 nhãn so với lượt AI đầu và chấm lại trên 7 camera. [MAE 0,217 và RMSE 0,519 người trên 115 ảnh kiểm thử](docs/danh-gia-plaza.md#chot-anh). Còn 21 clip cần kiểm chứng độc lập. Phần mã tiếp theo là **GD3.6**.
+**GD1 đã chốt phần ảnh. GD3.6 đã hoàn thành.** Đã phân xử 60 bất đồng trên 210 ảnh, điều chỉnh 17 nhãn so với lượt AI đầu và chấm lại trên 7 camera. [MAE 0,217 và RMSE 0,519 người trên 115 ảnh kiểm thử](docs/danh-gia-plaza.md#chot-anh). Còn 21 clip cần kiểm chứng độc lập. Phần mã tiếp theo là **GD4.1**.
 
 ## Bắt đầu trên máy khác
 
-GD3.4 đã có trên GitHub tại `gd3-4/camera-events`. Sau khi nhánh GD3.5 được đẩy lên, dùng `git fetch origin` và `git switch gd3-5/spark-streaming`. Xem `git status -sb` trước khi chuyển. Tạo `.env` riêng theo [hướng dẫn GD3.1](docs/gd3-1.md).
+GD3.5 đã có trên GitHub tại `gd3-5/spark-streaming`. Sau khi nhánh GD3.6 được đẩy lên, dùng `git fetch origin` và `git switch gd3-6/postgres-parquet`. Xem `git status -sb` trước khi chuyển. Tạo `.env` riêng theo [hướng dẫn GD3.1](docs/gd3-1.md).
 
-[README](README.md#roadmap) là checklist GD1–GD6. [Hướng dẫn chạy](docs/chay-du-an.md) có lệnh tạo môi trường Python 3.11, cài thư viện và chạy thử. Lần kiểm tra trên máy làm việc có **194 test đạt**, gồm 7 test huấn luyện riêng trên máy này.
+[README](README.md#roadmap) là checklist GD1–GD6. [Hướng dẫn chạy](docs/chay-du-an.md) có lệnh tạo môi trường Python 3.11, cài thư viện và chạy thử. Lần kiểm tra trên máy làm việc có **199 test đạt**, gồm 7 test huấn luyện riêng trên máy này.
 
 ## Việc tiếp theo cho người viết code
 
@@ -30,7 +30,9 @@ GD3.4 đã có trên GitHub tại `gd3-4/camera-events`. Sau khi nhánh GD3.5 đ
 
 [GD3.5](docs/gd3-5.md) đã kiểm tra Spark 3.5.8 với 440 sự kiện Kafka của 4 phiên, khớp 49/49 cửa sổ. Lần chạy đồng thời 24 giây có 7 camera và đạt 27,11 ảnh/giây ở worker. Checkpoint nằm trong thư mục riêng mỗi phiên ở `artifacts/runs/gd3_5/check` và `artifacts/runs/gd3_5/realtime` trên máy thử. [Số liệu](docs/gd3-5.json).
 
-**GD3.6** tiếp theo là ghi PostgreSQL và Parquet. Ghi cập nhật theo khóa cửa sổ, không cộng dồn các phiên bản. Kiểm tra gửi trùng, gửi muộn và khôi phục khi gián đoạn ghi.
+[GD3.6](docs/gd3-6.md) đã ghi PostgreSQL và Parquet qua `-Store`. 542 sự kiện, 63 cửa sổ và 89 phiên bản khớp trên 5 phiên. Đã thử khởi động lại, trùng, muộn và lỗi sau khi ghi tệp. Chạy lại 24 giây trên 7 camera đạt 36,96 ảnh/giây ở worker. Chưa đạt 70, chưa thử đủ 35 phút. [Số liệu](docs/gd3-6.json).
+
+**GD4.1** tiếp theo là xác định các mốc chung trên mặt sân và tính homography từng camera. Giữ khóa phiên và thời gian chung, dùng tọa độ chân theo ảnh 960 × 540. Chưa có Global ID.
 
 ## Việc tiếp theo cho người kiểm tra dữ liệu
 
@@ -68,4 +70,4 @@ Mục tiêu SE363 là một hệ thống AI xử lý luồng gần thời gian t
 
 ## Gợi ý gửi Codex khi nhận việc
 
-> Đọc progress.md, README.md và docs/gd3-1.md đến docs/gd3-5.md. Kiểm tra nhánh, git status và dữ liệu có sẵn. Bắt đầu GD3.6 với PostgreSQL và Parquet. Giữ hành vi CLI và trạng thái tracking riêng từng camera. Phần ảnh GD1 đã chốt, video còn chờ kiểm chứng độc lập.
+> Đọc progress.md, README.md và docs/gd3-1.md đến docs/gd3-6.md. Kiểm tra nhánh, git status và dữ liệu có sẵn. Bắt đầu GD4.1 với hiệu chỉnh 7 camera. Giữ hành vi CLI và trạng thái tracking riêng từng camera. Phần ảnh GD1 đã chốt, video còn chờ kiểm chứng độc lập.

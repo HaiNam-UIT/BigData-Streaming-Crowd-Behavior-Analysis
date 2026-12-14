@@ -145,6 +145,8 @@ Invoke-RestMethod http://127.0.0.1:8000/metrics | ConvertTo-Json -Depth 4
 
 [Chạy Spark Structured Streaming và đối chiếu từng cửa sổ GD3.5](gd3-5.md)
 
+[Ghi PostgreSQL và Parquet, đọc lại và kiểm tra GD3.6](gd3-6.md)
+
 ## 3. Chạy thử rồi mở rộng
 
 ```powershell
