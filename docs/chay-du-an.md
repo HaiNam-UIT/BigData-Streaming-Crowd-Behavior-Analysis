@@ -141,6 +141,8 @@ Invoke-RestMethod http://127.0.0.1:8000/metrics | ConvertTo-Json -Depth 4
 
 [Chạy worker GD3.3 trên 7 camera và đối chiếu kết quả phát lại](gd3-3.md)
 
+[Phát và kiểm tra sự kiện camera, vùng và hai loại vạch GD3.4](gd3-4.md)
+
 ## 3. Chạy thử rồi mở rộng
 
 ```powershell

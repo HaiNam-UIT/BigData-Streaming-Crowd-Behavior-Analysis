@@ -171,6 +171,100 @@ def _iter_track_points(track: pd.DataFrame) -> Iterable[tuple[int, float, float,
         yield int(row.frame_id), float(row.bottom_center_x), float(row.bottom_center_y), str(ts)
 
 
+class CrossingTracker:
+    """State for one track and one finite line, shared by CSV and streaming."""
+
+    def __init__(self, line, cfg):
+        self.line = line
+        self.cfg = cfg
+        self.stable = self.previous = self.pending = None
+        self.last_frame = self.last_counted = None
+        self.approaching = False
+        self.streak = 0
+
+    def update(self, frame, x, y, ts, site_id, session_id, tid) -> CrossingEvent | None:
+        line, cfg = self.line, self.cfg
+        t_lo, t_hi = cfg.margin_ratio, 1.0 - cfg.margin_ratio
+        max_missing = math.floor(cfg.max_gap_seconds * cfg.fps + 1e-9)
+        labels = ("IN", "OUT") if line.line_type == "boundary" else ("FORWARD", "REVERSE")
+        step = frame - self.last_frame if self.last_frame is not None else cfg.frame_step
+        self.last_frame = frame
+        d = line.signed_distance(x, y)
+        if step > cfg.frame_step:
+            # Chỉ nối cùng ID đã tiến về vạch từ phía ổn định. Không dùng
+            # thời gian mất dấu để xác nhận lượt cũ hay nối cú nhảy xa.
+            bridge = (
+                step - cfg.frame_step <= max_missing and self.approaching
+                and self.previous is not None and self.pending is None
+                and abs(d) >= cfg.hysteresis_px and self.previous[2] * d < 0
+                and math.hypot(x - self.previous[0], y - self.previous[1])
+                <= line.length * step / cfg.fps
+            )
+            if not bridge:
+                self.previous = None
+            self.pending = None
+            self.streak = 0
+        self.approaching = False
+        if abs(d) < 1e-6:
+            self.streak = 0
+            return None
+        side = 1 if d > 0 else -1
+        # Lưu giao điểm thực, kể cả khi cần thêm frame để xác nhận.
+        if self.previous is not None:
+            px, py, prev_d = self.previous
+            self.approaching = (self.stable == side and prev_d * d > 0
+                                and abs(prev_d) >= cfg.hysteresis_px
+                                and abs(prev_d) > abs(d))
+            if prev_d * d < 0:
+                self.streak = 0
+                direction = line.crosses((px, py), (x, y), t_lo, t_hi)
+                self.pending = None
+                if direction is not None:
+                    alpha = prev_d / (prev_d - d)
+                    # Qua khoảng che, dùng frame quan sát đầu tiên bên mới.
+                    self.pending = CrossingEvent(
+                        site_id=site_id, session_id=session_id,
+                        camera_id=line.camera_id, line_id=line.line_id,
+                        edge_id=line.edge_id, track_id=int(tid),
+                        frame_id=frame, timestamp=ts,
+                        line_type=line.line_type, zone_id=line.zone_id,
+                        direction=labels[0] if direction > 0 else labels[1],
+                        x=round(px + alpha * (x - px), 2),
+                        y=round(py + alpha * (y - py), 2),
+                    )
+        self.previous = (x, y, d)
+        if abs(d) < cfg.hysteresis_px:
+            self.streak = 0
+            return None
+        if self.stable is None or side == self.stable:
+            self.stable = side
+            self.pending = None
+            self.streak = 0
+            return None
+        self.streak += 1
+        if self.streak < cfg.min_consecutive:
+            return None
+        # Sau mất dấu hoặc đi vòng đầu mút, chỉ đổi phía tham chiếu
+        # khi đã đứng vững bên mới. Không tính lần đổi phía này.
+        if self.pending is None and (self.streak - 1) * cfg.frame_step < cfg.min_dwell_seconds * cfg.fps:
+            return None
+        # Bỏ qua lượt chạm rồi quay về ngay. Giữ timestamp lúc cắt
+        # để việc chờ xác nhận không đẩy sự kiện sang cửa sổ sau.
+        if self.pending is not None and frame - self.pending.frame_id < cfg.min_dwell_seconds * cfg.fps:
+            return None
+        self.stable = side
+        self.streak = 0
+        if self.pending is not None:
+            # Vẫn cập nhật phía ổn định khi bỏ một lượt đảo chiều nhanh.
+            # Dùng thời điểm cắt thực tế, không dùng thời điểm xác nhận.
+            if (self.last_counted is None
+                    or self.pending.frame_id - self.last_counted > cfg.cooldown_seconds * cfg.fps):
+                self.last_counted = self.pending.frame_id
+                event, self.pending = self.pending, None
+                return event
+            self.pending = None
+
+
 def count_crossings(
     tracking: pd.DataFrame,
     lines: Sequence[VirtualLine],
@@ -205,97 +299,14 @@ def count_crossings(
     events: list[CrossingEvent] = []
 
     for line in lines:
-        t_lo, t_hi = cfg.margin_ratio, 1.0 - cfg.margin_ratio
-        max_missing = math.floor(cfg.max_gap_seconds * cfg.fps + 1e-9)
-        labels = ("IN", "OUT") if line.line_type == "boundary" else ("FORWARD", "REVERSE")
-
         cam_df = df[df["camera_id"] == line.camera_id] if "camera_id" in df.columns else df
         for tid, g in cam_df.groupby("track_id", sort=True):
+            state = CrossingTracker(line, cfg)
             g = g.sort_values("frame_id").drop_duplicates("frame_id")
-            stable = None
-            previous = None
-            approaching = False
-            pending = None
-            streak = 0
-            last_frame = None
-            last_counted = None
-
             for frame, x, y, ts in _iter_track_points(g):
-                step = frame - last_frame if last_frame is not None else cfg.frame_step
-                last_frame = frame
-                d = line.signed_distance(x, y)
-                if step > cfg.frame_step:
-                    # Chỉ nối cùng ID đã tiến về vạch từ phía ổn định. Không dùng
-                    # thời gian mất dấu để xác nhận lượt cũ hay nối cú nhảy xa.
-                    bridge = (
-                        step - cfg.frame_step <= max_missing and approaching
-                        and previous is not None and pending is None
-                        and abs(d) >= cfg.hysteresis_px and previous[2] * d < 0
-                        and math.hypot(x - previous[0], y - previous[1])
-                        <= line.length * step / cfg.fps
-                    )
-                    if not bridge:
-                        previous = None
-                    pending = None
-                    streak = 0
-                approaching = False
-                if abs(d) < 1e-6:
-                    streak = 0
-                    continue
-                side = 1 if d > 0 else -1
-                # Lưu giao điểm thực, kể cả khi cần thêm frame để xác nhận.
-                if previous is not None:
-                    px, py, prev_d = previous
-                    approaching = (stable == side and prev_d * d > 0
-                                   and abs(prev_d) >= cfg.hysteresis_px
-                                   and abs(prev_d) > abs(d))
-                    if prev_d * d < 0:
-                        streak = 0
-                        direction = line.crosses((px, py), (x, y), t_lo, t_hi)
-                        pending = None
-                        if direction is not None:
-                            alpha = prev_d / (prev_d - d)
-                            # Qua khoảng che, dùng frame quan sát đầu tiên bên mới.
-                            pending = CrossingEvent(
-                                site_id=site_id, session_id=session_id,
-                                camera_id=line.camera_id, line_id=line.line_id,
-                                edge_id=line.edge_id, track_id=int(tid),
-                                frame_id=frame, timestamp=ts,
-                                line_type=line.line_type, zone_id=line.zone_id,
-                                direction=labels[0] if direction > 0 else labels[1],
-                                x=round(px + alpha * (x - px), 2),
-                                y=round(py + alpha * (y - py), 2),
-                            )
-                previous = (x, y, d)
-                if abs(d) < cfg.hysteresis_px:
-                    streak = 0
-                    continue
-                if stable is None or side == stable:
-                    stable = side
-                    pending = None
-                    streak = 0
-                    continue
-                streak += 1
-                if streak < cfg.min_consecutive:
-                    continue
-                # Sau mất dấu hoặc đi vòng đầu mút, chỉ đổi phía tham chiếu
-                # khi đã đứng vững bên mới. Không tính lần đổi phía này.
-                if pending is None and (streak - 1) * cfg.frame_step < cfg.min_dwell_seconds * cfg.fps:
-                    continue
-                # Bỏ qua lượt chạm rồi quay về ngay. Giữ timestamp lúc cắt
-                # để việc chờ xác nhận không đẩy sự kiện sang cửa sổ sau.
-                if pending is not None and frame - pending.frame_id < cfg.min_dwell_seconds * cfg.fps:
-                    continue
-                stable = side
-                streak = 0
-                if pending is not None:
-                    # Vẫn cập nhật phía ổn định khi bỏ một lượt đảo chiều nhanh.
-                    # Dùng thời điểm cắt thực tế, không dùng thời điểm xác nhận.
-                    if (last_counted is None
-                            or pending.frame_id - last_counted > cfg.cooldown_seconds * cfg.fps):
-                        events.append(pending)
-                        last_counted = pending.frame_id
-                    pending = None
+                event = state.update(frame, x, y, ts, site_id, session_id, tid)
+                if event is not None:
+                    events.append(event)
 
     events.sort(key=lambda e: (e.line_id, e.frame_id))
     logger.info("line counting: %d event trên %d line", len(events), len(lines))

@@ -21,6 +21,7 @@ Thiết kế đầy đủ: [PROJECT_DESIGN_AND_DATA.md](PROJECT_DESIGN_AND_DATA.
 | P6 | Kafka + PostgreSQL | ✅ [8 topic, 10 bảng và kiểm thử tích hợp](docs/gd3-1.md) · GD3.1 |
 | P6 | Phát đồng bộ | ✅ [Đọc lại 146.881 sự kiện của 7 camera](docs/gd3-2.md) · GD3.2 |
 | P6 | Kafka → FastAPI → ByteTrack | ✅ [7 camera, 48,82 ảnh/giây trên đoạn 60 giây](docs/gd3-3.md) · GD3.3 |
+| P6 | Sự kiện camera, vùng và vạch | ✅ [Phát và đối chiếu 3 topic Kafka trên 7 camera](docs/gd3-4.md) · GD3.4 |
 | P7 | Forecasting | ⬜ |
 | P8 | Dashboard | 🔶 Streamlit hiển thị video từ Flink |
 | P9 | Evaluation tổng hợp | 🔶 Script đánh giá tracker đã có |
@@ -104,11 +105,12 @@ Hệ thống hiện phát lại 7 video Plaza theo timeline chung, phát hiện 
 theo dõi bằng ByteTrack và đo số người trong vùng cùng lưu lượng qua vạch.
 CLI xử lý lần lượt từng camera. Producer Kafka đã phát đồng bộ tham chiếu frame của 7 nguồn.
 
-**Đã chốt phần ảnh GD1 và hoàn thành GD3.3.** [Báo cáo đếm người](docs/danh-gia-plaza.md#chot-anh)
+**Đã chốt phần ảnh GD1 và hoàn thành GD3.4.** [Báo cáo đếm người](docs/danh-gia-plaza.md#chot-anh)
 dùng 115 ảnh kiểm thử. Việc kiểm chứng độc lập 21 clip vẫn mở. [FastAPI](docs/chay-du-an.md#ai-server)
 đã nhận ảnh qua HTTP. [Đo riêng API](docs/trien-khai.md#gd24) đạt 70 FPS ở 2 trong 4 lượt dùng batch.
 [Worker trên 7 camera](docs/gd3-3.md) đạt 48,82 ảnh/giây khi tính cả đọc video và tracking.
-Tiếp theo là **GD3.4** để phát sự kiện camera, zone và line.
+[GD3.4](docs/gd3-4.md) đã phát thống kê camera, trạng thái vùng và lượt qua vạch lên Kafka.
+Tiếp theo là **GD3.5** để tổng hợp theo thời gian sự kiện bằng Spark Structured Streaming.
 
 ## Bắt đầu
 
@@ -219,7 +221,8 @@ producer/
 
 workers/
 ├── frame_stream.py      ghép các camera cùng tick từ Kafka
-└── inference_worker.py  gọi FastAPI và chạy ByteTrack riêng từng camera
+├── inference_worker.py  gọi FastAPI và chạy ByteTrack riêng từng camera
+└── camera_events.py     phát camera-metrics, zone-state và zone-crossings
 
 streaming/
 ├── camera_demo.sql     ghép khung hình theo thời điểm ghi hình trong Flink
@@ -251,7 +254,7 @@ tests/              kiểm thử detector, timeline, đếm người, qua vạch
 - [x] **GD3.1** Dựng Kafka và PostgreSQL bằng Docker Compose. [Schema, khóa phân vùng và kiểm thử 7 camera](docs/gd3-1.md#check).
 - [x] **GD3.2** Phát 7 luồng theo timeline chung. [Đối chiếu toàn phiên, kiểm tra mốc thiếu hình và 0 phát hiện](docs/gd3-2.md).
 - [x] **GD3.3** [Worker gọi API theo tick và giữ ByteTrack riêng cho từng camera](docs/gd3-3.md).
-- [ ] **GD3.4** Phát sự kiện camera, zone và hai loại line. Giữ tọa độ chân cho GD4.
+- [x] **GD3.4** [Phát sự kiện camera, zone và hai loại line](docs/gd3-4.md). Giữ tọa độ chân cho GD4.
 - [ ] **GD3.5** Tổng hợp theo event time trong Spark, cấu hình cửa sổ, watermark và checkpoint.
 - [ ] **GD3.6** Ghi PostgreSQL và Parquet. Đối chiếu kết quả khi gửi trùng, gửi muộn và khởi động lại.
 

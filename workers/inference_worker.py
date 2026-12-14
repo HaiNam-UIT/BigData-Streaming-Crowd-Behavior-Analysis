@@ -108,7 +108,7 @@ def infer(client, cameras, events, pool, codec):
     return mapped
 
 
-def run(report, directory, url, codec, timeout):
+def run(report, directory, url, codec, timeout, publish_events=False):
     cfg = load_yaml(SOURCES)
     sources = load_sources(cfg)
     if report["site_id"] != cfg["site_id"] or len(sources) > MAX_BATCH:
@@ -128,6 +128,13 @@ def run(report, directory, url, codec, timeout):
                              "enable.auto.commit": False, "auto.offset.reset": "error",
                              "queued.max.messages.kbytes": 8192})
         stack.callback(consumer.close)
+        publisher = None
+        if publish_events:
+            from workers.camera_events import EventPublisher, build_counters
+
+            sizes = {name: camera.size for name, camera in cameras.items()}
+            buffers = {name: camera.tracker.max_frames_lost for name, camera in cameras.items()}
+            publisher = EventPublisher(build_counters(sources, report, sizes, buffers))
         subscribe(consumer, report)
         stream = stack.enter_context((directory / "frames.jsonl").open("x", encoding="utf8"))
         print(f"READY {report['session_id']} {health}", flush=True)
@@ -143,16 +150,21 @@ def run(report, directory, url, codec, timeout):
             for event in events:
                 name = event["camera_id"]
                 frame = cameras[name].update(event, results.get(name))
+                if publisher is not None:
+                    publisher.update(frame)
                 stream.write(json.dumps(frame, separators=(",", ":"), allow_nan=False) + "\n")
             stream.flush()
             durations.append(1000 * (perf_counter() - start))
             if len(durations) % 100 == 0:
                 print("Processed ticks:", len(durations), flush=True)
+        deliveries = publisher.finish() if publisher is not None else None
         elapsed = perf_counter() - begin
     summary = dict(session=report, model=health, codec=codec, tracker="bytetrack",
                    cameras={k: dict(v.stats) for k, v in cameras.items()}, partitions=buffer.partitions,
                    batches=dict(batches), duplicates=buffer.duplicates, elapsed_s=elapsed,
                    batch_processing_ms=dict(zip(("p50", "p95"), np.percentile(durations, [50, 95]).tolist())))
+    if deliveries is not None:
+        summary["analytics"] = deliveries
     (directory / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf8")
     print(directory, dict(batches), summary["batch_processing_ms"])
 
@@ -168,6 +180,8 @@ def main():
     parser.add_argument("--url", default="http://127.0.0.1:8000")
     parser.add_argument("--codec", choices=("jpg", "png"), default="jpg")
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--publish-events", action="store_true",
+                        help="Send camera-metrics, zone-state and zone-crossings to Kafka")
     args = parser.parse_args()
     if args.report:
         if args.start_tick or args.ticks is not None:
@@ -180,7 +194,8 @@ def main():
         stop = cfg["timeline"]["ticks"] if args.ticks is None else args.start_tick + args.ticks
         report = dict(topic=TOPIC, site_id=cfg["site_id"], session_id=args.live,
                       start_tick=args.start_tick, stop_tick=stop)
-    run(report, args.out or REPO_ROOT / "artifacts/runs/gd3_3" / uuid4().hex, args.url, args.codec, args.timeout)
+    run(report, args.out or REPO_ROOT / "artifacts/runs/gd3_3" / uuid4().hex, args.url, args.codec, args.timeout,
+        args.publish_events)
 
 
 if __name__ == "__main__":
