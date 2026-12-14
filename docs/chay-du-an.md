@@ -137,6 +137,8 @@ Invoke-RestMethod http://127.0.0.1:8000/metrics | ConvertTo-Json -Depth 4
 
 [Khởi động Kafka và PostgreSQL cho GD3.1](gd3-1.md) · [Kiểm tra sự kiện từ 7 camera](gd3-1.md#check)
 
+[Phát 7 camera lên Kafka và kiểm tra lại timeline GD3.2](gd3-2.md)
+
 ## 3. Chạy thử rồi mở rộng
 
 ```powershell

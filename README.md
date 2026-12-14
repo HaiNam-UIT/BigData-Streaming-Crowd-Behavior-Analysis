@@ -19,6 +19,7 @@ Thiết kế đầy đủ: [PROJECT_DESIGN_AND_DATA.md](PROJECT_DESIGN_AND_DATA.
 | P6 | Served AI | ✅ [Đã đo tải 7 camera, đạt 70 FPS ở một số lượt](docs/trien-khai.md#gd24) · GD2.4 |
 | P6 | Kafka + Flink | 🔶 Demo ghép khung hình hai camera |
 | P6 | Kafka + PostgreSQL | ✅ [8 topic, 10 bảng và kiểm thử tích hợp](docs/gd3-1.md) · GD3.1 |
+| P6 | Phát đồng bộ | ✅ [Đọc lại 146.881 sự kiện của 7 camera](docs/gd3-2.md) · GD3.2 |
 | P7 | Forecasting | ⬜ |
 | P8 | Dashboard | 🔶 Streamlit hiển thị video từ Flink |
 | P9 | Evaluation tổng hợp | 🔶 Script đánh giá tracker đã có |
@@ -100,11 +101,11 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 Hệ thống hiện phát lại 7 video Plaza theo timeline chung, phát hiện người bằng YOLO11n,
 theo dõi bằng ByteTrack và đo số người trong vùng cùng lưu lượng qua vạch.
-Bản hiện tại xử lý lần lượt từng camera. Mục tiêu GD3 là xử lý đồng thời qua Kafka và Spark.
+CLI xử lý lần lượt từng camera. Producer Kafka đã phát đồng bộ tham chiếu frame của 7 nguồn.
 
-**Đã chốt phần ảnh GD1 và hoàn thành GD3.1.** [Báo cáo đếm người](docs/danh-gia-plaza.md#chot-anh)
+**Đã chốt phần ảnh GD1 và hoàn thành GD3.2.** [Báo cáo đếm người](docs/danh-gia-plaza.md#chot-anh)
 dùng 115 ảnh kiểm thử. Việc kiểm chứng độc lập 21 clip vẫn mở. [FastAPI](docs/chay-du-an.md#ai-server)
-đã nhận ảnh qua HTTP. [Đo tải 7 camera](docs/trien-khai.md#gd24) đạt 70 FPS ở 2 trong 4 lượt dùng batch. Bước tiếp theo là **GD3.2** để phát 7 luồng đồng bộ.
+đã nhận ảnh qua HTTP. [Đo tải 7 camera](docs/trien-khai.md#gd24) đạt 70 FPS ở 2 trong 4 lượt dùng batch. Bước tiếp theo là **GD3.3** để nối Kafka với AI Server.
 
 ## Bắt đầu
 
@@ -210,6 +211,7 @@ ai_service/
 
 producer/
 ├── video_sources.yaml  7 camera + topology edge_map
+├── plaza_replay.py     phát 7 tham chiếu frame mỗi tick lên camera-frames
 └── camera_producer.py  phát lại hai camera vào Kafka
 
 streaming/
@@ -240,7 +242,7 @@ alerts/             notifier.py (chưa làm — P8)
 tests/              kiểm thử detector, timeline, đếm người, qua vạch và luồng dữ liệu
 ```
 - [x] **GD3.1** Dựng Kafka và PostgreSQL bằng Docker Compose. [Schema, khóa phân vùng và kiểm thử 7 camera](docs/gd3-1.md#check).
-- [ ] **GD3.2** Phát 7 luồng theo timeline chung. Phân biệt frame thiếu và frame có 0 người.
+- [x] **GD3.2** Phát 7 luồng theo timeline chung. [Đối chiếu toàn phiên, kiểm tra mốc thiếu hình và 0 phát hiện](docs/gd3-2.md).
 - [ ] **GD3.3** Tạo worker gọi API, giữ thứ tự frame và ByteTrack riêng cho từng camera.
 - [ ] **GD3.4** Phát sự kiện camera, zone và hai loại line. Giữ tọa độ chân cho GD4.
 - [ ] **GD3.5** Tổng hợp theo event time trong Spark, cấu hình cửa sổ, watermark và checkpoint.

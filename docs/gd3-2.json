@@ -1,0 +1,340 @@
+{
+  "full.verified": {
+    "topic": "camera-frames",
+    "site_id": "PLAZA_01",
+    "session_id": "session_001-0496dc63e7f24b73a3cdba8694544f44",
+    "start_tick": 0,
+    "stop_tick": 20983,
+    "fps": 10,
+    "speed": 0.0,
+    "delivered": 146881,
+    "missing": {
+      "CAM01": 0,
+      "CAM02": 0,
+      "CAM03": 0,
+      "CAM04": 0,
+      "CAM05": 0,
+      "CAM06": 0,
+      "CAM07": 1
+    },
+    "offsets": {
+      "0": [
+        1800,
+        64749
+      ],
+      "6": [
+        600,
+        21583
+      ],
+      "1": [
+        600,
+        21583
+      ],
+      "2": [
+        600,
+        21583
+      ],
+      "5": [
+        600,
+        21583
+      ]
+    },
+    "elapsed_s": 32.824290300006396,
+    "events_per_s": 4474.765445270614,
+    "records": 146881,
+    "available": 146880,
+    "cameras": {
+      "CAM01": {
+        "available": 20983,
+        "missing": 0,
+        "partition": 0,
+        "decoded": 6
+      },
+      "CAM02": {
+        "available": 20983,
+        "missing": 0,
+        "partition": 6,
+        "decoded": 6
+      },
+      "CAM03": {
+        "available": 20983,
+        "missing": 0,
+        "partition": 2,
+        "decoded": 6
+      },
+      "CAM04": {
+        "available": 20983,
+        "missing": 0,
+        "partition": 5,
+        "decoded": 6
+      },
+      "CAM05": {
+        "available": 20983,
+        "missing": 0,
+        "partition": 0,
+        "decoded": 6
+      },
+      "CAM06": {
+        "available": 20983,
+        "missing": 0,
+        "partition": 0,
+        "decoded": 6
+      },
+      "CAM07": {
+        "available": 20982,
+        "missing": 1,
+        "partition": 1,
+        "decoded": 5
+      }
+    },
+    "cadence": {
+      "ticks": 20983,
+      "elapsed_ms": 32820,
+      "interval_median_ms": 1.0,
+      "interval_min_ms": 0,
+      "interval_max_ms": 16,
+      "max_tick_span_ms": 15
+    },
+    "missing_events": [
+      {
+        "camera_id": "CAM07",
+        "tick": 8378,
+        "timestamp": "1970-01-01T00:13:57.800000+00:00"
+      }
+    ]
+  },
+  "realtime.verified": {
+    "topic": "camera-frames",
+    "site_id": "PLAZA_01",
+    "session_id": "session_001-ea18f46dcd5b41d2974465c2918120dd",
+    "start_tick": 8080,
+    "stop_tick": 8680,
+    "fps": 10,
+    "speed": 1,
+    "delivered": 4200,
+    "missing": {
+      "CAM01": 0,
+      "CAM02": 0,
+      "CAM03": 0,
+      "CAM04": 0,
+      "CAM05": 0,
+      "CAM06": 0,
+      "CAM07": 1
+    },
+    "offsets": {
+      "6": [
+        0,
+        600
+      ],
+      "0": [
+        0,
+        1800
+      ],
+      "1": [
+        0,
+        600
+      ],
+      "2": [
+        0,
+        600
+      ],
+      "5": [
+        0,
+        600
+      ]
+    },
+    "elapsed_s": 59.90476330000092,
+    "events_per_s": 70.11128612538788,
+    "records": 4200,
+    "available": 4199,
+    "cameras": {
+      "CAM01": {
+        "available": 600,
+        "missing": 0,
+        "partition": 0,
+        "decoded": 600
+      },
+      "CAM02": {
+        "available": 600,
+        "missing": 0,
+        "partition": 6,
+        "decoded": 600
+      },
+      "CAM03": {
+        "available": 600,
+        "missing": 0,
+        "partition": 2,
+        "decoded": 600
+      },
+      "CAM04": {
+        "available": 600,
+        "missing": 0,
+        "partition": 5,
+        "decoded": 600
+      },
+      "CAM05": {
+        "available": 600,
+        "missing": 0,
+        "partition": 0,
+        "decoded": 600
+      },
+      "CAM06": {
+        "available": 600,
+        "missing": 0,
+        "partition": 0,
+        "decoded": 600
+      },
+      "CAM07": {
+        "available": 599,
+        "missing": 1,
+        "partition": 1,
+        "decoded": 599
+      }
+    },
+    "cadence": {
+      "ticks": 600,
+      "elapsed_ms": 59900,
+      "interval_median_ms": 100,
+      "interval_min_ms": 99,
+      "interval_max_ms": 101,
+      "max_tick_span_ms": 3
+    },
+    "missing_events": [
+      {
+        "camera_id": "CAM07",
+        "tick": 8378,
+        "timestamp": "1970-01-01T00:13:57.800000+00:00"
+      }
+    ]
+  },
+  "gap.verified": {
+    "topic": "camera-frames",
+    "site_id": "PLAZA_01",
+    "session_id": "session_001-c38e2dd735aa470b9321c80e71d0decc",
+    "start_tick": 8377,
+    "stop_tick": 8380,
+    "fps": 10,
+    "speed": 1,
+    "delivered": 21,
+    "missing": {
+      "CAM01": 0,
+      "CAM02": 0,
+      "CAM03": 0,
+      "CAM04": 0,
+      "CAM05": 0,
+      "CAM06": 0,
+      "CAM07": 1
+    },
+    "offsets": {
+      "5": [
+        21583,
+        21586
+      ],
+      "6": [
+        21583,
+        21586
+      ],
+      "0": [
+        64749,
+        64758
+      ],
+      "1": [
+        21583,
+        21586
+      ],
+      "2": [
+        21583,
+        21586
+      ]
+    },
+    "elapsed_s": 0.2045977999950992,
+    "events_per_s": 102.64039985035528,
+    "records": 21,
+    "available": 20,
+    "cameras": {
+      "CAM01": {
+        "available": 3,
+        "missing": 0,
+        "partition": 0,
+        "decoded": 3
+      },
+      "CAM02": {
+        "available": 3,
+        "missing": 0,
+        "partition": 6,
+        "decoded": 3
+      },
+      "CAM03": {
+        "available": 3,
+        "missing": 0,
+        "partition": 2,
+        "decoded": 3
+      },
+      "CAM04": {
+        "available": 3,
+        "missing": 0,
+        "partition": 5,
+        "decoded": 3
+      },
+      "CAM05": {
+        "available": 3,
+        "missing": 0,
+        "partition": 0,
+        "decoded": 3
+      },
+      "CAM06": {
+        "available": 3,
+        "missing": 0,
+        "partition": 0,
+        "decoded": 3
+      },
+      "CAM07": {
+        "available": 2,
+        "missing": 1,
+        "partition": 1,
+        "decoded": 2
+      }
+    },
+    "cadence": {
+      "ticks": 3,
+      "elapsed_ms": 200,
+      "interval_median_ms": 100.0,
+      "interval_min_ms": 100,
+      "interval_max_ms": 100,
+      "max_tick_span_ms": 1
+    },
+    "missing_events": [
+      {
+        "camera_id": "CAM07",
+        "tick": 8378,
+        "timestamp": "1970-01-01T00:13:57.800000+00:00"
+      }
+    ]
+  },
+  "cam05-probe": {
+    "record": {
+      "site_id": "PLAZA_01",
+      "session_id": "session_001-0496dc63e7f24b73a3cdba8694544f44",
+      "camera_id": "CAM05",
+      "zone_id": "Z_W",
+      "tick": 10195,
+      "timestamp": "1970-01-01T00:16:59.500000+00:00",
+      "frame_status": "available",
+      "frame_id": 10195,
+      "source_uri": "data/own_data/plaza_01/session_001/processed/cam5.mp4",
+      "source_type": "group_recorded",
+      "width": 1920,
+      "height": 1080,
+      "fps_source": 10,
+      "fps_sampled": 10
+    },
+    "response": {
+      "camera_id": "CAM05",
+      "frame_id": 10195,
+      "timestamp": "1970-01-01T00:16:59.500000+00:00",
+      "width": 960,
+      "height": 540,
+      "detections": []
+    }
+  }
+}
