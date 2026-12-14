@@ -2,7 +2,7 @@
 
 [Checklist chính](../README.md#roadmap) · [Thiết kế đầy đủ, mục 17](../PROJECT_DESIGN_AND_DATA.md)
 
-Cập nhật tiến độ ở README. Trang này mô tả cách kiểm chứng từng giai đoạn và kết quả đến GD3.6.
+Cập nhật tiến độ ở README. Trang này mô tả cách kiểm chứng từng giai đoạn và kết quả đến GD4.1.
 Sau mỗi lần thử, ghi lại commit, cấu hình, dữ liệu đầu vào, lệnh chạy và đường dẫn báo cáo.
 
 | Giai đoạn | Mã trong thiết kế | Bằng chứng cần có |
@@ -241,7 +241,7 @@ ghi nhận số sự kiện trùng hoặc mất sau khôi phục.
 
 ## GD4 · Hiệu chỉnh camera và hợp nhất không gian (P5)
 
-- Chọn điểm mốc trên mặt sân, lập bản đồ chung và tính ma trận Homography cho từng camera.
+- [GD4.1 đã tính Homography và kiểm tra 25 mốc trên 7 camera](gd4-1.md).
 - Chiếu điểm chân người lên bản đồ. Đo sai số trên các điểm mốc độc lập và kiểm tra vùng chồng lấn.
 - Phân công camera phụ trách từng vùng giao nhau để tránh cộng trùng. Chỉ gán luồng cho
   tuyến đường đã quan sát được và xuất chuỗi thời gian theo zone, edge.

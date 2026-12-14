@@ -20,30 +20,14 @@ Các mốc này khớp nhất ở 0 frame. Đây là ước lượng từ hình 
 
 ### Sơ đồ bố trí 7 camera tại quảng trường
 
-Mỗi dấu ● biểu thị vị trí một camera. Phía trên sơ đồ là hướng Bắc.
-Sơ đồ chỉ thể hiện vị trí tương đối, không theo tỷ lệ thực tế.
+![Vị trí camera và mốc chung trên lưới WILDTRACK](gd4-1.png)
 
-```text
-                      Bắc
-                       ↑
-┌──────────────────────────────────────────────┐
-│                                              │
-│   ● CAM02                                    │
-│                                              │
-│                                  CAM03 ●     │
-│                                              │
-│   ● CAM05                                    │
-│                                              │
-│                                      CAM07 ● │
-│                                              │
-│                                              │
-│   CAM06 ●                      ● CAM01       │
-│                                              │
-│                            ● CAM04           │
-└──────────────────────────────────────────────┘
-```
+[Bản đồ GD4.1](gd4-1.md) dùng đơn vị mét. Trục Y hướng sang phải và trục X hướng lên.
+CAM01 và CAM04 có tâm gần trùng nhau trên mặt bằng, hướng nhìn khác nhau.
+Tên zone dưới đây giữ theo quy ước cũ để tương thích với Kafka và dữ liệu GD1–GD3.
+Chưa xác minh phương Bắc địa lý hay tuyến di chuyển giữa các zone.
 
-| Camera | Zone | Hướng |
+| Camera | Zone | Tên hướng cũ |
 |---|---|---|
 | CAM01 | `Z_E` | Đông |
 | CAM02 | `Z_N` | Bắc |
@@ -53,7 +37,7 @@ Sơ đồ chỉ thể hiện vị trí tương đối, không theo tỷ lệ th�
 | CAM06 | `Z_SW` | Tây-Nam |
 | CAM07 | `Z_SE` | Đông-Nam |
 
-Thiếu camera trung tâm (`Z_C`) → không chứng minh được route xuyên tâm (xem §7.3 thiết kế).
+Chưa định nghĩa vùng trung tâm (`Z_C`). Cần đối chiếu vùng giao và quỹ đạo trước khi suy luận tuyến xuyên tâm.
 
 <a id="gd17"></a>
 

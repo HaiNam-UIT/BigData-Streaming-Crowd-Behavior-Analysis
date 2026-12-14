@@ -12,10 +12,10 @@ Thiết kế đầy đủ: [PROJECT_DESIGN_AND_DATA.md](PROJECT_DESIGN_AND_DATA.
 | P1 | Environment setup | ✅ `.venv` Python 3.11 + ultralytics/opencv/lapx |
 | P2 | Single-camera prototype (detect + track + motion + line + zone) | ✅ Hoàn thành |
 | P3 | Đánh giá AI trên MOT20 | ✅ MOTA 39.8% / 6.8%, chi tiết ở [evaluation/RESULTS_MOT20.md](evaluation/RESULTS_MOT20.md) |
-| P4 | Thu thập dữ liệu plaza (7 camera) | ✅ Đã quay + nén 10fps |
+| P4 | Thu thập dữ liệu plaza (7 camera) | ✅ Video [WILDTRACK](https://www.epfl.ch/labs/cvlab/data/data-wildtrack/) đã nén ở 10 FPS |
 | P4 | Annotation zone/line | 🔶 7/7 zone + line đã vẽ, line còn cần tinh chỉnh |
 | P4 | Ground truth occupancy | ✅ [Đã chốt 210 ảnh, gồm 60 ảnh bất đồng](docs/gan-nhan.md#chot-anh) |
-| P5 | Multi-camera aggregation | ⬜ |
+| P5 | Multi-camera aggregation | 🔶 [Đã hiệu chỉnh 7 camera](docs/gd4-1.md), chưa hợp nhất số đếm |
 | P6 | Served AI | ✅ [Đã đo tải 7 camera, đạt 70 FPS ở một số lượt](docs/trien-khai.md#gd24) · GD2.4 |
 | P6 | Kafka + Flink | 🔶 Demo ghép khung hình hai camera |
 | P6 | Kafka + PostgreSQL | ✅ [8 topic, 10 bảng và kiểm thử tích hợp](docs/gd3-1.md) · GD3.1 |
@@ -40,30 +40,14 @@ từ 54 GB xuống 4.6 GB. AI chỉ dùng 10fps nên không mất thông tin.
 
 ### Sơ đồ bố trí 7 camera tại quảng trường
 
-Mỗi dấu ● biểu thị vị trí một camera. Phía trên sơ đồ là hướng Bắc.
-Sơ đồ chỉ thể hiện vị trí tương đối, không theo tỷ lệ thực tế.
+![Vị trí camera và mốc chung trên lưới WILDTRACK](docs/gd4-1.png)
 
-```text
-                      Bắc
-                       ↑
-┌──────────────────────────────────────────────┐
-│                                              │
-│   ● CAM02                                    │
-│                                              │
-│                                  CAM03 ●     │
-│                                              │
-│   ● CAM05                                    │
-│                                              │
-│                                      CAM07 ● │
-│                                              │
-│                                              │
-│   CAM06 ●                      ● CAM01       │
-│                                              │
-│                            ● CAM04           │
-└──────────────────────────────────────────────┘
-```
+[Bản đồ GD4.1](docs/gd4-1.md) dùng đơn vị mét. Trục Y hướng sang phải và trục X hướng lên.
+CAM01 và CAM04 có tâm gần trùng nhau trên mặt bằng, hướng nhìn khác nhau.
+Tên zone dưới đây giữ theo quy ước cũ để tương thích với Kafka và dữ liệu GD1–GD3.
+Chưa xác minh phương Bắc địa lý hay tuyến di chuyển giữa các zone.
 
-| Camera | Zone | Hướng |
+| Camera | Zone | Tên hướng cũ |
 |---|---|---|
 | CAM01 | `Z_E` | Đông |
 | CAM02 | `Z_N` | Bắc |
@@ -73,7 +57,7 @@ Sơ đồ chỉ thể hiện vị trí tương đối, không theo tỷ lệ th�
 | CAM06 | `Z_SW` | Tây-Nam |
 | CAM07 | `Z_SE` | Đông-Nam |
 
-Thiếu camera trung tâm (`Z_C`) → không chứng minh được route xuyên tâm (xem §7.3 thiết kế).
+Chưa định nghĩa vùng trung tâm (`Z_C`). Cần đối chiếu vùng giao và quỹ đạo trước khi suy luận tuyến xuyên tâm.
 
 ## Yêu cầu hệ thống
 
@@ -118,7 +102,7 @@ PostgreSQL, Parquet và Kafka. Chạy lại cùng đoạn với lưu trữ đạ
 [Benchmark GD3 trên cùng đoạn 24 giây](docs/benchmark-gd3.md) cho thấy 1 và 3 camera theo kịp
 nguồn 10 FPS. Với 7 camera, worker đạt 38,72–40,19/70 ảnh mỗi giây khi bật cả pipeline.
 Hai lượt đều nhận đủ 1.680 ảnh và lưu xong sau khi nguồn dừng khoảng 25–26 giây.
-Tiếp theo là **GD4.1** để hiệu chỉnh tọa độ 7 camera.
+[GD4.1](docs/gd4-1.md) đã tính 7 homography và đối chiếu 25 mốc chung. Tiếp theo là **GD4.2**.
 
 ## Bắt đầu
 
@@ -271,7 +255,7 @@ tests/              kiểm thử detector, timeline, đếm người, qua vạch
 
 ### GD4 · Hiệu chỉnh camera và hợp nhất không gian
 
-- [ ] **GD4.1** Chọn mốc chung trên mặt sân, lập bản đồ và tính Homography từng camera.
+- [x] **GD4.1** [Lập bản đồ chung, tính Homography 7 camera và đối chiếu 25 mốc mặt sân](docs/gd4-1.md).
 - [ ] **GD4.2** Chiếu điểm chân lên bản đồ, đo sai số trên mốc độc lập và xác định vùng giao.
 - [ ] **GD4.3** Phân công camera phụ trách vùng giao và kiểm tra đếm trùng bằng nhãn thủ công.
 - [ ] **GD4.4** Xuất chuỗi thời gian theo zone và tuyến đã xác minh. Giữ riêng số liệu chưa thể hợp nhất.

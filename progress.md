@@ -1,12 +1,12 @@
 # SE363 · Bàn giao đồ án phân tích đám đông đa camera
 
-Cập nhật ngày 14/12/2026 · Nhánh `gd3/benchmark-1-3-7` · Tách từ GD3.6 `c40bd90`.
+Cập nhật ngày 14/12/2026 · Nhánh `gd4-1/homography` · Tách từ benchmark GD3 `0c91dfb`.
 
-**GD1 đã chốt phần ảnh. GD3.6 đã hoàn thành.** Đã phân xử 60 bất đồng trên 210 ảnh, điều chỉnh 17 nhãn so với lượt AI đầu và chấm lại trên 7 camera. [MAE 0,217 và RMSE 0,519 người trên 115 ảnh kiểm thử](docs/danh-gia-plaza.md#chot-anh). Còn 21 clip cần kiểm chứng độc lập. Phần mã tiếp theo là **GD4.1**.
+**GD1 đã chốt phần ảnh. GD3.6 đã hoàn thành.** Đã phân xử 60 bất đồng trên 210 ảnh, điều chỉnh 17 nhãn so với lượt AI đầu và chấm lại trên 7 camera. [MAE 0,217 và RMSE 0,519 người trên 115 ảnh kiểm thử](docs/danh-gia-plaza.md#chot-anh). Còn 21 clip cần kiểm chứng độc lập. Đã tính Homography cho 7 camera. Phần mã tiếp theo là **GD4.2**.
 
 ## Bắt đầu trên máy khác
 
-[GD3.6 đã có trên GitHub](https://github.com/HaiNam-UIT/BigData-Streaming-Crowd-Behavior-Analysis/tree/gd3-6/postgres-parquet). Xem `git status -sb` trước khi chuyển, dùng `git fetch origin` và `git switch gd3-6/postgres-parquet` để lấy bản GD3.6. Mã đo hiệu năng nằm trên nhánh riêng `gd3/benchmark-1-3-7`. Tạo `.env` riêng theo [hướng dẫn GD3.1](docs/gd3-1.md).
+[GD3.6 đã có trên GitHub](https://github.com/HaiNam-UIT/BigData-Streaming-Crowd-Behavior-Analysis/tree/gd3-6/postgres-parquet). Xem `git status -sb` trước khi chuyển, dùng `git fetch origin` và `git switch gd3-6/postgres-parquet` để lấy bản GD3.6. [Benchmark GD3 đã có trên GitHub](https://github.com/HaiNam-UIT/BigData-Streaming-Crowd-Behavior-Analysis/tree/gd3/benchmark-1-3-7). Tạo `.env` riêng theo [hướng dẫn GD3.1](docs/gd3-1.md).
 
 [README](README.md#roadmap) là checklist GD1–GD6. [Hướng dẫn chạy](docs/chay-du-an.md) có lệnh tạo môi trường Python 3.11, cài thư viện và chạy thử. Lần kiểm tra trên máy làm việc có **199 test đạt**, gồm 7 test huấn luyện riêng trên máy này.
 
@@ -38,7 +38,12 @@ Cả 6 lượt dùng 7 camera cho kết quả tracking giống nhau và 60 lư�
 Ngay khi tắt Spark, worker chỉ đạt 40,97–41,92 ảnh/giây. Demo ưu tiên 3 camera ở 10 FPS.
 [Dữ liệu từng lượt](docs/benchmark-gd3.json) và lệnh chạy lại nằm trong báo cáo.
 
-**GD4.1** tiếp theo là xác định các mốc chung trên mặt sân và tính homography từng camera. Giữ khóa phiên và thời gian chung, dùng tọa độ chân theo ảnh 960 × 540. Chưa có Global ID.
+[GD4.1](docs/gd4-1.md) đã tính Homography theo WILDTRACK, đối chiếu 21 khung hình và 25 mốc chung.
+Độ lệch giữa các góc nhìn ở 47 cặp quan sát có p50 4,19 cm và p95 12,74 cm.
+Dùng `spatial.plaza.Camera.to_ground` cho tọa độ video còn méo ở 960 × 540. Sơ đồ hướng cũ chỉ dùng để tra mã zone.
+
+**GD4.2** tiếp theo sẽ chiếu điểm chân, giữ khóa phiên và thời gian chung, kiểm tra mốc độc lập và xác định vùng giao.
+Chưa có Global ID. Chưa cộng số đếm từ nhiều camera.
 
 ## Việc tiếp theo cho người kiểm tra dữ liệu
 
@@ -76,4 +81,4 @@ Mục tiêu SE363 là một hệ thống AI xử lý luồng gần thời gian t
 
 ## Gợi ý gửi Codex khi nhận việc
 
-> Đọc progress.md, README.md và docs/gd3-1.md đến docs/gd3-6.md. Kiểm tra nhánh, git status và dữ liệu có sẵn. Bắt đầu GD4.1 với hiệu chỉnh 7 camera. Giữ hành vi CLI và trạng thái tracking riêng từng camera. Phần ảnh GD1 đã chốt, video còn chờ kiểm chứng độc lập.
+> Đọc progress.md, README.md và docs/gd3-1.md đến docs/gd3-6.md. Kiểm tra nhánh, git status và dữ liệu có sẵn. Đọc docs/gd4-1.md và bắt đầu GD4.2 trên 7 camera. Giữ hành vi CLI và trạng thái tracking riêng từng camera. Phần ảnh GD1 đã chốt, video còn chờ kiểm chứng độc lập.
