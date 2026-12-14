@@ -422,6 +422,7 @@ def run_inference(
             "model": model_name,
             "device": detector.device,
             "imgsz": detector.imgsz,
+            "strict_fp32": detector.strict_fp32,
             "conf": detector.conf,
             "iou": detector.iou,
             "tracking": tracking_enabled,

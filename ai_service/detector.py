@@ -59,6 +59,16 @@ class PersonDetector:
             self.tracker = str(cfg.get("tracking", {}).get("tracker", "bytetrack.yaml"))
         logger.info("Load model=%s device=%s", weights, self.device)
         self._model = YOLO(weights, task="detect")
+        # TF32 convolution can shift detections across the confidence threshold
+        # when batch size changes. Set this once per inference process.
+        self.strict_fp32 = bool(det.get("strict_fp32", False)) and self.tracker is None
+        if self.strict_fp32 and self.device != "cpu":
+            import torch
+
+            if hasattr(torch.backends.cudnn, "conv") and hasattr(torch.backends.cudnn.conv, "fp32_precision"):
+                torch.backends.cudnn.conv.fp32_precision = "ieee"
+            else:
+                torch.backends.cudnn.allow_tf32 = False
 
     @property
     def model_device(self) -> str:
@@ -71,8 +81,35 @@ class PersonDetector:
         """Return person boxes in the coordinates of a single BGR frame."""
         if not isinstance(frame, np.ndarray) or frame.ndim != 3 or frame.shape[2] != 3 or not frame.size:
             raise ValueError("Cần ảnh BGR có kích thước hợp lệ")
-        options = dict(
-            source=frame,
+        if self.tracker is None:
+            results = self._model.predict(source=frame, **self._options())
+        else:
+            if camera_id != self._tracking_camera:
+                raise ValueError(f"Tracker chỉ dành cho {self._tracking_camera}, nhận {camera_id}")
+            results = self._model.track(source=frame, **self._options(), persist=True, tracker=self.tracker)
+        return self._detections(results[0]) if results else []
+
+    def detect_batch(self, frames: list[np.ndarray]) -> list[list[Detection]]:
+        """Batch equal shapes so YOLO's rectangular padding agrees with single-frame inference."""
+        if self.tracker is not None:
+            raise ValueError("Không dùng tracker cho batch nhiều camera")
+        groups: dict[tuple[int, ...], list[int]] = {}
+        for i, frame in enumerate(frames):
+            if not isinstance(frame, np.ndarray) or frame.ndim != 3 or frame.shape[2] != 3 or not frame.size:
+                raise ValueError(f"Ảnh BGR không hợp lệ ở vị trí {i}")
+            groups.setdefault(frame.shape, []).append(i)
+
+        output: list[list[Detection]] = [[] for _ in frames]
+        for indices in groups.values():
+            results = self._model.predict(source=[frames[i] for i in indices], **self._options())
+            if len(results) != len(indices):
+                raise RuntimeError("Số kết quả YOLO không khớp số ảnh")
+            for i, result in zip(indices, results, strict=True):
+                output[i] = self._detections(result)
+        return output
+
+    def _options(self) -> dict[str, Any]:
+        return dict(
             classes=[self.person_class_id],
             conf=self.conf,
             iou=self.iou,
@@ -81,16 +118,11 @@ class PersonDetector:
             device=self.device,
             verbose=False,
         )
-        if self.tracker is None:
-            results = self._model.predict(**options)
-        else:
-            if camera_id != self._tracking_camera:
-                raise ValueError(f"Tracker chỉ dành cho {self._tracking_camera}, nhận {camera_id}")
-            results = self._model.track(**options, persist=True, tracker=self.tracker)
 
-        if not results or results[0].boxes is None or not len(results[0].boxes):
+    def _detections(self, result: Any) -> list[Detection]:
+        boxes = result.boxes
+        if boxes is None or not len(boxes):
             return []
-        boxes = results[0].boxes
         coords = boxes.xyxy.cpu().numpy()
         scores = boxes.conf.cpu().numpy()
         ids = boxes.id.cpu().numpy() if self.tracker is not None and boxes.id is not None else None

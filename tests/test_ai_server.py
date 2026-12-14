@@ -1,10 +1,15 @@
 import asyncio
+from io import BytesIO
+import json
 from unittest.mock import Mock
 
 import httpx
 import numpy as np
 import pytest
 import yaml
+from PIL import Image
+
+from ai_service.detector import Detection
 
 from ai_service import server
 
@@ -97,3 +102,97 @@ def test_failed_inference_prevents_startup(config, factory):
         assert getattr(app.state, "detector", None) is None
 
     asyncio.run(run())
+
+
+META = {"camera_id": "CAM01", "frame_id": 12, "timestamp": "1970-01-01T00:00:01.200Z"}
+
+
+def picture(color="black", fmt="PNG"):
+    data = BytesIO()
+    Image.new("RGB", (24, 12), color).save(data, format=fmt)
+    return data.getvalue()
+
+
+@pytest.fixture
+def anyio_backend():
+    return "asyncio"
+
+
+@pytest.fixture
+async def api(config, factory):
+    app = server.create_app(config)
+    async with app.router.lifespan_context(app):
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            detector = factory.return_value
+            detector.reset_mock()
+            yield client, detector
+
+
+@pytest.mark.anyio
+async def test_image_and_empty_scene(api):
+    client, detector = api
+    detector.detect.return_value = []
+    result = await client.post("/detect", files={"image": picture(fmt="JPEG")},
+                         data={"metadata": json.dumps(META)})
+    assert result.status_code == 200
+    assert result.json() == {**META, "width": 24, "height": 12, "detections": []}
+    detector.detect.assert_called_once()
+    assert detector.detect.call_args.kwargs == {"camera_id": "CAM01"}
+
+
+@pytest.mark.anyio
+async def test_mixed_cameras_one_batch_with_empty_scene(api):
+    client, detector = api
+    detector.detect_batch.return_value = [[Detection((1, 2, 3, 4), .95)], []]
+    metas = [{**META, "camera_id": "CAM07"}, META]
+    response = await client.post("/detect/batch", data={"metadata": json.dumps(metas)},
+                           files=[("images", picture("red")), ("images", picture())])
+    assert response.status_code == 200
+    first, second = response.json()
+    assert first == {**metas[0], "width": 24, "height": 12,
+                     "detections": [{"xyxy": [1, 2, 3, 4], "confidence": .95}]}
+    assert second == {**META, "width": 24, "height": 12, "detections": []}
+    detector.detect_batch.assert_called_once()
+    assert detector.detect_batch.call_args.args[0][0][0, 0].tolist() == [0, 0, 255]
+    detector.detect.assert_not_called()
+
+
+@pytest.mark.parametrize("invalid", [
+    "not JSON", {}, {**META, "timestamp": "2026-12-14T02:00:00"},
+    {**META, "camera_id": "invalid"}, {**META, "frame_id": -1}, {**META, "frame_id": True},
+])
+@pytest.mark.anyio
+async def test_invalid_metadata_rejected(api, invalid):
+    client, detector = api
+    response = await client.post("/detect", files={"image": picture()},
+                           data={"metadata": json.dumps(invalid)})
+    assert response.status_code == 422
+    detector.detect.assert_not_called()
+
+
+@pytest.mark.parametrize("files,count,status", [
+    ([picture(), b"bad image"], 2, 422), ([picture()], 2, 422),
+    ([picture()], 0, 422), ([picture()] * 9, 9, 413), ([b""], 1, 422),
+    ([b"\xff\xd8\xff"], 1, 422), ([picture()[:20]], 1, 422),
+])
+@pytest.mark.anyio
+async def test_invalid_batch_does_not_infer(api, files, count, status):
+    client, detector = api
+    response = await client.post("/detect/batch", files=[("images", f) for f in files],
+                           data={"metadata": json.dumps([META] * count)})
+    assert response.status_code == status
+    detector.detect_batch.assert_not_called()
+
+
+@pytest.mark.parametrize("limit", ["MAX_BYTES", "MAX_PIXELS"])
+@pytest.mark.anyio
+async def test_oversized_image_rejected_before_inference(api, monkeypatch, limit):
+    from ai_service import detection_api
+
+    client, detector = api
+    monkeypatch.setattr(detection_api, limit, 8)
+    response = await client.post("/detect", files={"image": picture()},
+                           data={"metadata": json.dumps(META)})
+    assert response.status_code == 413
+    detector.detect.assert_not_called()

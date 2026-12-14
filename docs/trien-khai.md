@@ -2,7 +2,7 @@
 
 [Checklist chính](../README.md#roadmap) · [Thiết kế đầy đủ, mục 17](../PROJECT_DESIGN_AND_DATA.md)
 
-Cập nhật tiến độ ở README. Trang này mô tả cách kiểm chứng từng giai đoạn và kết quả GD2.1, GD2.2.
+Cập nhật tiến độ ở README. Trang này mô tả cách kiểm chứng từng giai đoạn và kết quả GD2.1–GD2.3.
 Sau mỗi lần thử, ghi lại commit, cấu hình, dữ liệu đầu vào, lệnh chạy và đường dẫn báo cáo.
 
 | Giai đoạn | Mã trong thiết kế | Bằng chứng cần có |
@@ -92,16 +92,52 @@ Một người có thể xuất hiện ở nhiều camera. Tổng số hộp kh�
 `artifacts/runs/gd2_2/{cpu,0,auto,health}.json` ghi lại kết quả. Đo tốc độ xử lý ảnh
 qua HTTP và kiểm chứng mục tiêu 70 FPS thuộc GD2.4.
 
-### GD2.3–GD2.4 · Công việc tiếp theo
+<a id="gd23"></a>
 
-- Triển khai `/detect`, `/detect/batch` và `/metrics`. Mỗi kết quả giữ
-  `camera_id`, `frame_id`, `timestamp`, bounding box và confidence của đúng ảnh đầu vào.
-- Gom frame từ nhiều camera để chạy theo batch. Đo thời gian chờ, thời gian suy luận,
-  độ trễ p50/p95 và số frame xử lý mỗi giây theo kích thước batch.
+### GD2.3 · Đối chiếu ảnh đơn và batch từ 7 camera
 
-**Nghiệm thu** — So sánh API và CLI trên cùng ảnh, cùng trọng số và ngưỡng.
-Thử ảnh trống, ảnh lỗi và batch trộn camera. Đo khả năng duy trì **70 FPS** cho
-7 luồng × 10 FPS và theo dõi hàng đợi. Đây là mục tiêu tải của bản demo.
+[Hướng dẫn gửi ảnh và chạy lại](chay-du-an.md#detect) · [API](../ai_service/detection_api.py) · [Chương trình đối chiếu](../evaluation/compare_detection_api.py)
+
+Ngày 14/12/2026, chạy YOLO11n trên `cuda:0` với `imgsz=960`, ngưỡng confidence
+0,30 và IoU 0,50. CLI tắt tracking. Chọn 3 đoạn dài 3 giây bắt đầu ở 02:38,
+13:56 và 34:10 theo [timeline chung](../producer/video_sources.yaml). Dùng PNG
+960 × 540 để giữ nguyên pixel. Đảo thứ tự camera ở các tick lẻ để thử ghép kết quả.
+
+| Camera | Frame | Hộp CLI | Hộp ảnh đơn | Hộp batch | Frame đạt cả hai API |
+|---|---:|---:|---:|---:|---:|
+| CAM01 | 90 | 1.356 | 1.356 | 1.356 | 90 |
+| CAM02 | 90 | 1.328 | 1.328 | 1.328 | 90 |
+| CAM03 | 90 | 1.492 | 1.492 | 1.492 | 90 |
+| CAM04 | 90 | 1.282 | 1.282 | 1.282 | 90 |
+| CAM05 | 90 | 1.335 | 1.335 | 1.335 | 90 |
+| CAM06 | 90 | 1.552 | 1.552 | 1.552 | 90 |
+| CAM07 | 89 | 1.164 | 1.164 | 1.164 | 89 |
+| **Tổng** | **629** | **9.509** | **9.509** | **9.509** | **629** |
+
+Tiêu chí cho từng frame là đúng camera, frame nguồn, timestamp, kích thước, số hộp
+và sai số tối đa 0,1 pixel mỗi tọa độ, 0,001 mỗi confidence so với CLI. Ảnh đơn
+khớp hoàn toàn. Batch lệch tối đa 0,000138 pixel và 0,00000224 confidence.
+89 batch có 7 ảnh và một batch có 6 ảnh do CAM07 thiếu tick 8378. Không chèn ảnh thay thế.
+Số hộp cộng dồn có thể tính cùng người nhiều lần. Kết quả đo độ nhất quán với CLI,
+chưa đánh giá độ chính xác so với nhãn người thật hay tốc độ chạy suốt 35 phút.
+
+**Ảnh hưởng của độ chính xác số học**. Lần đầu dùng TF32, batch lệch số hộp ở
+4 frame (CAM07 tại tick 8384 và 20513, CAM03 tại 20511, CAM04 tại 20529).
+Chạy lại cả CLI và API với `detection.strict_fp32: true` cho phép tích chập cuDNN
+dùng FP32. So với CLI cũ, số hộp của CLI mới đổi trên 8/629 frame. Không đổi trọng số
+hoặc ngưỡng. Cờ này áp dụng cho tiến trình phát hiện người trên GPU, không bật
+trong CLI tracking chạy riêng. Cần đo tác động đến tốc độ ở GD2.4.
+
+**Kiểm tra lỗi**. Gửi đồng thời 7 ảnh đen, mỗi yêu cầu trả 200 và danh sách rỗng.
+Dữ liệu hỏng, ảnh JPEG/PNG bị cắt và batch có một ảnh hỏng đều trả 422.
+Các ảnh cùng kích thước trong batch dùng chung một lần gọi YOLO. Ảnh khác
+kích thước được gom theo kích thước rồi trả về đúng thứ tự. Mỗi worker lần lượt
+xử lý các yêu cầu để tránh dùng predictor đồng thời. API chưa tự gom các yêu cầu rời.
+
+### GD2.4 · Công việc tiếp theo
+
+Xuất `/metrics`, đo thời gian chờ, thời gian suy luận, độ trễ p50/p95, độ dài hàng đợi
+và throughput theo kích thước batch. Kiểm chứng mục tiêu duy trì 70 FPS cho 7 luồng × 10 FPS.
 
 ## GD3 · Chạy luồng dữ liệu từ camera đến kho lưu trữ (P6)
 

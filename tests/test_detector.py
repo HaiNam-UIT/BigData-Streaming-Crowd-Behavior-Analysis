@@ -143,3 +143,44 @@ def test_cli_metadata_and_empty_frame(tmp_path, monkeypatch, yolo, config, track
         assert (row.track_id, row.tracker) == (9, "bytetrack")
     else:
         assert pd.isna(row.track_id) and pd.isna(row.tracker)
+
+
+def test_batch_groups_equal_shapes_and_restores_order(yolo, config):
+    model = yolo.return_value
+    frames = [np.full((h, 20, 3), i, np.uint8) for i, h in enumerate((10, 15, 10))]
+
+    def predict(source, **kwargs):
+        assert kwargs["classes"] == [3] and kwargs["conf"] == .4
+        assert len({frame.shape for frame in source}) == 1
+        return [SimpleNamespace(boxes=Boxes((int(frame[0, 0, 0]), 2, 5, 9, .85)))
+                for frame in source]
+
+    model.predict.side_effect = predict
+    output = PersonDetector(config).detect_batch(frames)
+    assert [d[0].xyxy[0] for d in output] == [0, 1, 2]
+    assert [len(call.kwargs["source"]) for call in model.predict.call_args_list] == [2, 1]
+    model.track.assert_not_called()
+
+
+def test_batch_rejects_tracking_bad_pixels_and_missing_results(yolo, config):
+    frame = np.zeros((10, 10, 3), np.uint8)
+    with pytest.raises(ValueError, match="tracker"):
+        PersonDetector(config, tracking_camera="CAM01").detect_batch([frame])
+    detector = PersonDetector(config)
+    with pytest.raises(ValueError, match="BGR"):
+        detector.detect_batch([frame, None])
+    yolo.return_value.predict.assert_not_called()
+    yolo.return_value.predict.return_value = [SimpleNamespace(boxes=Boxes())]
+    with pytest.raises(RuntimeError, match="YOLO"):
+        detector.detect_batch([frame, frame])
+
+
+def test_cuda_convolutions_use_ieee_for_batch_parity(yolo, config, monkeypatch):
+    conv = SimpleNamespace(fp32_precision="tf32")
+    torch = SimpleNamespace(backends=SimpleNamespace(cudnn=SimpleNamespace(conv=conv)))
+    monkeypatch.setitem(sys.modules, "torch", torch)
+    config["detection"].update(strict_fp32=True, device="0")
+    PersonDetector(config, tracking_camera="CAM01")
+    assert conv.fp32_precision == "tf32"
+    PersonDetector(config)
+    assert conv.fp32_precision == "ieee"

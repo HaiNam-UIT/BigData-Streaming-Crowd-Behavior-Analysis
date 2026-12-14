@@ -2,13 +2,13 @@
 
 Cập nhật ngày 14/12/2026 · Nhánh `gd2-1/extract-detector` · Mốc so sánh trên `main` là `3d55607`.
 
-**GD1 đã chốt phần ảnh. GD2.2 đã hoàn thành.** Đã phân xử 60 bất đồng trên 210 ảnh, điều chỉnh 17 nhãn so với lượt AI đầu và chấm lại trên 7 camera. [MAE 0,217 và RMSE 0,519 người trên 115 ảnh kiểm thử](docs/danh-gia-plaza.md#chot-anh). Còn 21 clip cần kiểm chứng độc lập. Phần mã tiếp theo là **GD2.3**.
+**GD1 đã chốt phần ảnh. GD2.3 đã hoàn thành.** Đã phân xử 60 bất đồng trên 210 ảnh, điều chỉnh 17 nhãn so với lượt AI đầu và chấm lại trên 7 camera. [MAE 0,217 và RMSE 0,519 người trên 115 ảnh kiểm thử](docs/danh-gia-plaza.md#chot-anh). Còn 21 clip cần kiểm chứng độc lập. Phần mã tiếp theo là **GD2.4**.
 
 ## Bắt đầu trên máy khác
 
-Khi nhánh đã có trên GitHub, dùng `git fetch origin` và `git switch gd2-1/extract-detector` trên máy đã clone. Xem `git status -sb` trước khi chuyển. Các thay đổi chưa commit trên máy làm việc chỉ có ở máy đó.
+Dùng `git fetch origin` và `git switch gd2-1/extract-detector` trên máy đã clone. Xem `git status -sb` trước khi chuyển. Các thay đổi chưa commit trên máy làm việc chỉ có ở máy đó.
 
-[README](README.md#roadmap) là checklist GD1–GD6. [Hướng dẫn chạy](docs/chay-du-an.md) có lệnh tạo môi trường Python 3.11, cài thư viện và chạy thử. Lần kiểm tra trên máy làm việc có **101 test đạt**, gồm các test huấn luyện đang có ở máy này.
+[README](README.md#roadmap) là checklist GD1–GD6. [Hướng dẫn chạy](docs/chay-du-an.md) có lệnh tạo môi trường Python 3.11, cài thư viện và chạy thử. Lần kiểm tra trên máy làm việc có **121 test đạt**, gồm 7 test huấn luyện riêng trên máy này.
 
 ## Việc tiếp theo cho người viết code
 
@@ -16,8 +16,9 @@ Khi nhánh đã có trên GitHub, dùng `git fetch origin` và `git switch gd2-1
 
 [GD2.2](docs/trien-khai.md#gd22) đã đưa YOLO11n vào [FastAPI](ai_service/server.py). Mỗi tiến trình nạp model một lần và chạy thử trước khi nhận yêu cầu. Khi chọn `auto`, máy này dùng `cuda:0` và 20/20 yêu cầu `GET /health` trả HTTP 200. Gọi trực tiếp detector trên một frame mỗi camera cho số hộp giống nhau giữa CPU và GPU trên cả 7 frame. Xem [hướng dẫn chạy server](docs/chay-du-an.md#ai-server).
 
-1. **GD2.3** dùng `app.state.detector` để triển khai `/detect` và `/detect/batch`, giữ metadata từng ảnh. Với CLI, mỗi video dùng một tracker riêng. Không dùng tracker có trạng thái chung cho các camera.
-2. **GD2.4** công bố `/metrics` và đo tải. Mục tiêu 70 FPS cho 7 camera chưa được kiểm chứng trên API.
+[GD2.3](docs/trien-khai.md#gd23) đã có [`/detect` và `/detect/batch`](docs/chay-du-an.md#detect). Với FP32, 629/629 frame đạt tiêu chí đối chiếu CLI trên ba đoạn của 7 camera. Xem `artifacts/runs/gd2_3/fp32/comparison.csv` trên máy chạy. CAM07 thiếu tick 8378 nên batch đó có 6 ảnh.
+
+**GD2.4** tiếp theo là công bố `/metrics` và đo tải. Mục tiêu 70 FPS cho 7 camera chưa được kiểm chứng trên API.
 
 ## Việc tiếp theo cho người kiểm tra dữ liệu
 
@@ -55,4 +56,4 @@ Mục tiêu SE363 là một hệ thống AI xử lý luồng gần thời gian t
 
 ## Gợi ý gửi Codex khi nhận việc
 
-> Đọc progress.md, README.md và docs/trien-khai.md. Kiểm tra nhánh, git status và dữ liệu có sẵn. Bắt đầu GD2.3 với `/detect` và `/detect/batch` dùng `app.state.detector`. Giữ hành vi CLI và trạng thái tracking riêng từng camera. Phần ảnh GD1 đã chốt, video còn chờ kiểm chứng độc lập.
+> Đọc progress.md, README.md và docs/trien-khai.md. Kiểm tra nhánh, git status và dữ liệu có sẵn. Bắt đầu GD2.4 với `/metrics`, đo p50/p95, hàng đợi và throughput trên 7 luồng. Giữ hành vi CLI và trạng thái tracking riêng từng camera. Phần ảnh GD1 đã chốt, video còn chờ kiểm chứng độc lập.

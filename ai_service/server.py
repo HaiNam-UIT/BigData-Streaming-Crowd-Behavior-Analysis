@@ -4,12 +4,14 @@ from contextlib import asynccontextmanager
 import logging
 import os
 from pathlib import Path
+from threading import Lock
 
 import numpy as np
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel
 
 from ai_service.config import DEFAULT_CONFIG_PATH, REPO_ROOT, load_yaml
+from ai_service.detection_api import router
 from ai_service.detector import PersonDetector
 
 logger = logging.getLogger("uvicorn.error")
@@ -55,6 +57,7 @@ def create_app(config_path: Path = DEFAULT_CONFIG_PATH) -> FastAPI:
         health = Health(status="ok", model=detector.model_name,
                         device=detector.model_device, imgsz=detector.imgsz)
         logger.info("YOLO ready: model=%s, device=%s", health.model, health.device)
+        app.state.inference_lock = Lock()
         app.state.detector = detector
         app.state.health = health
         try:
@@ -64,6 +67,7 @@ def create_app(config_path: Path = DEFAULT_CONFIG_PATH) -> FastAPI:
             app.state.detector = None
 
     api = FastAPI(title="SE363 · Plaza AI", lifespan=lifespan)
+    api.include_router(router)
 
     @api.get("/health", responses={503: {"description": "Detector chưa sẵn sàng"}})
     async def health(request: Request) -> Health:
