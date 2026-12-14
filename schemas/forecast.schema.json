@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://se363.local/schemas/forecast.schema.json",
+  "title": "forecast",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "site_id",
+    "session_id",
+    "target_type",
+    "target_id",
+    "timestamp",
+    "horizon_minutes",
+    "model_version",
+    "prediction"
+  ],
+  "properties": {
+    "site_id": { "type": "string", "minLength": 1 },
+    "session_id": { "type": "string", "minLength": 1 },
+    "target_type": {
+      "enum": ["zone", "edge", "route"]
+    },
+    "target_id": { "type": "string", "minLength": 1 },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "horizon_minutes": {
+      "enum": [1, 3, 5]
+    },
+    "model_version": { "type": "string", "minLength": 1 },
+    "prediction": { "type": "number", "minimum": 0 }
+  }
+}

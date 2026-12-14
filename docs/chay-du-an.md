@@ -24,7 +24,8 @@ Chạy Plaza cần 7 file `cam01.mp4`, `cam02.mp4`, `cam03.mp4`, `cam4.mp4`,
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r ai_service\requirements.txt
-.\.venv\Scripts\python.exe -m pip install motmetrics jsonschema pytest
+.\.venv\Scripts\python.exe -m pip install -r storage\requirements.txt
+.\.venv\Scripts\python.exe -m pip install motmetrics pytest
 .\.venv\Scripts\python.exe scripts\check_env.py
 .\.venv\Scripts\python.exe -m pytest tests -q
 ```
@@ -133,6 +134,8 @@ Invoke-RestMethod http://127.0.0.1:8000/metrics | ConvertTo-Json -Depth 4
 - [Đo API](../evaluation/benchmark_detection_api.py) phát 7 ảnh mỗi 100 ms. `--batches 4` chia thành 4 + 3. `--backlog 2` mặc định cho phép tối đa hai tick đang chờ kết quả. Khi đầy hoặc lịch phát chậm từ 100 ms, client bỏ cả tick và ghi `dropped`. Không gửi bù.
 - `batch-N.csv` ghi mỗi yêu cầu hoặc tick bỏ qua. `end` tính bằng giây từ lúc bắt đầu, các độ trễ tính bằng ms. `batch-N.json` tổng hợp cả lượt, kể cả số frame bỏ và số trả muộn. Xem [báo cáo GD2.4](trien-khai.md#gd24).
 - [GET /metrics](http://127.0.0.1:8000/metrics) trả JSON theo worker. `fps_since_start` gồm cả lúc rảnh. Dùng `fps_in_window` trong JSON của benchmark để báo cáo tốc độ khi có tải. Các phân vị trên server dùng tối đa 2.048 yêu cầu thành công gần nhất và có thể gồm các lần làm nóng. Mỗi phản hồi cũng có `Server-Timing` và `X-Requests-Ahead`.
+
+[Khởi động Kafka và PostgreSQL cho GD3.1](gd3-1.md) · [Kiểm tra sự kiện từ 7 camera](gd3-1.md#check)
 
 ## 3. Chạy thử rồi mở rộng
 

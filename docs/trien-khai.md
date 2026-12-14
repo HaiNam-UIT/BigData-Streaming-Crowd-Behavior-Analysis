@@ -2,7 +2,7 @@
 
 [Checklist chính](../README.md#roadmap) · [Thiết kế đầy đủ, mục 17](../PROJECT_DESIGN_AND_DATA.md)
 
-Cập nhật tiến độ ở README. Trang này mô tả cách kiểm chứng từng giai đoạn và kết quả GD2.1–GD2.4.
+Cập nhật tiến độ ở README. Trang này mô tả cách kiểm chứng từng giai đoạn và kết quả đến GD3.1.
 Sau mỗi lần thử, ghi lại commit, cấu hình, dữ liệu đầu vào, lệnh chạy và đường dẫn báo cáo.
 
 | Giai đoạn | Mã trong thiết kế | Bằng chứng cần có |
@@ -206,6 +206,9 @@ bộ phát trên Windows có thể đánh thức sớm. Các lượt báo cáo �
 phát bằng `perf_counter` và dùng cùng giới hạn hai tick.
 
 ## GD3 · Chạy luồng dữ liệu từ camera đến kho lưu trữ (P6)
+
+[GD3.1 đã kiểm tra Kafka và PostgreSQL](gd3-1.md). Sơ đồ bên dưới là mục tiêu
+cho cả GD3. Việc phát 7 video theo timeline chung bắt đầu ở GD3.2.
 
 ```text
 7 video đồng bộ → Camera Producer → Kafka (camera-frames)

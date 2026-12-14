@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://se363.local/schemas/zone_crossing.schema.json",
+  "title": "zone_crossing",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "site_id",
+    "session_id",
+    "camera_id",
+    "line_id",
+    "line_type",
+    "edge_id",
+    "zone_id",
+    "track_id",
+    "frame_id",
+    "timestamp",
+    "direction",
+    "x",
+    "y"
+  ],
+  "properties": {
+    "site_id": { "type": "string", "minLength": 1 },
+    "session_id": { "type": "string", "minLength": 1 },
+    "camera_id": {
+      "type": "string",
+      "pattern": "^CAM[0-9]{2,3}$"
+    },
+    "line_id": { "type": "string", "minLength": 1 },
+    "line_type": {
+      "enum": ["boundary", "flow"]
+    },
+    "edge_id": { "type": ["string", "null"], "minLength": 1 },
+    "zone_id": { "type": ["string", "null"], "minLength": 1 },
+    "track_id": { "type": "integer", "minimum": 0 },
+    "frame_id": { "type": "integer", "minimum": 0 },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "direction": {
+      "enum": ["IN", "OUT", "FORWARD", "REVERSE"]
+    },
+    "x": { "type": "number", "minimum": 0 },
+    "y": { "type": "number", "minimum": 0 }
+  },
+  "if": {
+    "properties": {
+      "line_type": {
+        "const": "boundary"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "direction": {
+        "enum": ["IN", "OUT"]
+      },
+      "zone_id": { "type": "string", "minLength": 1 }
+    }
+  },
+  "else": {
+    "properties": {
+      "direction": {
+        "enum": ["FORWARD", "REVERSE"]
+      }
+    }
+  }
+}

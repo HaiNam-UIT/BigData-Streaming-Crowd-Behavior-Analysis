@@ -1,14 +1,14 @@
 # SE363 · Bàn giao đồ án phân tích đám đông đa camera
 
-Cập nhật ngày 14/12/2026 · Nhánh `gd2-1/extract-detector` · Mốc so sánh trên `main` là `3d55607`.
+Cập nhật ngày 14/12/2026 · Nhánh `gd3-1/kafka-postgres` · Tách từ GD2.4 `7ac74b8`.
 
-**GD1 đã chốt phần ảnh. GD2.4 đã hoàn thành.** Đã phân xử 60 bất đồng trên 210 ảnh, điều chỉnh 17 nhãn so với lượt AI đầu và chấm lại trên 7 camera. [MAE 0,217 và RMSE 0,519 người trên 115 ảnh kiểm thử](docs/danh-gia-plaza.md#chot-anh). Còn 21 clip cần kiểm chứng độc lập. Phần mã tiếp theo là **GD3.1**.
+**GD1 đã chốt phần ảnh. GD3.1 đã hoàn thành.** Đã phân xử 60 bất đồng trên 210 ảnh, điều chỉnh 17 nhãn so với lượt AI đầu và chấm lại trên 7 camera. [MAE 0,217 và RMSE 0,519 người trên 115 ảnh kiểm thử](docs/danh-gia-plaza.md#chot-anh). Còn 21 clip cần kiểm chứng độc lập. Phần mã tiếp theo là **GD3.2**.
 
 ## Bắt đầu trên máy khác
 
-Dùng `git fetch origin` và `git switch gd2-1/extract-detector` trên máy đã clone. Xem `git status -sb` trước khi chuyển. Các thay đổi chưa commit trên máy làm việc chỉ có ở máy đó.
+Nhánh GD3.1 được tạo từ `gd2-1/extract-detector`. Sau khi nhánh mới có trên GitHub, dùng `git fetch origin` và `git switch gd3-1/kafka-postgres`. Xem `git status -sb` trước khi chuyển. Tạo `.env` riêng theo [hướng dẫn GD3.1](docs/gd3-1.md).
 
-[README](README.md#roadmap) là checklist GD1–GD6. [Hướng dẫn chạy](docs/chay-du-an.md) có lệnh tạo môi trường Python 3.11, cài thư viện và chạy thử. Lần kiểm tra trên máy làm việc có **126 test đạt**, gồm 7 test huấn luyện riêng trên máy này.
+[README](README.md#roadmap) là checklist GD1–GD6. [Hướng dẫn chạy](docs/chay-du-an.md) có lệnh tạo môi trường Python 3.11, cài thư viện và chạy thử. Lần kiểm tra trên máy làm việc có **150 test đạt**, gồm 7 test huấn luyện riêng trên máy này.
 
 ## Việc tiếp theo cho người viết code
 
@@ -20,7 +20,9 @@ Dùng `git fetch origin` và `git switch gd2-1/extract-detector` trên máy đã
 
 [GD2.4](docs/trien-khai.md#gd24) đã có `GET /metrics`, [công cụ đo tải](docs/chay-du-an.md#benchmark) và [biểu đồ để thuyết trình](docs/gd2-4.png). Phát lại 7 camera × 10 FPS mỗi lượt 60 giây. Batch 7 đạt 69,07 và 70 FPS, p95 lần lượt 92,33 và 98,02 ms. Dùng batch 7 cho demo, giữ chỉ số frame bị bỏ và kiểm tra lại khi thêm Kafka. Chưa duy trì 70 FPS ở mọi lượt.
 
-**GD3.1** tiếp theo là kiểm tra Docker Compose hiện có, dựng Kafka và PostgreSQL, thống nhất schema và khóa phân vùng.
+[GD3.1](docs/gd3-1.md) đã dựng Kafka và PostgreSQL. Kiểm tra trên topic tạm đọc đủ 14 sự kiện giả lập, phát lại không tạo dòng trùng. Dữ liệu thử được hoàn tác. Dùng [hàm encode_event](streaming/contracts.py) để tạo khóa và kiểm tra thông điệp.
+
+**GD3.2** tiếp theo là phát 7 nguồn theo timeline. Kiểm tra CAM07 thiếu tick 8378 và khớp lại ở tick 8379. Giữ thứ tự theo camera vì nhiều camera có thể cùng partition.
 
 ## Việc tiếp theo cho người kiểm tra dữ liệu
 
@@ -58,4 +60,4 @@ Mục tiêu SE363 là một hệ thống AI xử lý luồng gần thời gian t
 
 ## Gợi ý gửi Codex khi nhận việc
 
-> Đọc progress.md, README.md và docs/trien-khai.md. Kiểm tra nhánh, git status và dữ liệu có sẵn. Bắt đầu GD3.1, kiểm tra Docker Compose, Kafka, PostgreSQL, schema và khóa phân vùng. Giữ hành vi CLI và trạng thái tracking riêng từng camera. Phần ảnh GD1 đã chốt, video còn chờ kiểm chứng độc lập.
+> Đọc progress.md, README.md và docs/trien-khai.md. Kiểm tra nhánh, git status và dữ liệu có sẵn. Đọc docs/gd3-1.md rồi bắt đầu GD3.2, phát 7 nguồn đồng bộ lên camera-frames và kiểm tra mốc thiếu hình. Giữ hành vi CLI và trạng thái tracking riêng từng camera. Phần ảnh GD1 đã chốt, video còn chờ kiểm chứng độc lập.

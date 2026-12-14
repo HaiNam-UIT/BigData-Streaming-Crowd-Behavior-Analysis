@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://se363.local/schemas/edge_flow.schema.json",
+  "title": "edge_flow",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["site_id", "session_id", "edge_id", "window_start", "window_end", "flow"],
+  "properties": {
+    "site_id": { "type": "string", "minLength": 1 },
+    "session_id": { "type": "string", "minLength": 1 },
+    "edge_id": { "type": "string", "minLength": 1 },
+    "window_start": { "type": "string", "format": "date-time" },
+    "window_end": { "type": "string", "format": "date-time" },
+    "flow": { "type": "integer", "minimum": 0 }
+  }
+}

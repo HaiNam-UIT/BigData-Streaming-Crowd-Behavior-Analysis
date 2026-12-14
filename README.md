@@ -18,6 +18,7 @@ Thiết kế đầy đủ: [PROJECT_DESIGN_AND_DATA.md](PROJECT_DESIGN_AND_DATA.
 | P5 | Multi-camera aggregation | ⬜ |
 | P6 | Served AI | ✅ [Đã đo tải 7 camera, đạt 70 FPS ở một số lượt](docs/trien-khai.md#gd24) · GD2.4 |
 | P6 | Kafka + Flink | 🔶 Demo ghép khung hình hai camera |
+| P6 | Kafka + PostgreSQL | ✅ [8 topic, 10 bảng và kiểm thử tích hợp](docs/gd3-1.md) · GD3.1 |
 | P7 | Forecasting | ⬜ |
 | P8 | Dashboard | 🔶 Streamlit hiển thị video từ Flink |
 | P9 | Evaluation tổng hợp | 🔶 Script đánh giá tracker đã có |
@@ -101,9 +102,9 @@ Hệ thống hiện phát lại 7 video Plaza theo timeline chung, phát hiện 
 theo dõi bằng ByteTrack và đo số người trong vùng cùng lưu lượng qua vạch.
 Bản hiện tại xử lý lần lượt từng camera. Mục tiêu GD3 là xử lý đồng thời qua Kafka và Spark.
 
-**Đã chốt phần ảnh GD1 và hoàn thành GD2.4.** [Báo cáo đếm người](docs/danh-gia-plaza.md#chot-anh)
+**Đã chốt phần ảnh GD1 và hoàn thành GD3.1.** [Báo cáo đếm người](docs/danh-gia-plaza.md#chot-anh)
 dùng 115 ảnh kiểm thử. Việc kiểm chứng độc lập 21 clip vẫn mở. [FastAPI](docs/chay-du-an.md#ai-server)
-đã nhận ảnh qua HTTP. [Đo tải 7 camera](docs/trien-khai.md#gd24) đạt 70 FPS ở 2 trong 4 lượt dùng batch. Bước tiếp theo là **GD3.1**.
+đã nhận ảnh qua HTTP. [Đo tải 7 camera](docs/trien-khai.md#gd24) đạt 70 FPS ở 2 trong 4 lượt dùng batch. Bước tiếp theo là **GD3.2** để phát 7 luồng đồng bộ.
 
 ## Bắt đầu
 
@@ -165,7 +166,9 @@ GD1–GD6 là thứ tự triển khai của nhóm. Mã P1–P9 dùng để tra c
 
 ### GD3 · Kafka, Spark Structured Streaming và lưu trữ
 
-## Demo video hai camera với Kafka, Flink và Streamlit
+[Khởi động và kiểm tra GD3.1](docs/gd3-1.md) · [Schema và khóa Kafka](streaming/contracts.py) · [PostgreSQL](storage/schema.sql)
+
+#### Demo video hai camera với Kafka, Flink và Streamlit
 
 Đặt weights tại `artifacts/models/yolo11n.pt` rồi chạy Docker Compose từ thư mục gốc.
 
@@ -230,13 +233,13 @@ configs/
 ├── app.yaml        cấu hình pipeline (fps, model, threshold)
 └── geometry.yaml   zone + line cho 7 camera
 
-schemas/            JSON schema: raw_frame, crowd_metadata, alert_event
-storage/            schema.sql + repository.py (chưa làm — PostgreSQL)
+schemas/            JSON Schema cho frame, detection, sự kiện, chỉ số, dự báo và cảnh báo
+storage/            schema.sql, bootstrap.py và requirements.txt cho PostgreSQL
 dashboard/          app.py (Streamlit, phát lại hai góc nhìn)
 alerts/             notifier.py (chưa làm — P8)
 tests/              kiểm thử detector, timeline, đếm người, qua vạch và luồng dữ liệu
 ```
-- [ ] **GD3.1** Dựng Kafka và PostgreSQL bằng Docker Compose. Chốt schema và khóa phân vùng.
+- [x] **GD3.1** Dựng Kafka và PostgreSQL bằng Docker Compose. [Schema, khóa phân vùng và kiểm thử 7 camera](docs/gd3-1.md#check).
 - [ ] **GD3.2** Phát 7 luồng theo timeline chung. Phân biệt frame thiếu và frame có 0 người.
 - [ ] **GD3.3** Tạo worker gọi API, giữ thứ tự frame và ByteTrack riêng cho từng camera.
 - [ ] **GD3.4** Phát sự kiện camera, zone và hai loại line. Giữ tọa độ chân cho GD4.
