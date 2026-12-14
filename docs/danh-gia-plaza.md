@@ -1,10 +1,38 @@
 # GD1.10 · Đánh giá đếm người tại Plaza
 
-**Kết quả sơ bộ.** Nhãn AI ban đầu có tham khảo chính quỹ đạo YOLO11n và ByteTrack đang được chấm.
-Cả hai tập chỉ cho biết mức khớp với nhãn hiện có. Muốn kết luận về độ chính xác, cần
-[kiểm chứng độc lập](gan-nhan.md) cả ảnh, lượt đã ghi và những khoảng không có lượt, rồi chạy lại.
+<a id="chot-anh"></a>
 
-## Chạy từ thư mục gốc dự án
+## Chốt phần ảnh ngày 14/12/2026
+
+Đã [đối chiếu 60 bất đồng](gan-nhan.md#chot-anh) và lưu 210 số đếm vào
+`gt_v1/final/zone_occupancy_gt.csv`. Chạy lại trên quỹ đạo YOLO11n + ByteTrack đã lưu
+của 7 camera, cùng vùng, cùng ngưỡng và mốc chia tick 10000. Không huấn luyện lại.
+
+| Bộ nhãn so với cùng dự đoán | Ảnh kiểm thử | MAE (người) | RMSE (người) | Số ảnh khớp |
+|---|---:|---:|---:|---:|
+| AI ban đầu | 115 | 0,209 | 0,528 | 95 |
+| Người đếm độc lập | 115 | 0,313 | 0,659 | 85 |
+| **Đã chốt sau phân xử** | **115** | **0,217** | **0,519** | **93** |
+
+Trên 95 ảnh hiệu chỉnh, MAE sau phân xử là 1,368 và RMSE là 2,026. Trong 17 ảnh thay đổi
+so với nhãn AI ban đầu, 11 thuộc tập hiệu chỉnh và 6 thuộc tập kiểm thử. Sai số khác nhau
+do thay nhãn tham chiếu. Lượt đếm độc lập là đối chứng ít phụ thuộc vào dự đoán hơn,
+vì bộ nhãn chốt có dùng lại nhãn AI ban đầu và có AI phân xử.
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -m evaluation.evaluate_plaza --final-photos --full-session
+```
+
+Kết quả theo camera nằm trong `artifacts/runs/gd1_10/photos_final/eval/occupancy.csv`.
+Cờ `--final-photos` chỉ đổi nguồn nhãn ảnh và thư mục kết quả mặc định. Dữ liệu 21 clip
+vẫn lấy từ bộ 621 lượt sơ bộ. 647 lượt trong `nguyen_ai` là gợi ý AI lưu riêng. Cần hoàn thành
+[kiểm chứng video độc lập](gan-nhan.md#blind-review) trước khi chốt precision, recall và F1.
+
+## Tái hiện kết quả sơ bộ
+
+Những số liệu bên dưới dùng bộ nhãn AI ban đầu có tham khảo quỹ đạo đang được chấm.
+
+### Chạy từ thư mục gốc dự án
 
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 -m evaluation.evaluate_plaza --baseline --full-session --out artifacts/runs/gd1_10/baseline_current_labels
@@ -145,5 +173,5 @@ Ví dụ, CAM05 lúc 27,7–28,1 giây có hai dự đoán ngược chiều, nh�
 Xem `photos.csv`, `clips.csv`, `crossings.csv` trong
 `artifacts/runs/gd1_10/blind/model_comparison/`. Cột `difference` là lần đọc thứ hai
 trừ số đếm hiện có. Hai mô hình cùng họ YOLO có thể cùng mắc lỗi che khuất.
-Các số trên đo mức đồng thuận, chưa xác định độ chính xác. Cần
-[người kiểm tra độc lập](gan-nhan.md#blind-review) xem cả mẫu đồng thuận và bất đồng.
+Các số trên đo mức đồng thuận giữa hai lần chạy AI. [Lần đếm ảnh độc lập và kết quả đã chốt](#chot-anh)
+được báo cáo riêng. Video còn chờ [người kiểm tra độc lập](gan-nhan.md#blind-review).

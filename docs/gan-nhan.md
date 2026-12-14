@@ -37,7 +37,7 @@ Mở một phiên chỉnh sửa và đóng CSV trong Excel trước khi lưu.
 
 Codex-AI đã đếm trên ảnh có viền xanh và đối chiếu thêm video gốc ở các trường hợp khó.
 Tệp cục bộ `gt_v1/zone_occupancy_gt.csv` có đủ 210 số đếm, trong đó 43 ảnh có vùng trống.
-Các nhãn này chưa được người kiểm tra độc lập xác nhận.
+Đây là mốc ban đầu để so sánh với [bộ nhãn đã chốt](#chot-anh).
 
 | Camera | Số ảnh | Vùng trống | Ưu tiên rà soát |
 |---|---:|---:|---:|
@@ -55,6 +55,38 @@ Giữ nguyên 19 ảnh và sửa 4 ảnh theo frame nguồn gồm CAM03 4182 (9 
 CAM05 1930 (10 → 9), CAM06 4330 và 7620 (đều 10 → 9).
 Khi kiểm tra, đếm lại trên ảnh gốc trước khi so sánh với nhãn AI. Dùng chế độ
 [kiểm tra độc lập](#blind-review) để lưu riêng. Dữ liệu ảnh và CSV nằm trên máy gán nhãn.
+
+<a id="chot-anh"></a>
+
+## GD1.8 · Đã chốt 210 ảnh ngày 14/12/2026
+
+Lượt đếm độc lập của `nam` khớp nhãn ban đầu ở 150 ảnh. Có 50 ảnh lệch một người,
+9 ảnh lệch hai người và 1 ảnh lệch ba người. Codex-AI đã xem lại 60 ảnh trên frame
+nguồn và hai frame cách 0,5 giây. Với những người bị che, có đối chiếu thêm frame lân cận
+hoặc góc quay đồng bộ. Chỉ đếm theo điểm giữa hai chân tại đúng frame mẫu của camera đó.
+
+| Camera | Ảnh bất đồng | Số ảnh thay đổi so với nhãn AI ban đầu |
+|---|---:|---:|
+| CAM01 | 7 | 4 |
+| CAM02 | 24 | 4 |
+| CAM03 | 7 | 1 |
+| CAM04 | 1 | 0 |
+| CAM05 | 6 | 0 |
+| CAM06 | 10 | 5 |
+| CAM07 | 5 | 3 |
+| **Tổng** | **60** | **17** |
+
+Trong 60 ảnh, 43 ảnh giữ số đếm AI, 12 ảnh dùng số đếm độc lập và 5 ảnh có kết quả
+khác cả hai lượt. Riêng 23 ảnh có cờ `sensitive=1` do khó phân định sát biên hoặc
+che khuất. Cờ này thuộc lần phân xử mới, tách biệt với đợt rà 23 ảnh trước đó.
+Số đếm đã chốt có sự hỗ trợ của AI. Người kiểm tra độc lập chưa xác nhận lại từng quyết định.
+
+Các tệp nằm dưới `data/own_data/plaza_01/session_001/annotations/gt_v1/`.
+
+- `zone_occupancy_gt.csv` và `independent_review/zone_occupancy_gt.csv` giữ nguyên hai lần đọc.
+- `final/zone_occupancy_gt.csv` chứa 210 nhãn đã chốt. `final/decisions.csv` liệt kê hai số đếm, kết quả, cờ và lý do của 60 ảnh.
+- Mở `artifacts/runs/gd1_10/photos_final/index.html` trong trình duyệt để tra ảnh và so sánh các frame.
+- [Chạy báo cáo với nhãn đã chốt](danh-gia-plaza.md#chot-anh). Phần kiểm tra độc lập của video còn 21 clip.
 
 <a id="gd19"></a>
 
@@ -97,7 +129,9 @@ $env:PLAZA_BLIND_REVIEW = "1"
 ```
 
 Mở [phiên kiểm tra độc lập](http://127.0.0.1:8502). Thanh bên phải hiện **Kiểm tra độc lập**.
-Nhập tên hoặc mã người kiểm tra. Đếm lại 210 ảnh, xem 21 clip và ghi các lượt theo quy ước bên dưới.
+Nhập tên hoặc mã người kiểm tra. Trên máy đã có 210 nhãn độc lập, giữ nguyên các ảnh và
+chuyển sang **Video · Qua vạch**. Xem đủ 21 clip và ghi các lượt theo quy ước bên dưới.
+Nếu làm một lượt độc lập mới trên máy khác, cần đếm đủ cả 210 ảnh.
 Bấm hoàn tất cho cả clip không có lượt. Lần mở đầu tạo ba CSV trống đáp án từ manifest
 và cấu hình hình học trong `gt_v1/independent_review/`. Những lần mở sau tiếp tục từ dữ liệu đã lưu.
 Một bộ CSV dành cho một lượt kiểm tra. Chế độ này dùng chung tệp ảnh và video với bộ ban đầu.
