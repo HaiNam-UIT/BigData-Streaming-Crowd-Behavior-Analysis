@@ -131,7 +131,7 @@ class CameraEvents:
 
 def build_counters(sources, session, sizes, track_buffers):
     geometry = load_yaml(GEOMETRY)
-    zones = load_zones_from_dict(geometry)
+    zones = [z for z in load_zones_from_dict(geometry) if z.camera_id in sources]
     lines = load_lines_from_dict(geometry)
     if (geometry["site_id"] != session["site_id"] or len(zones) != len(sources)
             or len({z.zone_id for z in zones}) != len(sources)

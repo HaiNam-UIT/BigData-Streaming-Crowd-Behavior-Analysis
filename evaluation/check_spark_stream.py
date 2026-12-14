@@ -71,6 +71,8 @@ def reference(records, owners):
 def verify(directory, summary):
     session = summary["session"]
     site, owners, _ = topology()
+    selected = session.get("cameras", list(owners.values()))
+    owners = {z: c for z, c in owners.items() if c in selected}
     consumer = Consumer({"bootstrap.servers": broker(), "group.id": "verify-" + uuid4().hex,
                          "enable.auto.commit": False, "auto.offset.reset": "error"})
     try:

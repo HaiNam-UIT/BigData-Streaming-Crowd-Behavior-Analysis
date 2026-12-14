@@ -1,6 +1,10 @@
 # Run from a PowerShell prompt with SPARK_HOME pointing to Spark 3.5.8 (Scala 2.12).
 param(
-    [Parameter(Mandatory)][string[]]$Session,
+    [string[]]$Session,
+    [ValidateSet('full','spark')][string]$Benchmark,
+    [int[]]$Counts = @(1,3,7),
+    [int]$StartTick = 4670,
+    [int]$Ticks = 240,
     [string]$Out = 'artifacts/runs/gd3_5',
     [int]$Watermark = 90,
     [int]$Trigger = 5,
@@ -35,6 +39,13 @@ $params = @('streaming/crowd_stream_job.py', '--out', $Out, '--watermark', $Wate
 if ($Store) { $params += '--store' }
 if ($Live) { $params += '--live' }
 if ($LiveSeconds) { $params += @('--live-seconds', $LiveSeconds) }
+if ($Benchmark) {
+    if (!$PSBoundParameters.ContainsKey('Out')) { throw 'Specify an output directory for the benchmark.' }
+    $params = @('evaluation/benchmark_gd3.py', '--out', $Out, '--mode', $Benchmark,
+                '--start', $StartTick, '--ticks', $Ticks, '--counts') + $Counts
+} elseif (!$Session) {
+    throw 'Specify -Session or -Benchmark'
+}
 $oldPath = $env:PYTHONPATH
 $oldPython = $env:PYSPARK_PYTHON
 $oldDriver = $env:PYSPARK_DRIVER_PYTHON

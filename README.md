@@ -115,7 +115,10 @@ dùng 115 ảnh kiểm thử. Việc kiểm chứng độc lập 21 clip vẫn m
 [GD3.5](docs/gd3-5.md) đã tổng hợp 440 sự kiện từ 4 phiên bằng Spark. Khi chạy đồng thời
 trên một đoạn 24 giây, worker đạt 27,11 ảnh/giây. [GD3.6](docs/gd3-6.md) đã ghi và đối chiếu
 PostgreSQL, Parquet và Kafka. Chạy lại cùng đoạn với lưu trữ đạt 36,96 ảnh/giây ở worker.
-Vẫn dưới mục tiêu 70 ảnh/giây. Tiếp theo là **GD4.1** để hiệu chỉnh tọa độ 7 camera.
+[Benchmark GD3 trên cùng đoạn 24 giây](docs/benchmark-gd3.md) cho thấy 1 và 3 camera theo kịp
+nguồn 10 FPS. Với 7 camera, worker đạt 38,72–40,19/70 ảnh mỗi giây khi bật cả pipeline.
+Hai lượt đều nhận đủ 1.680 ảnh và lưu xong sau khi nguồn dừng khoảng 25–26 giây.
+Tiếp theo là **GD4.1** để hiệu chỉnh tọa độ 7 camera.
 
 ## Bắt đầu
 
@@ -262,6 +265,7 @@ tests/              kiểm thử detector, timeline, đếm người, qua vạch
 - [x] **GD3.4** [Phát sự kiện camera, zone và hai loại line](docs/gd3-4.md). Giữ tọa độ chân cho GD4.
 - [x] **GD3.5** [Tổng hợp theo event time, cửa sổ, watermark và checkpoint Spark](docs/gd3-5.md).
 - [x] **GD3.6** [Ghi PostgreSQL và Parquet, kiểm tra gửi trùng, gửi muộn và khôi phục](docs/gd3-6.md).
+- [x] **Benchmark GD3** [Chạy hai vòng với 1, 3, 7 camera và đối chứng khi tắt Spark hoặc lưu trữ](docs/benchmark-gd3.md).
 
 <a id="gd4"></a>
 
@@ -293,7 +297,7 @@ tests/              kiểm thử detector, timeline, đếm người, qua vạch
 5. P7: Forecast occupancy/flow
 6. P8: Dashboard Streamlit
 - [ ] **GD6.1** Hiển thị tình trạng nguồn, bản đồ mật độ, lưu lượng, dự báo, lịch sử và cảnh báo.
-- [ ] **GD6.2** Đo độ trễ đầu cuối, throughput, Kafka lag, thời gian xử lý Spark và CPU/GPU với 1, 3 và 7 camera.
+- [ ] **GD6.2** Đo độ trễ đầu cuối, throughput, Kafka lag, thời gian xử lý Spark và CPU/GPU với 1, 3 và 7 camera. [Đã đo đến lưu trữ GD3](docs/benchmark-gd3.md), cần đo lại khi có dashboard và cảnh báo.
 - [ ] **GD6.3** Thử mất nguồn và khôi phục dịch vụ. Ghi số sự kiện thiếu hoặc trùng.
 - [ ] **GD6.4** Phân tích điểm nghẽn và đề xuất mở rộng đến 100–1.000 camera. Tách số đo thực khỏi dự tính.
 - [ ] **GD6.5** Tổng hợp kết quả AI và hệ thống, hoàn thiện báo cáo và chạy lại demo từ tài liệu cài đặt.

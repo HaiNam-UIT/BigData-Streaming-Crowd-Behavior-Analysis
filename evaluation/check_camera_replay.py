@@ -136,7 +136,7 @@ def main():
     cfg = load_yaml(SOURCES)
     if report["site_id"] != cfg["site_id"]:
         raise ValueError("Wrong site")
-    sources = load_sources(cfg)
+    sources = load_sources(cfg, report.get("cameras"))
     consumer = Consumer({"bootstrap.servers": broker(), "group.id": f"check-{uuid4().hex}",
                          "enable.auto.commit": False, "auto.offset.reset": "error"})
     try:

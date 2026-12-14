@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 import json
 from pathlib import Path
-from time import perf_counter
+from time import perf_counter, time_ns
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -82,7 +82,7 @@ class Camera:
                     detection_count=None if missing else len(detections), tracks=output)
 
 
-def infer(client, cameras, events, pool, codec):
+def infer(client, cameras, events, pool, codec, timing=None):
     available = [e for e in events if e["frame_status"] == "available"]
     if not available:
         return {}
@@ -90,7 +90,10 @@ def infer(client, cameras, events, pool, codec):
     images = pool.map(lambda e: cameras[e["camera_id"]].image(e, codec), available)
     mime = "image/png" if codec == "png" else "image/jpeg"
     files = [("images", (f"frame.{codec}", data, mime)) for data in images]
+    sent = perf_counter()
     response = client.post("/detect/batch", data={"metadata": json.dumps(metadata)}, files=files)
+    if timing is not None:
+        timing["http_ms"] = 1000 * (perf_counter() - sent)
     results = response.raise_for_status().json()
     mapped = {}
     # Check the entire response before changing any tracker state.
@@ -108,9 +111,9 @@ def infer(client, cameras, events, pool, codec):
     return mapped
 
 
-def run(report, directory, url, codec, timeout, publish_events=False):
+def run(report, directory, url, codec, timeout, publish_events=False, trace=False):
     cfg = load_yaml(SOURCES)
-    sources = load_sources(cfg)
+    sources = load_sources(cfg, report.get("cameras"))
     if report["site_id"] != cfg["site_id"] or len(sources) > MAX_BATCH:
         raise ValueError("Unexpected site or batch size")
     buffer = TickBuffer(sources, report["site_id"], report["session_id"], report["start_tick"], report["stop_tick"])
@@ -141,11 +144,15 @@ def run(report, directory, url, codec, timeout, publish_events=False):
         batches = Counter()
         durations = []
         begin = None
-        for events in consume_ticks(consumer, buffer, report, timeout):
+        receipts = [] if trace else None
+        timings = []
+        for events in consume_ticks(consumer, buffer, report, timeout, receipts):
             start = perf_counter()
             if begin is None:
                 begin = start
-            results = infer(client, cameras, events, pool, codec)
+            timing = {}
+            results = infer(client, cameras, events, pool, codec, timing)
+            inferred = perf_counter()
             batches[len(results)] += 1
             for event in events:
                 name = event["camera_id"]
@@ -155,10 +162,16 @@ def run(report, directory, url, codec, timeout, publish_events=False):
                 stream.write(json.dumps(frame, separators=(",", ":"), allow_nan=False) + "\n")
             stream.flush()
             durations.append(1000 * (perf_counter() - start))
+            if trace:
+                timings.append(dict(tick=events[0]["tick"], done_ms=time_ns() // 1000000,
+                                    service_ms=durations[-1], http_ms=timing.get("http_ms", 0),
+                                    prepare_ms=1000 * (inferred - start) - timing.get("http_ms", 0)))
             if len(durations) % 100 == 0:
                 print("Processed ticks:", len(durations), flush=True)
         deliveries = publisher.finish() if publisher is not None else None
         elapsed = perf_counter() - begin
+    if trace:
+        (directory / "timing.json").write_text(json.dumps(dict(receipts=receipts, ticks=timings)), encoding="utf8")
     summary = dict(session=report, model=health, codec=codec, tracker="bytetrack",
                    cameras={k: dict(v.stats) for k, v in cameras.items()}, partitions=buffer.partitions,
                    batches=dict(batches), duplicates=buffer.duplicates, elapsed_s=elapsed,
@@ -180,11 +193,13 @@ def main():
     parser.add_argument("--url", default="http://127.0.0.1:8000")
     parser.add_argument("--codec", choices=("jpg", "png"), default="jpg")
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--trace", action="store_true", help="Record per-tick processing and Kafka timings")
+    parser.add_argument("--cameras", nargs="+", help="Live camera IDs, same selection as producer")
     parser.add_argument("--publish-events", action="store_true",
                         help="Send camera-metrics, zone-state and zone-crossings to Kafka")
     args = parser.parse_args()
     if args.report:
-        if args.start_tick or args.ticks is not None:
+        if args.start_tick or args.ticks is not None or args.cameras:
             parser.error("Replay range comes from --report")
         report = json.loads(args.report.read_text(encoding="utf8"))
         if not report.get("offsets"):
@@ -194,8 +209,10 @@ def main():
         stop = cfg["timeline"]["ticks"] if args.ticks is None else args.start_tick + args.ticks
         report = dict(topic=TOPIC, site_id=cfg["site_id"], session_id=args.live,
                       start_tick=args.start_tick, stop_tick=stop)
+        if args.cameras:
+            report["cameras"] = args.cameras
     run(report, args.out or REPO_ROOT / "artifacts/runs/gd3_3" / uuid4().hex, args.url, args.codec, args.timeout,
-        args.publish_events)
+        args.publish_events, args.trace)
 
 
 if __name__ == "__main__":

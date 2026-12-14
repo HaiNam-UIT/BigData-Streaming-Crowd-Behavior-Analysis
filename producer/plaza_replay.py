@@ -31,10 +31,16 @@ class Source:
     height: int
 
 
-def load_sources(cfg):
+def load_sources(cfg, cameras=None):
     sources = {}
+    names = set(cfg["timeline"]["segments"])
+    selected = names if cameras is None else set(cameras)
+    if not selected or not selected <= names or (cameras is not None and len(selected) != len(cameras)):
+        raise ValueError("Expected distinct camera IDs from the timeline")
     for camera in cfg["cameras"]:
         name = camera["camera_id"]
+        if name not in selected:
+            continue
         if name in sources:
             raise ValueError(f"Duplicate camera {name}")
         clock = ReplayTimeline.from_config(cfg["timeline"], name)
@@ -46,7 +52,7 @@ def load_sources(cfg):
                 or clock.segments[-1][1] > info["total_frames"]):
             raise ValueError(f"Video does not match the timeline: {uri}")
         sources[name] = Source(name, camera["zone_id"], uri, clock, info["width"], info["height"])
-    if not sources or set(sources) != set(cfg["timeline"]["segments"]):
+    if set(sources) != selected or {c["camera_id"] for c in cfg["cameras"]} != names:
         raise ValueError("Camera list must match the timeline")
     return sources
 
@@ -130,6 +136,7 @@ def publish(cfg, sources, session, start, stop, speed, producer):
     if pending or delivery.count != expected:
         raise RuntimeError(f"Delivered {delivery.count}/{expected}, pending {pending}")
     return dict(topic=TOPIC, site_id=cfg["site_id"], session_id=session,
+                cameras=list(sources),
                 start_tick=start, stop_tick=stop, fps=fps, speed=speed,
                 delivered=delivery.count, missing=missing, offsets=delivery.offsets,
                 elapsed_s=elapsed, events_per_s=delivery.count / elapsed)
@@ -142,9 +149,10 @@ def main():
     parser.add_argument("--speed", type=float, default=1, help="1 for real time, 0 for unpaced")
     parser.add_argument("--session-id", help="Default: unique session per replay")
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--cameras", nargs="+", help="Subset of configured camera IDs")
     args = parser.parse_args()
     cfg = load_yaml(SOURCES)
-    sources = load_sources(cfg)
+    sources = load_sources(cfg, args.cameras)
     stop = cfg["timeline"]["ticks"] if args.ticks is None else args.start_tick + args.ticks
     uid = uuid4().hex
     session = args.session_id if args.session_id is not None else f"{cfg['session_id']}-{uid}"

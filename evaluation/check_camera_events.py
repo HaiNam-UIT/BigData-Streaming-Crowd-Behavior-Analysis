@@ -115,7 +115,7 @@ def check(path):
     session = summary["session"]
     geometry = load_yaml(GEOMETRY)
     seconds = load_yaml(DEFAULT_CONFIG_PATH)["output"]["metrics_window_seconds"]
-    zones = load_zones_from_dict(geometry)
+    zones = [z for z in load_zones_from_dict(geometry) if z.camera_id in summary["cameras"]]
     by_zone = {z.zone_id: z.camera_id for z in zones}
     actual = {topic: [] for topic in TOPICS}
     consumer = Consumer({"bootstrap.servers": broker(), "group.id": f"audit-{uuid4().hex}",

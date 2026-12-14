@@ -1,12 +1,12 @@
 # SE363 · Bàn giao đồ án phân tích đám đông đa camera
 
-Cập nhật ngày 14/12/2026 · Nhánh `gd3-6/postgres-parquet` · Tách từ GD3.5 `97fa981`.
+Cập nhật ngày 14/12/2026 · Nhánh `gd3/benchmark-1-3-7` · Tách từ GD3.6 `c40bd90`.
 
 **GD1 đã chốt phần ảnh. GD3.6 đã hoàn thành.** Đã phân xử 60 bất đồng trên 210 ảnh, điều chỉnh 17 nhãn so với lượt AI đầu và chấm lại trên 7 camera. [MAE 0,217 và RMSE 0,519 người trên 115 ảnh kiểm thử](docs/danh-gia-plaza.md#chot-anh). Còn 21 clip cần kiểm chứng độc lập. Phần mã tiếp theo là **GD4.1**.
 
 ## Bắt đầu trên máy khác
 
-GD3.5 đã có trên GitHub tại `gd3-5/spark-streaming`. Sau khi nhánh GD3.6 được đẩy lên, dùng `git fetch origin` và `git switch gd3-6/postgres-parquet`. Xem `git status -sb` trước khi chuyển. Tạo `.env` riêng theo [hướng dẫn GD3.1](docs/gd3-1.md).
+[GD3.6 đã có trên GitHub](https://github.com/HaiNam-UIT/BigData-Streaming-Crowd-Behavior-Analysis/tree/gd3-6/postgres-parquet). Xem `git status -sb` trước khi chuyển, dùng `git fetch origin` và `git switch gd3-6/postgres-parquet` để lấy bản GD3.6. Mã đo hiệu năng nằm trên nhánh riêng `gd3/benchmark-1-3-7`. Tạo `.env` riêng theo [hướng dẫn GD3.1](docs/gd3-1.md).
 
 [README](README.md#roadmap) là checklist GD1–GD6. [Hướng dẫn chạy](docs/chay-du-an.md) có lệnh tạo môi trường Python 3.11, cài thư viện và chạy thử. Lần kiểm tra trên máy làm việc có **199 test đạt**, gồm 7 test huấn luyện riêng trên máy này.
 
@@ -31,6 +31,12 @@ GD3.5 đã có trên GitHub tại `gd3-5/spark-streaming`. Sau khi nhánh GD3.6 
 [GD3.5](docs/gd3-5.md) đã kiểm tra Spark 3.5.8 với 440 sự kiện Kafka của 4 phiên, khớp 49/49 cửa sổ. Lần chạy đồng thời 24 giây có 7 camera và đạt 27,11 ảnh/giây ở worker. Checkpoint nằm trong thư mục riêng mỗi phiên ở `artifacts/runs/gd3_5/check` và `artifacts/runs/gd3_5/realtime` trên máy thử. [Số liệu](docs/gd3-5.json).
 
 [GD3.6](docs/gd3-6.md) đã ghi PostgreSQL và Parquet qua `-Store`. 542 sự kiện, 63 cửa sổ và 89 phiên bản khớp trên 5 phiên. Đã thử khởi động lại, trùng, muộn và lỗi sau khi ghi tệp. Chạy lại 24 giây trên 7 camera đạt 36,96 ảnh/giây ở worker. Chưa đạt 70, chưa thử đủ 35 phút. [Số liệu](docs/gd3-6.json).
+
+[Benchmark GD3](docs/benchmark-gd3.md) đã chạy 10 lượt cùng đoạn 07:47–08:11.
+1 và 3 camera theo kịp nguồn, 7 camera đạt 38,72–40,19/70 ảnh mỗi giây trong hai lượt chạy đủ pipeline.
+Cả 6 lượt dùng 7 camera cho kết quả tracking giống nhau và 60 lượt qua vạch mỗi phiên.
+Ngay khi tắt Spark, worker chỉ đạt 40,97–41,92 ảnh/giây. Demo ưu tiên 3 camera ở 10 FPS.
+[Dữ liệu từng lượt](docs/benchmark-gd3.json) và lệnh chạy lại nằm trong báo cáo.
 
 **GD4.1** tiếp theo là xác định các mốc chung trên mặt sân và tính homography từng camera. Giữ khóa phiên và thời gian chung, dùng tọa độ chân theo ảnh 960 × 540. Chưa có Global ID.
 

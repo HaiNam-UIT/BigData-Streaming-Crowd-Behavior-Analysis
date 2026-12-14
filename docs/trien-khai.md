@@ -212,6 +212,7 @@ cho cả GD3. [GD3.2 đã phát và kiểm tra 7 nguồn qua Kafka](gd3-2.md). [
 [GD3.4 đã phát và đọc lại ba topic sự kiện trên 7 camera](gd3-4.md).
 [GD3.5 đã đối chiếu 49 cửa sổ Spark và kiểm tra watermark, checkpoint](gd3-5.md).
 [GD3.6 đã kiểm tra hai nơi lưu và khôi phục sau lỗi ghi](gd3-6.md).
+[Benchmark GD3](benchmark-gd3.md) đo từ lúc phát bản ghi Kafka đến khi lưu kết quả, với hai vòng trên cùng đoạn video.
 
 ```text
 7 video đồng bộ → Camera Producer → Kafka (camera-frames)

@@ -1,7 +1,7 @@
 """Read one replay session from Kafka, assembling ordered ticks across partitions."""
 
 import json
-from time import monotonic
+from time import monotonic, time_ns
 
 from confluent_kafka import TopicPartition
 
@@ -64,7 +64,7 @@ def subscribe(consumer, report):
     consumer.assign(assignment)
 
 
-def consume_ticks(consumer, buffer, report, timeout=60):
+def consume_ticks(consumer, buffer, report, timeout=60, trace=None):
     # A hot partition must not fill memory while another one is still fetching.
     paused = {}
     bounds = report.get("offsets")
@@ -85,6 +85,8 @@ def consume_ticks(consumer, buffer, report, timeout=60):
         p = msg.partition()
         row = json.loads(msg.value())
         batch = buffer.accept(p, msg.key(), row)
+        if trace is not None and (row["site_id"], row["session_id"]) == (buffer.site, buffer.session):
+            trace.append((row["tick"], row["camera_id"], p, msg.offset(), msg.timestamp()[1], time_ns() // 1000000))
         if bounds is not None and msg.offset() + 1 >= bounds[str(p)][1]:
             consumer.pause([TopicPartition(TOPIC, p)])
         elif row.get("session_id") == buffer.session and row.get("site_id") == buffer.site and row["tick"] >= buffer.tick + 64:

@@ -147,6 +147,8 @@ Invoke-RestMethod http://127.0.0.1:8000/metrics | ConvertTo-Json -Depth 4
 
 [Ghi PostgreSQL và Parquet, đọc lại và kiểm tra GD3.6](gd3-6.md)
 
+[Chạy benchmark 1, 3 và 7 camera, kiểm tra dữ liệu và đọc độ trễ](benchmark-gd3.md)
+
 ## 3. Chạy thử rồi mở rộng
 
 ```powershell

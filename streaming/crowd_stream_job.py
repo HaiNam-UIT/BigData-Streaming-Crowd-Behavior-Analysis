@@ -140,7 +140,7 @@ def aggregate(events, watermark, store=False):
 
 
 def run(spark, session, directory, brokers, watermark=90, available=True, trigger=5, live_seconds=None,
-        store=False):
+        store=False, on_ready=None, on_saved=None):
     site, owners, lines = topology()
     if not session.strip() or watermark < 1 or trigger < 1:
         raise ValueError("Expected session and positive watermark and trigger")
@@ -162,6 +162,8 @@ def run(spark, session, directory, brokers, watermark=90, available=True, trigge
         batch.write.mode("overwrite").option("ignoreNullFields", "false").json(path.as_uri())
         if store:
             persist(directory, site, session, batch_id)
+        if on_saved is not None:
+            on_saved(batch_id)
 
     writer = (result.writeStream.outputMode("update").foreachBatch(save)
               .option("checkpointLocation", (directory / "checkpoint").as_uri()))
@@ -169,7 +171,11 @@ def run(spark, session, directory, brokers, watermark=90, available=True, trigge
     start = perf_counter()
     query = writer.start()
     try:
-        if live_seconds is None:
+        if on_ready is not None:
+            query.processAllAvailable()
+            on_ready()
+            query.processAllAvailable()
+        elif live_seconds is None:
             query.awaitTermination()
         elif not query.awaitTermination(live_seconds):
             query.processAllAvailable()
