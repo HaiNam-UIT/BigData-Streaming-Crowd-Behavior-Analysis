@@ -14,8 +14,9 @@ Thiết kế đầy đủ: [PROJECT_DESIGN_AND_DATA.md](PROJECT_DESIGN_AND_DATA.
 | P3 | Đánh giá AI trên MOT20 | ✅ MOTA 39.8% / 6.8%, chi tiết ở [evaluation/RESULTS_MOT20.md](evaluation/RESULTS_MOT20.md) |
 | P4 | Thu thập dữ liệu plaza (7 camera) | ✅ Đã quay + nén 10fps |
 | P4 | Annotation zone/line | 🔶 7/7 zone + line đã vẽ, line còn cần tinh chỉnh |
-| P4 | Ground truth occupancy | ⬜ Chưa đếm |
+| P4 | Ground truth occupancy | ✅ [Đã chốt 210 ảnh, gồm 60 ảnh bất đồng](docs/gan-nhan.md#chot-anh) |
 | P5 | Multi-camera aggregation | ⬜ |
+| P6 | Served AI | ✅ [FastAPI khởi động YOLO và trả trạng thái CPU/GPU](docs/chay-du-an.md#ai-server) · GD2.2 |
 | P6 | Kafka + Flink | 🔶 Demo ghép khung hình hai camera |
 | P7 | Forecasting | ⬜ |
 | P8 | Dashboard | 🔶 Streamlit hiển thị video từ Flink |
@@ -100,8 +101,9 @@ Hệ thống hiện phát lại 7 video Plaza theo timeline chung, phát hiện 
 theo dõi bằng ByteTrack và đo số người trong vùng cùng lưu lượng qua vạch.
 Bản hiện tại xử lý lần lượt từng camera. Mục tiêu GD3 là xử lý đồng thời qua Kafka và Spark.
 
-**Đang làm GD1** · Đã có nhãn AI sơ bộ cho 210 ảnh và 21 clip. Cần kiểm tra độc lập trước khi đánh giá. Có thể bắt đầu **GD2.1** song song
-bằng cách tách YOLO dùng chung cho dòng lệnh và API.
+**Đã chốt phần ảnh GD1 và hoàn thành GD2.2.** [Báo cáo đếm người](docs/danh-gia-plaza.md#chot-anh)
+dùng 115 ảnh kiểm thử. Việc kiểm chứng độc lập 21 clip vẫn mở. [FastAPI](docs/chay-du-an.md#ai-server)
+đã nạp YOLO và trả trạng thái ở `GET /health`. Bước tiếp theo là **GD2.3** để nhận ảnh qua HTTP.
 
 ## Bắt đầu
 
@@ -140,21 +142,22 @@ GD1–GD6 là thứ tự triển khai của nhóm. Mã P1–P9 dùng để tra c
 - [x] **GD1.5** Đánh giá tracking trên [MOT20-02 và MOT20-05](evaluation/RESULTS_MOT20.md).
 - [x] **GD1.6** Trích 210 ảnh, 21 clip và xây [công cụ gán nhãn](annotation/app.py).
 - [x] **GD1.7** Đối chiếu hướng IN/OUT của cả 7 camera với polygon và video. [Kết quả và frame mẫu](docs/camera.md#gd17).
-- [x] **GD1.8** Đã đếm 30 ảnh mỗi camera trong `zone_occupancy_gt.csv` (210/210). [Kết quả và các ảnh cần rà soát](docs/gan-nhan.md#gd18).
+- [x] **GD1.8** Đã chốt số người trong vùng cho 210/210 ảnh. [Bảng đối chiếu và cách tra nhãn](docs/gan-nhan.md#chot-anh).
 - [x] Rà lại 23 ảnh khó bằng video gốc, sửa 4 số đếm.
 - [x] **GD1.9** Gán nhãn sơ bộ 3 clip mỗi camera. [621 lượt qua vạch sau khi rà CAM03](docs/gan-nhan.md#gd19).
 - [x] **GD1.10** Tách mẫu theo thời gian và chạy [công cụ đánh giá sơ bộ](docs/danh-gia-plaza.md) trên 210 ảnh và 21 clip.
 - [x] Rà 12 lượt chưa khớp ban đầu, thử xử lý mất dấu và [so sánh bộ đếm trên cả phiên 7 camera](docs/danh-gia-plaza.md#gd110-review).
 - [x] [Đối chiếu tự động bằng YOLO26n và BoT-SORT](docs/danh-gia-plaza.md#blind-model) trên video gốc, không đọc đáp án khi dự đoán.
-- [ ] [Người kiểm tra gán nhãn độc lập trong Streamlit](docs/gan-nhan.md#blind-review), bao gồm cả những đoạn AI không ghi nhận lượt.
-- [ ] Chốt GD1.10 sau khi kiểm chứng nhãn và chạy lại báo cáo MAE/RMSE cho occupancy, precision/recall/F1 cho từng loại vạch.
+- [x] **GD1.10 · Ảnh đã chốt**. Đối chiếu 210 ảnh với lượt đếm độc lập, phân xử 60 bất đồng và [chạy lại MAE/RMSE](docs/danh-gia-plaza.md#chot-anh).
+- [ ] **GD1.10 · Video**. [Kiểm tra độc lập](docs/gan-nhan.md#blind-review) 21 clip, gồm cả những đoạn AI không ghi nhận lượt. Hiện 0/21 clip đã được người kiểm tra xác nhận.
+- [ ] Thống nhất các lượt qua vạch, chạy lại precision, recall và F1 cho từng loại vạch để chốt phần video GD1.10.
 
 <a id="gd2"></a>
 
 ### GD2 · Triển khai Served AI bằng FastAPI
 
-- [ ] **GD2.1** Tách detector khỏi `ai_service/app.py`. Lưu kết quả đối chiếu trên cùng bộ frame.
-- [ ] **GD2.2** Nạp YOLO một lần khi khởi động, hỗ trợ CPU/GPU và kiểm tra `/health`.
+- [x] **GD2.1** Tách [detector](ai_service/detector.py) khỏi CLI. [Đối chiếu trên 7 camera và ảnh trống](docs/trien-khai.md#gd21) với cả hai chế độ tracking.
+- [x] **GD2.2** Nạp YOLO một lần khi khởi động FastAPI. [Đã kiểm tra CPU, GPU và `/health`](docs/trien-khai.md#gd22).
 - [ ] **GD2.3** Xây `/detect` và `/detect/batch`. Kiểm thử ảnh trống, ảnh lỗi và batch trộn nhiều camera.
 - [ ] **GD2.4** Xuất `/metrics`, so sánh API với CLI và đo p50/p95, throughput, hàng đợi ở tải mục tiêu 70 FPS.
 
@@ -192,7 +195,10 @@ EDGE_IMGSZ=512
 ```
 ai_service/
 ├── preprocessing.py    đọc video file / RTSP / thư mục ảnh MOT
-├── app.py              pipeline chính: detect → track → motion → line → zone
+├── config.py           đọc cấu hình chung của CLI và FastAPI
+├── server.py           FastAPI, nạp model và trả trạng thái qua GET /health
+├── detector.py         phát hiện người bằng YOLO và theo dõi riêng từng camera
+├── app.py              CLI đọc frame, gắn metadata và xuất kết quả
 ├── motion_features.py  F03: hướng, tốc độ, quỹ đạo
 ├── virtual_line.py     F04/F05: line crossing + zone occupancy
 └── crowd_counter.py    (chưa làm — counting model riêng P3 mở rộng)
@@ -226,7 +232,7 @@ schemas/            JSON schema: raw_frame, crowd_metadata, alert_event
 storage/            schema.sql + repository.py (chưa làm — PostgreSQL)
 dashboard/          app.py (Streamlit, phát lại hai góc nhìn)
 alerts/             notifier.py (chưa làm — P8)
-tests/              39 test pass (schemas, motion, line/zone)
+tests/              kiểm thử detector, timeline, đếm người, qua vạch và luồng dữ liệu
 ```
 - [ ] **GD3.1** Dựng Kafka và PostgreSQL bằng Docker Compose. Chốt schema và khóa phân vùng.
 - [ ] **GD3.2** Phát 7 luồng theo timeline chung. Phân biệt frame thiếu và frame có 0 người.

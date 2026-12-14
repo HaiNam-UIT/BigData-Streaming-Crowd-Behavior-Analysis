@@ -1,46 +1,29 @@
 # SE363 · Bàn giao đồ án phân tích đám đông đa camera
 
-Cập nhật ngày 13/12/2026 · Nhánh `gd1-8/zone-occupancy` · Mốc mã nguồn `51c2134`
+Cập nhật ngày 14/12/2026 · Nhánh `gd2-1/extract-detector` · Mốc so sánh trên `main` là `3d55607`.
 
-**Nhóm đang ở GD1.10.** Đã chạy bộ đếm và đánh giá sơ bộ trên 7 camera. Còn thiếu nhãn do người kiểm tra độc lập xác nhận. Bạn phụ trách code có thể bắt đầu **GD2.1 – tách YOLO khỏi CLI** ngay trong lúc bạn phụ trách dữ liệu rà nhãn.
+**GD1 đã chốt phần ảnh. GD2.2 đã hoàn thành.** Đã phân xử 60 bất đồng trên 210 ảnh, điều chỉnh 17 nhãn so với lượt AI đầu và chấm lại trên 7 camera. [MAE 0,217 và RMSE 0,519 người trên 115 ảnh kiểm thử](docs/danh-gia-plaza.md#chot-anh). Còn 21 clip cần kiểm chứng độc lập. Phần mã tiếp theo là **GD2.3**.
 
 ## Bắt đầu trên máy khác
 
-Ở thời điểm bàn giao, `main` mới đến GD1.7. Nếu đã clone repo, lấy nhánh làm việc từ thư mục gốc bằng PowerShell.
+Khi nhánh đã có trên GitHub, dùng `git fetch origin` và `git switch gd2-1/extract-detector` trên máy đã clone. Xem `git status -sb` trước khi chuyển. Các thay đổi chưa commit trên máy làm việc chỉ có ở máy đó.
 
-```powershell
-git status -sb
-git fetch origin
-git switch gd1-8/zone-occupancy
-git pull --ff-only origin gd1-8/zone-occupancy
-Get-Content progress.md -Encoding utf8
-```
-
-Nếu máy có thay đổi chưa lưu, kiểm tra chúng trước khi chuyển nhánh. [README](README.md#roadmap) là checklist GD1–GD6. [Hướng dẫn chạy](docs/chay-du-an.md) có lệnh tạo môi trường Python 3.11, cài thư viện và chạy thử. Lần kiểm tra tại mốc trên có **76 test đạt**.
+[README](README.md#roadmap) là checklist GD1–GD6. [Hướng dẫn chạy](docs/chay-du-an.md) có lệnh tạo môi trường Python 3.11, cài thư viện và chạy thử. Lần kiểm tra trên máy làm việc có **101 test đạt**, gồm các test huấn luyện đang có ở máy này.
 
 ## Việc tiếp theo cho người viết code
 
-**GD2.1** bắt đầu tại `run_inference()` trong [ai_service/app.py](ai_service/app.py). Hiện hàm này nạp YOLO, đọc frame và gọi `model.track(persist=True)` khi bật tracking hoặc `model.predict()` khi tắt tracking.
+[GD2.1](docs/trien-khai.md#gd21) đã tách [PersonDetector](ai_service/detector.py) khỏi CLI. Trên 30 frame mỗi camera và 4 frame đen ở cả chế độ detect và track, 16 cặp tệp kết quả giống từng byte. Báo cáo cục bộ ở `artifacts/runs/gd2_1/comparison.csv`.
 
-1. Lưu kết quả CLI hiện tại cho một bộ frame cố định. Ghi lại nguồn, frame, trọng số, thiết bị và ngưỡng trong [configs/app.yaml](configs/app.yaml). Mặc định dùng YOLO11n, lớp người 0, `imgsz=960`, confidence 0,30 và IoU 0,50.
-2. Tách phần nạp mô hình và phát hiện người vào `ai_service/detector.py` để CLI và API dùng chung. Giữ đường chạy có tracking hoạt động. Mỗi camera cần trạng thái ByteTrack riêng, kể cả khi các ảnh cùng đi qua một detector.
-3. So sánh trước và sau trên cùng frame, gồm số người, bounding box, confidence và liên kết với `camera_id`, `frame_id`, `timestamp`. Kiểm tra cả ảnh không có người. Chạy lại test và lưu bằng chứng trước khi đánh dấu GD2.1.
+[GD2.2](docs/trien-khai.md#gd22) đã đưa YOLO11n vào [FastAPI](ai_service/server.py). Mỗi tiến trình nạp model một lần và chạy thử trước khi nhận yêu cầu. Khi chọn `auto`, máy này dùng `cuda:0` và 20/20 yêu cầu `GET /health` trả HTTP 200. Gọi trực tiếp detector trên một frame mỗi camera cho số hộp giống nhau giữa CPU và GPU trên cả 7 frame. Xem [hướng dẫn chạy server](docs/chay-du-an.md#ai-server).
 
-```powershell
-.\.venv\Scripts\python.exe -m pytest tests -q
-# Khi đã có video CAM01 và trọng số
-.\.venv\Scripts\python.exe -m ai_service.app --camera-id CAM01 --limit-seconds 10
-```
-
-**Sau GD2.1** mới triển khai FastAPI, nạp model một lần và thêm `/health`, `/detect`, `/detect/batch`, `/metrics`. Mục tiêu 7 × 10 = 70 FPS chưa được đo cho API. Xem [tiêu chí nghiệm thu](docs/trien-khai.md).
+1. **GD2.3** dùng `app.state.detector` để triển khai `/detect` và `/detect/batch`, giữ metadata từng ảnh. Với CLI, mỗi video dùng một tracker riêng. Không dùng tracker có trạng thái chung cho các camera.
+2. **GD2.4** công bố `/metrics` và đo tải. Mục tiêu 70 FPS cho 7 camera chưa được kiểm chứng trên API.
 
 ## Việc tiếp theo cho người kiểm tra dữ liệu
 
-**GD1.10 còn mở.** Trên máy bàn giao, thư mục `independent_review` đã được tạo nhưng chưa có ảnh hay clip nào được người kiểm tra xác nhận. Trước khi mở báo cáo hoặc nhãn AI, chạy [Streamlit ẩn đáp án](docs/gan-nhan.md#blind-review) ở cổng 8502. Cổng localhost trên máy người khác không tự mở khi pull GitHub.
-
-- Đếm lại 210 ảnh, mỗi camera 30 ảnh. Xét điểm giữa hai chân trong hoặc trên viền xanh. Phân biệt số 0 với ô chưa nhập.
-- Xem đủ 21 clip, mỗi camera 3 clip × 60 giây. Ghi từng lượt đổi phía giữa hai chấm. Vạch đỏ dùng IN/OUT, vạch vàng dùng FORWARD/REVERSE. Xác nhận cả clip 0 lượt.
-- Sau khi hoàn tất, chạy `python -m evaluation.compare_readings --human` trong môi trường dự án. Rà các bất đồng trên video gốc, thống nhất nhãn, rồi chạy lại [báo cáo GD1.10](docs/danh-gia-plaza.md). Giữ riêng kết quả AI ban đầu và kết quả do người kiểm tra ghi.
+- **Ảnh đã chốt**. Hai lần đọc ban đầu vẫn giữ nguyên. Dùng `gt_v1/final/zone_occupancy_gt.csv` và [cờ `--final-photos`](docs/danh-gia-plaza.md#chot-anh) khi chấm lại. Bảng phân xử ở `gt_v1/final/decisions.csv`. Xem 60 ảnh tại `artifacts/runs/gd1_10/photos_final/index.html`.
+- **Video còn 0/21 clip được xác nhận độc lập**. Giữ 210 ảnh do `nam` đã đếm. Mở [Streamlit ẩn đáp án](docs/gan-nhan.md#blind-review) ở cổng 8502, xem đủ 21 clip và lưu cả clip có 0 lượt. Phiên `nguyen_ai` có 647 gợi ý và được lưu riêng.
+- Sau khi hoàn tất, chạy `python -m evaluation.compare_readings --human`. Lệnh đối chiếu với lần AI ban đầu. Chỉ cần xử lý tiếp phần clip, thống nhất nhãn qua vạch và chấm lại từng loại vạch.
 
 ### Dữ liệu cần lấy riêng từ máy đã chạy
 
@@ -62,7 +45,7 @@ GitHub chứa mã, cấu hình, kiểm thử và tài liệu. Các đường d�
 
 ### Kết quả để đối chiếu sau khi gán nhãn độc lập
 
-- Sau rà soát CAM03, còn 621 lượt từ 624 nhãn ban đầu. Trên 115 ảnh kiểm thử, MAE 0,209 và RMSE 0,528 người. Trên cùng 55 nhãn của 7 clip kiểm thử, F1 tăng từ 88,46% lên 88,68%. Bộ đếm mới khớp thêm 1 lượt CAM03 nhưng cũng thêm 1 lượt dư CAM02.
+- Nhãn ảnh AI trước khi chốt cho MAE 0,209 và RMSE 0,528. Sau rà soát CAM03, còn 621 lượt từ 624 nhãn video ban đầu. Trên cùng 55 nhãn của 7 clip kiểm thử, F1 tăng từ 88,46% lên 88,68%. Bộ đếm mới khớp thêm 1 lượt CAM03 nhưng cũng thêm 1 lượt dư CAM02.
 - Toàn bộ quỹ đạo 7 video có 3.067 lượt qua hai loại vạch so với 2.863 trước đó. Chỉ 21 clip có nhãn. Chưa xác minh toàn bộ 204 lượt tăng thêm.
 - Lượt đọc riêng bằng YOLO26n và BoT-SORT trùng số đếm ở 120/210 ảnh, khớp 397 lượt qua vạch. Hai mô hình có thể cùng bỏ sót người bị che. Ưu tiên rà CAM01, CAM03 khi nhiều người đi sát nhau, CAM02 khi chân bị che và CAM07 khi mất dấu. Xem [phân tích chi tiết](docs/danh-gia-plaza.md#gd110-review).
 
@@ -72,4 +55,4 @@ Mục tiêu SE363 là một hệ thống AI xử lý luồng gần thời gian t
 
 ## Gợi ý gửi Codex khi nhận việc
 
-> Đọc progress.md, README.md và docs/trien-khai.md. Kiểm tra nhánh, git status và dữ liệu có sẵn. Bắt đầu GD2.1 từ run_inference trong ai_service/app.py. Giữ hành vi CLI và trạng thái tracking riêng từng camera. Ghi rõ phần đã kiểm thử, phần thiếu dữ liệu và cập nhật progress.md khi bàn giao.
+> Đọc progress.md, README.md và docs/trien-khai.md. Kiểm tra nhánh, git status và dữ liệu có sẵn. Bắt đầu GD2.3 với `/detect` và `/detect/batch` dùng `app.state.detector`. Giữ hành vi CLI và trạng thái tracking riêng từng camera. Phần ảnh GD1 đã chốt, video còn chờ kiểm chứng độc lập.

@@ -34,6 +34,35 @@ Có thể chạy bằng CPU. Kiểm tra CUDA bằng
 Nếu kết quả là `False`, chọn `--device cpu` hoặc cài bản PyTorch phù hợp với GPU.
 Lần đầu chạy YOLO có thể cần mạng nếu thiếu `artifacts/models/yolo11n.pt`.
 
+<a id="ai-server"></a>
+
+## Khởi động AI Server (GD2.2)
+
+Từ thư mục gốc, kiểm tra trọng số đã có tại `artifacts/models/yolo11n.pt`.
+Nếu vừa cập nhật từ GD2.1, cài lại danh sách thư viện của AI Service ở mục 2.
+Một tiến trình Uvicorn nạp một detector. Dùng một worker để giữ một bản phục vụ trên GPU.
+
+```powershell
+$env:YOLO_DEVICE = "auto"
+.\.venv\Scripts\python.exe -m uvicorn ai_service.server:app --host 127.0.0.1 --port 8000 --workers 1
+```
+
+Đợi dòng `Application startup complete`. Mở [trạng thái server](http://127.0.0.1:8000/health)
+hoặc [tài liệu API](http://127.0.0.1:8000/docs). Để kiểm tra bằng PowerShell, mở cửa sổ thứ hai.
+
+```powershell
+Invoke-RestMethod -Uri http://127.0.0.1:8000/health
+```
+
+```json
+{"status":"ok","model":"yolo11n.pt","device":"cuda:0","imgsz":960}
+```
+
+- `auto` chọn CUDA khi có, nếu không sẽ dùng CPU. Đặt `$env:YOLO_DEVICE = "cpu"` để dùng CPU hoặc `"0"` để chọn GPU đầu tiên. Dừng bằng Ctrl+C rồi khởi động lại sau khi đổi.
+- Khi chưa đặt biến môi trường, server dùng `detection.device` trong [app.yaml](../configs/app.yaml). Đường dẫn `paths.model_path` tính từ thư mục dự án.
+- Nếu thiếu trọng số hoặc không chạy được lần suy luận đầu, server dừng khởi động và ghi lỗi. Kiểm tra đường dẫn và thử `cpu` để tách lỗi CUDA khỏi lỗi mô hình.
+- `/health` báo trạng thái khởi tạo. Các endpoint nhận ảnh nằm trong GD2.3. Xem [kết quả chạy thử](trien-khai.md#gd22).
+
 ## 3. Chạy thử rồi mở rộng
 
 ```powershell
@@ -94,7 +123,10 @@ docs/               Hướng dẫn vận hành và tiêu chí nghiệm thu
 
 ai_service/
 ├── preprocessing.py    đọc video file / RTSP / thư mục ảnh MOT
-├── app.py              pipeline chính: detect → track → motion → line → zone
+├── config.py           cấu hình dùng chung
+├── server.py           FastAPI và GET /health
+├── detector.py         phát hiện người và tracking theo camera
+├── app.py              CLI xử lý video và xuất kết quả
 ├── motion_features.py  F03: hướng, tốc độ, quỹ đạo
 ├── virtual_line.py     F04/F05: line crossing + zone occupancy
 └── crowd_counter.py    (chưa làm — counting model riêng P3 mở rộng)

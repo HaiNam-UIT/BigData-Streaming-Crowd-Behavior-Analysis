@@ -29,13 +29,14 @@ from typing import Any
 
 import cv2
 import pandas as pd
-import yaml
 
 # Cho phép chạy từ repo root bằng `python -m ai_service.app`
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
+from ai_service.config import DEFAULT_CONFIG_PATH, load_yaml  # noqa: E402
+from ai_service.detector import PersonDetector  # noqa: E402
 from ai_service.preprocessing import (  # noqa: E402
     ReplayTimeline,
     VideoOpenError,
@@ -65,22 +66,11 @@ from ai_service.virtual_line import (  # noqa: E402
 logger = logging.getLogger("ai_service.app")
 
 
-DEFAULT_CONFIG_PATH = _REPO_ROOT / "configs" / "app.yaml"
 DEFAULT_SOURCES_PATH = _REPO_ROOT / "producer" / "video_sources.yaml"
 DEFAULT_GEOMETRY_PATH = _REPO_ROOT / "configs" / "geometry.yaml"
 
 
 # --------------------------------------------------------------------------- config
-
-
-def load_yaml(path: Path) -> dict[str, Any]:
-    if not path.exists():
-        raise FileNotFoundError(f"Không tìm thấy config: {path}")
-    with path.open("r", encoding="utf-8") as fh:
-        data = yaml.safe_load(fh) or {}
-    if not isinstance(data, dict):
-        raise ValueError(f"Config phải là mapping: {path}")
-    return data
 
 
 def load_camera_sources(path: Path) -> tuple[str, str, dict[str, dict[str, Any]]]:
@@ -94,18 +84,6 @@ def load_camera_sources(path: Path) -> tuple[str, str, dict[str, dict[str, Any]]
         if cam_id:
             cams[cam_id] = cam
     return site_id, session_id, cams
-
-
-def resolve_device(device: str) -> str:
-    """'auto' -> '0' nếu CUDA khả dụng, ngược lại 'cpu'."""
-    if device and device.lower() != "auto":
-        return device
-    try:
-        import torch
-
-        return "0" if torch.cuda.is_available() else "cpu"
-    except Exception:  # pragma: no cover - torch luôn có khi chạy thật
-        return "cpu"
 
 
 # --------------------------------------------------------------------------- data
@@ -252,33 +230,12 @@ def run_inference(
     timeline: ReplayTimeline | None = None,
 ) -> dict[str, Any]:
     """Chạy detect+track trên một video, ghi CSV/JSON/video. Trả về summary."""
-    from ultralytics import YOLO
-
     video_cfg = cfg.get("video", {})
-    det_cfg = cfg.get("detection", {})
-    trk_cfg = cfg.get("tracking", {})
     out_cfg = cfg.get("output", {})
-
-    model_name = det_cfg.get("model", "yolo11n.pt")
-    model_path = Path(cfg.get("paths", {}).get("model_path") or model_name)
-    if not model_path.is_absolute():
-        model_path = _REPO_ROOT / model_path
-    if not model_path.exists() and not Path(model_name).exists():
-        logger.info("Model %s chưa có, ultralytics sẽ tải về (lần đầu).", model_name)
-
-    weights = str(model_path) if model_path.exists() else model_name
-    device = resolve_device(str(det_cfg.get("device", "auto")))
-    logger.info("Load model=%s device=%s", weights, device)
-    model = YOLO(weights, task="detect")
-
-    tracking_enabled = bool(trk_cfg.get("enabled", True))
-    tracker_name = str(trk_cfg.get("tracker", "bytetrack.yaml")) if tracking_enabled else None
-
-    person_cls = int(det_cfg.get("person_class_id", 0))
-    conf = float(det_cfg.get("conf_threshold", 0.30))
-    iou = float(det_cfg.get("iou_threshold", 0.50))
-    imgsz = int(det_cfg.get("imgsz", 960))
-    max_det = int(det_cfg.get("max_detections", 300))
+    tracking_enabled = bool(cfg.get("tracking", {}).get("enabled", True))
+    detector = PersonDetector(cfg, tracking_camera=camera_id if tracking_enabled else None)
+    model_name = detector.model_name
+    tracker_name = detector.tracker
 
     is_mot = is_mot_sequence(source)
     if is_mot:
@@ -354,67 +311,31 @@ def run_inference(
                     logger.warning("Không mở được VideoWriter cho %s, tắt ghi video.", path)
                     video_writer = None
 
-            if tracking_enabled:
-                results = model.track(
-                    source=packet.frame,
-                    persist=True,
-                    classes=[person_cls],
-                    conf=conf,
-                    iou=iou,
-                    imgsz=imgsz,
-                    max_det=max_det,
-                    device=device,
-                    tracker=tracker_name,
-                    verbose=False,
-                )
-            else:
-                results = model.predict(
-                    source=packet.frame,
-                    classes=[person_cls],
-                    conf=conf,
-                    iou=iou,
-                    imgsz=imgsz,
-                    max_det=max_det,
-                    device=device,
-                    verbose=False,
-                )
-
-            person_count = 0
-            if results:
-                boxes = results[0].boxes
-                if boxes is not None and len(boxes) > 0:
-                    xyxy_all = boxes.xyxy.cpu().numpy()
-                    conf_all = boxes.conf.cpu().numpy()
-                    ids_all = boxes.id.cpu().numpy() if boxes.id is not None else None
-                    for idx in range(len(xyxy_all)):
-                        track_id = int(ids_all[idx]) if ids_all is not None else None
-                        xyxy = tuple(float(v) for v in xyxy_all[idx])  # type: ignore[arg-type]
-                        confidence = float(conf_all[idx])
-                        base = {
-                            "site_id": site_id,
-                            "session_id": session_id,
-                            "camera_id": camera_id,
-                            "zone_id": zone_id,
-                            "frame_id": packet.frame_id,
-                            "timestamp": packet.timestamp.isoformat(),
-                            "frame_width": frame_w,
-                            "frame_height": frame_h,
-                            "detector": Path(model_name).stem,
-                            "tracker": Path(tracker_name).stem if tracker_name else None,
-                        }
-                        rows.append(_bbox_row(base, xyxy, confidence, track_id))
-
-                        if track_id is not None:
-                            stats.unique_tracks.add(track_id)
-                        label = f"person {confidence:.2f}"
-                        if track_id is not None:
-                            label = f"ID{track_id} {confidence:.2f}"
-                        if video_writer is not None:
-                            _draw_box(packet.frame, xyxy, label)
-                    person_count = len(xyxy_all)
-                    stats.total_detections += person_count
-                    if person_count > 0:
-                        stats.frames_with_detections += 1
+            detections = detector.detect(packet.frame, camera_id=camera_id)
+            person_count = len(detections)
+            if person_count:
+                stats.total_detections += person_count
+                stats.frames_with_detections += 1
+                base = {
+                    "site_id": site_id,
+                    "session_id": session_id,
+                    "camera_id": camera_id,
+                    "zone_id": zone_id,
+                    "frame_id": packet.frame_id,
+                    "timestamp": packet.timestamp.isoformat(),
+                    "frame_width": frame_w,
+                    "frame_height": frame_h,
+                    "detector": Path(model_name).stem,
+                    "tracker": Path(tracker_name).stem if tracker_name else None,
+                }
+                for detection in detections:
+                    track_id = detection.track_id
+                    rows.append(_bbox_row(base, detection.xyxy, detection.confidence, track_id))
+                    if track_id is not None:
+                        stats.unique_tracks.add(track_id)
+                    if video_writer is not None:
+                        tag = f"ID{track_id}" if track_id is not None else "person"
+                        _draw_box(packet.frame, detection.xyxy, f"{tag} {detection.confidence:.2f}")
 
             if video_writer is not None:
                 _draw_geometry(packet.frame, zones, lines)
@@ -499,10 +420,10 @@ def run_inference(
                      if timeline else None),
         "config": {
             "model": model_name,
-            "device": device,
-            "imgsz": imgsz,
-            "conf": conf,
-            "iou": iou,
+            "device": detector.device,
+            "imgsz": detector.imgsz,
+            "conf": detector.conf,
+            "iou": detector.iou,
             "tracking": tracking_enabled,
             "tracker": tracker_name,
             "sample_fps": eff_fps,

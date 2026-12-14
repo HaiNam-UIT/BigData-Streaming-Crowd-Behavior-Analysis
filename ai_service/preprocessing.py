@@ -5,7 +5,7 @@ Vai trò (P2):
 - Lấy mẫu theo FPS cấu hình thay vì xử lý mọi frame.
 - Sinh metadata frame: camera_id, frame_id, timestamp theo wall-clock gốc.
 
-Không có logic AI ở đây; detection/tracking nằm ở app.py.
+Phần phát hiện người và theo dõi nằm trong detector.py.
 
 Tham chiếu: PROJECT_DESIGN_AND_DATA.md §8.3 (đồng bộ thời gian), §12.2 (demo mode).
 """

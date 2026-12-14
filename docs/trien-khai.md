@@ -2,7 +2,7 @@
 
 [Checklist chính](../README.md#roadmap) · [Thiết kế đầy đủ, mục 17](../PROJECT_DESIGN_AND_DATA.md)
 
-Cập nhật tiến độ ở README. Trang này mô tả cách kiểm chứng từng giai đoạn. GD2–GD6 là kế hoạch.
+Cập nhật tiến độ ở README. Trang này mô tả cách kiểm chứng từng giai đoạn và kết quả GD2.1, GD2.2.
 Sau mỗi lần thử, ghi lại commit, cấu hình, dữ liệu đầu vào, lệnh chạy và đường dẫn báo cáo.
 
 | Giai đoạn | Mã trong thiết kế | Bằng chứng cần có |
@@ -33,9 +33,68 @@ giảm đếm lặp với bỏ sót lượt thật. [Kết quả MOT20](../evalu
 
 ## GD2 · Tách YOLO thành dịch vụ FastAPI (P6)
 
-- Tách phần phát hiện người vào `ai_service/detector.py`. Dùng chung cho CLI và API để giữ cách chạy hiện tại.
-- Tạo `ai_service/server.py`, nạp model một lần khi khởi động, hỗ trợ GPU và CPU.
-- Triển khai `/health`, `/detect`, `/detect/batch` và `/metrics`. Mỗi kết quả giữ
+<a id="gd21"></a>
+
+### GD2.1 · Đã tách detector ngày 14/12/2026
+
+[PersonDetector](../ai_service/detector.py) nạp YOLO một lần khi tạo đối tượng và trả về
+danh sách hộp `xyxy`, confidence và ID nếu có. Gọi `PersonDetector(cfg)` để phát hiện
+người trên các ảnh từ nhiều nguồn theo thứ tự. CLI tạo `PersonDetector(cfg, tracking_camera=camera_id)`
+cho mỗi video khi bật tracking. Truyền sai camera vào tracker sẽ báo lỗi. CLI vẫn phụ trách
+thời gian, metadata, xuất CSV, zone và line. [Kiểm thử](../tests/test_detector.py) có cả
+trường hợp không phát hiện được người.
+
+Đối chiếu với CLI ở `3d55607` trên GPU RTX 3050 Ti Laptop, CUDA 0. Dùng
+[app.yaml](../configs/app.yaml), YOLO11n, lớp 0, ảnh 960 × 540, `imgsz=960`, confidence 0,30,
+IoU 0,50, tối đa 300 hộp. SHA-256 của trọng số là
+`0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1`.
+
+| Chế độ | Frame Plaza | Frame đen | Số dòng trước | Số dòng sau |
+|---|---:|---:|---:|---:|
+| Chỉ phát hiện | 210 | 4 | 3.668 | 3.668 |
+| ByteTrack | 210 | 4 | 3.556 | 3.556 |
+
+Mỗi chế độ dùng cùng 30 frame/camera tại tick 1580–1609 và 4 frame đen tổng hợp.
+Đây là các frame liên tiếp để kiểm tra mã. Bộ ảnh đếm người của GD1 được chọn riêng.
+Cả 16 cặp `tracking_results.csv` trùng từng byte, gồm camera, frame, timestamp, hộp,
+confidence và ID. Ảnh đen đều có số đếm 0. Thời gian bắt đầu cửa sổ của video tổng hợp
+dùng đồng hồ lúc chạy nên có thể khác. Bằng chứng cục bộ nằm ở
+`artifacts/runs/gd2_1/{before,after}` và `artifacts/runs/gd2_1/comparison.csv`.
+
+Chạy từ thư mục dự án, dùng tên thư mục kết quả riêng cho mỗi phiên bản.
+
+```powershell
+.\.venv\Scripts\python.exe -m ai_service.app --all-cameras --skip-seconds 158 --limit-seconds 3 --device 0 --no-video --no-track --run-id gd2_1/recheck/detect/plaza
+.\.venv\Scripts\python.exe -m ai_service.app --all-cameras --skip-seconds 158 --limit-seconds 3 --device 0 --no-video --run-id gd2_1/recheck/track/plaza
+```
+
+<a id="gd22"></a>
+
+### GD2.2 · Khởi động FastAPI và kiểm tra thiết bị
+
+[Khởi chạy trên Windows](chay-du-an.md#ai-server) · [Mã server](../ai_service/server.py) · [Kiểm thử](../tests/test_ai_server.py)
+
+Ngày 14/12/2026, chạy thử trên nhánh `gd2-1/extract-detector` với cấu hình và trọng số
+của GD2.1. Mỗi tiến trình tạo một `PersonDetector` khi bắt đầu và chạy một frame đen
+960 × 540 để khởi tạo bộ suy luận. `GET /health` đọc trạng thái đã lưu sau lần chạy này.
+Trường `device` lấy từ bộ suy luận của Ultralytics. Khi tắt ứng dụng, server bỏ tham chiếu
+đến detector. Thiếu tệp trọng số hoặc lỗi suy luận lúc khởi động sẽ ngăn server nhận yêu cầu.
+
+| YOLO_DEVICE | Thiết bị trả về | Kết quả trên một frame mỗi camera tại tick 1580 |
+|---|---|---|
+| `cpu` | `cpu` | Số hộp trên từng frame khớp với CLI chạy GPU, giá trị số của hộp hoặc confidence có khác biệt |
+| `0` | `cuda:0` | Hộp và confidence khớp chính xác với CLI trên cả 7 frame |
+| `auto` | `cuda:0` | Hộp và confidence khớp chính xác với CLI trên cả 7 frame |
+
+Mỗi lần thử gọi detector trực tiếp từ vòng đời FastAPI và thu 126 hộp trên 7 ảnh.
+Một người có thể xuất hiện ở nhiều camera. Tổng số hộp không xác định số người duy nhất.
+Ở phiên Uvicorn `auto`, 20/20 yêu cầu HTTP tới `/health` đều trả 200. Các tệp cục bộ
+`artifacts/runs/gd2_2/{cpu,0,auto,health}.json` ghi lại kết quả. Đo tốc độ xử lý ảnh
+qua HTTP và kiểm chứng mục tiêu 70 FPS thuộc GD2.4.
+
+### GD2.3–GD2.4 · Công việc tiếp theo
+
+- Triển khai `/detect`, `/detect/batch` và `/metrics`. Mỗi kết quả giữ
   `camera_id`, `frame_id`, `timestamp`, bounding box và confidence của đúng ảnh đầu vào.
 - Gom frame từ nhiều camera để chạy theo batch. Đo thời gian chờ, thời gian suy luận,
   độ trễ p50/p95 và số frame xử lý mỗi giây theo kích thước batch.
