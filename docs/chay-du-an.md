@@ -139,6 +139,8 @@ Invoke-RestMethod http://127.0.0.1:8000/metrics | ConvertTo-Json -Depth 4
 
 [Phát 7 camera lên Kafka và kiểm tra lại timeline GD3.2](gd3-2.md)
 
+[Chạy worker GD3.3 trên 7 camera và đối chiếu kết quả phát lại](gd3-3.md)
+
 ## 3. Chạy thử rồi mở rộng
 
 ```powershell

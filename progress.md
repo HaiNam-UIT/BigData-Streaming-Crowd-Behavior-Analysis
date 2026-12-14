@@ -1,14 +1,14 @@
 # SE363 · Bàn giao đồ án phân tích đám đông đa camera
 
-Cập nhật ngày 14/12/2026 · Nhánh `gd3-2/camera-replay` · Tách từ GD3.1 `0f42081`.
+Cập nhật ngày 14/12/2026 · Nhánh `gd3-3/inference-worker` · Tách từ GD3.2 `c4bc5eb`.
 
-**GD1 đã chốt phần ảnh. GD3.2 đã hoàn thành.** Đã phân xử 60 bất đồng trên 210 ảnh, điều chỉnh 17 nhãn so với lượt AI đầu và chấm lại trên 7 camera. [MAE 0,217 và RMSE 0,519 người trên 115 ảnh kiểm thử](docs/danh-gia-plaza.md#chot-anh). Còn 21 clip cần kiểm chứng độc lập. Phần mã tiếp theo là **GD3.3**.
+**GD1 đã chốt phần ảnh. GD3.3 đã hoàn thành.** Đã phân xử 60 bất đồng trên 210 ảnh, điều chỉnh 17 nhãn so với lượt AI đầu và chấm lại trên 7 camera. [MAE 0,217 và RMSE 0,519 người trên 115 ảnh kiểm thử](docs/danh-gia-plaza.md#chot-anh). Còn 21 clip cần kiểm chứng độc lập. Phần mã tiếp theo là **GD3.4**.
 
 ## Bắt đầu trên máy khác
 
-GD3.1 đã có trên GitHub tại `gd3-1/kafka-postgres`. Sau khi nhánh GD3.2 được đẩy lên, dùng `git fetch origin` và `git switch gd3-2/camera-replay`. Xem `git status -sb` trước khi chuyển. Tạo `.env` riêng theo [hướng dẫn GD3.1](docs/gd3-1.md).
+GD3.1 đã có trên GitHub tại `gd3-1/kafka-postgres`. Sau khi nhánh GD3.3 được đẩy lên, dùng `git fetch origin` và `git switch gd3-3/inference-worker`. Xem `git status -sb` trước khi chuyển. Tạo `.env` riêng theo [hướng dẫn GD3.1](docs/gd3-1.md).
 
-[README](README.md#roadmap) là checklist GD1–GD6. [Hướng dẫn chạy](docs/chay-du-an.md) có lệnh tạo môi trường Python 3.11, cài thư viện và chạy thử. Lần kiểm tra trên máy làm việc có **167 test đạt**, gồm 7 test huấn luyện riêng trên máy này.
+[README](README.md#roadmap) là checklist GD1–GD6. [Hướng dẫn chạy](docs/chay-du-an.md) có lệnh tạo môi trường Python 3.11, cài thư viện và chạy thử. Lần kiểm tra trên máy làm việc có **179 test đạt**, gồm 7 test huấn luyện riêng trên máy này.
 
 ## Việc tiếp theo cho người viết code
 
@@ -24,7 +24,9 @@ GD3.1 đã có trên GitHub tại `gd3-1/kafka-postgres`. Sau khi nhánh GD3.2 �
 
 [GD3.2](docs/gd3-2.md) đã phát 7 nguồn vào `camera-frames`. Đọc lại đủ 146.881 bản ghi toàn phiên tăng tốc. Lượt 60 giây ở tốc độ thật có 4.200 bản ghi, mở được 4.199 ảnh. CAM07 thiếu hình tại tick 8378 và tiếp tục với frame nguồn 8390 ở tick 8379.
 
-**GD3.3** tiếp theo là đọc tham chiếu video, gọi FastAPI theo batch cùng tick và tách trạng thái ByteTrack theo site, session, camera. Không đưa sự kiện thiếu hình vào YOLO.
+[GD3.3](docs/gd3-3.md) đã chạy Kafka → FastAPI → ByteTrack trên 7 camera. Từ tick 8080 đến 8679, worker xử lý đủ 4.200 bản ghi, 4.199 ảnh trong 86,02 giây. Phát lại cho tệp kết quả giống từng byte. Tốc độ 48,82 ảnh/giây còn thấp hơn mục tiêu 70. Đầu ra ở `artifacts/runs/gd3_3/live/frames.jsonl` trên máy chạy.
+
+**GD3.4** tiếp theo là phát sự kiện camera, zone và hai loại line theo schema. Giữ điểm chân theo ảnh 960 × 540 và phân biệt thiếu hình với 0 phát hiện.
 
 ## Việc tiếp theo cho người kiểm tra dữ liệu
 
@@ -62,4 +64,4 @@ Mục tiêu SE363 là một hệ thống AI xử lý luồng gần thời gian t
 
 ## Gợi ý gửi Codex khi nhận việc
 
-> Đọc progress.md, README.md, docs/gd3-1.md và docs/gd3-2.md. Kiểm tra nhánh, git status và dữ liệu có sẵn. Bắt đầu GD3.3 với worker Kafka gọi AI Server. Giữ hành vi CLI và trạng thái tracking riêng từng camera. Phần ảnh GD1 đã chốt, video còn chờ kiểm chứng độc lập.
+> Đọc progress.md, README.md, docs/gd3-1.md và docs/gd3-2.md, docs/gd3-3.md. Kiểm tra nhánh, git status và dữ liệu có sẵn. Bắt đầu GD3.4 với sự kiện camera, zone và line. Giữ hành vi CLI và trạng thái tracking riêng từng camera. Phần ảnh GD1 đã chốt, video còn chờ kiểm chứng độc lập.
