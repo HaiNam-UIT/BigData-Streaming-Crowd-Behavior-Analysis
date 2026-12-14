@@ -23,6 +23,7 @@ Các mốc này khớp nhất ở 0 frame. Đây là ước lượng từ hình 
 ![Vị trí camera và mốc chung trên lưới WILDTRACK](gd4-1.png)
 
 [Bản đồ GD4.1](gd4-1.md) dùng đơn vị mét. Trục Y hướng sang phải và trục X hướng lên.
+[Bản đồ điểm chân và vùng đếm GD4.2](gd4-2.md) cho thấy 18/21 cặp vùng có giao. Các ID vẫn riêng từng camera.
 CAM01 và CAM04 có tâm gần trùng nhau trên mặt bằng, hướng nhìn khác nhau.
 Tên zone dưới đây giữ theo quy ước cũ để tương thích với Kafka và dữ liệu GD1–GD3.
 Chưa xác minh phương Bắc địa lý hay tuyến di chuyển giữa các zone.

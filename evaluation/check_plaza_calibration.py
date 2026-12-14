@@ -56,14 +56,14 @@ def video_paths(cfg):
     return {row["camera_id"]: ROOT / row["file"] for row in sources["cameras"]}
 
 
-def render_marks(cfg, directory):
+def render_marks(cfg, directory, source_frames=range(1300, 20300, 1100)):
     """Temporal medians reveal static pavement even when a group walks past."""
     directory.mkdir(parents=True, exist_ok=True)
     for name, path in video_paths(cfg).items():
         cap = cv2.VideoCapture(str(path))
         frames = []
         try:
-            for frame in range(1300, 20300, 1100):
+            for frame in source_frames:
                 if not cap.set(cv2.CAP_PROP_POS_FRAMES, frame):
                     raise ValueError(f"Cannot seek {name} frame {frame}")
                 ok, image = cap.read()

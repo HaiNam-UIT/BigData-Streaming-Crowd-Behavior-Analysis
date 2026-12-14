@@ -15,7 +15,7 @@ Thiết kế đầy đủ: [PROJECT_DESIGN_AND_DATA.md](PROJECT_DESIGN_AND_DATA.
 | P4 | Thu thập dữ liệu plaza (7 camera) | ✅ Video [WILDTRACK](https://www.epfl.ch/labs/cvlab/data/data-wildtrack/) đã nén ở 10 FPS |
 | P4 | Annotation zone/line | 🔶 7/7 zone + line đã vẽ, line còn cần tinh chỉnh |
 | P4 | Ground truth occupancy | ✅ [Đã chốt 210 ảnh, gồm 60 ảnh bất đồng](docs/gan-nhan.md#chot-anh) |
-| P5 | Multi-camera aggregation | 🔶 [Đã hiệu chỉnh 7 camera](docs/gd4-1.md), chưa hợp nhất số đếm |
+| P5 | Multi-camera aggregation | 🔶 [Đã chiếu điểm chân, 18/21 cặp vùng đếm có giao](docs/gd4-2.md), chưa hợp nhất số đếm |
 | P6 | Served AI | ✅ [Đã đo tải 7 camera, đạt 70 FPS ở một số lượt](docs/trien-khai.md#gd24) · GD2.4 |
 | P6 | Kafka + Flink | 🔶 Demo ghép khung hình hai camera |
 | P6 | Kafka + PostgreSQL | ✅ [8 topic, 10 bảng và kiểm thử tích hợp](docs/gd3-1.md) · GD3.1 |
@@ -102,7 +102,7 @@ PostgreSQL, Parquet và Kafka. Chạy lại cùng đoạn với lưu trữ đạ
 [Benchmark GD3 trên cùng đoạn 24 giây](docs/benchmark-gd3.md) cho thấy 1 và 3 camera theo kịp
 nguồn 10 FPS. Với 7 camera, worker đạt 38,72–40,19/70 ảnh mỗi giây khi bật cả pipeline.
 Hai lượt đều nhận đủ 1.680 ảnh và lưu xong sau khi nguồn dừng khoảng 25–26 giây.
-[GD4.1](docs/gd4-1.md) đã tính 7 homography và đối chiếu 25 mốc chung. Tiếp theo là **GD4.2**.
+[GD4.1](docs/gd4-1.md) đã tính 7 homography và đối chiếu 25 mốc chung. [GD4.2](docs/gd4-2.md) đã kiểm tra 22 mốc mới và vùng giao của 7 camera. Tiếp theo là **GD4.3**.
 
 ## Bắt đầu
 
@@ -256,7 +256,7 @@ tests/              kiểm thử detector, timeline, đếm người, qua vạch
 ### GD4 · Hiệu chỉnh camera và hợp nhất không gian
 
 - [x] **GD4.1** [Lập bản đồ chung, tính Homography 7 camera và đối chiếu 25 mốc mặt sân](docs/gd4-1.md).
-- [ ] **GD4.2** Chiếu điểm chân lên bản đồ, đo sai số trên mốc độc lập và xác định vùng giao.
+- [x] **GD4.2** [Chiếu điểm chân lên bản đồ, kiểm tra 22 mốc riêng và xác định vùng giao](docs/gd4-2.md).
 - [ ] **GD4.3** Phân công camera phụ trách vùng giao và kiểm tra đếm trùng bằng nhãn thủ công.
 - [ ] **GD4.4** Xuất chuỗi thời gian theo zone và tuyến đã xác minh. Giữ riêng số liệu chưa thể hợp nhất.
 

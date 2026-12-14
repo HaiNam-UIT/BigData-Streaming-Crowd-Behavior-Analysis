@@ -1,8 +1,8 @@
 # SE363 · Bàn giao đồ án phân tích đám đông đa camera
 
-Cập nhật ngày 14/12/2026 · Nhánh `gd4-1/homography` · Tách từ benchmark GD3 `0c91dfb`.
+Cập nhật ngày 14/12/2026 · Nhánh `gd4-2/ground-overlap` · Tách từ GD4.1 `d66faf7`.
 
-**GD1 đã chốt phần ảnh. GD3.6 đã hoàn thành.** Đã phân xử 60 bất đồng trên 210 ảnh, điều chỉnh 17 nhãn so với lượt AI đầu và chấm lại trên 7 camera. [MAE 0,217 và RMSE 0,519 người trên 115 ảnh kiểm thử](docs/danh-gia-plaza.md#chot-anh). Còn 21 clip cần kiểm chứng độc lập. Đã tính Homography cho 7 camera. Phần mã tiếp theo là **GD4.2**.
+**GD1 đã chốt phần ảnh. GD3.6 đã hoàn thành.** Đã phân xử 60 bất đồng trên 210 ảnh, điều chỉnh 17 nhãn so với lượt AI đầu và chấm lại trên 7 camera. [MAE 0,217 và RMSE 0,519 người trên 115 ảnh kiểm thử](docs/danh-gia-plaza.md#chot-anh). Còn 21 clip cần kiểm chứng độc lập. Đã tính Homography cho 7 camera. Đã chiếu điểm chân và đo vùng giao. Tiếp theo là **GD4.3**.
 
 ## Bắt đầu trên máy khác
 
@@ -42,7 +42,9 @@ Ngay khi tắt Spark, worker chỉ đạt 40,97–41,92 ảnh/giây. Demo ưu ti
 Độ lệch giữa các góc nhìn ở 47 cặp quan sát có p50 4,19 cm và p95 12,74 cm.
 Dùng `spatial.plaza.Camera.to_ground` cho tọa độ video còn méo ở 960 × 540. Sơ đồ hướng cũ chỉ dùng để tra mã zone.
 
-**GD4.2** tiếp theo sẽ chiếu điểm chân, giữ khóa phiên và thời gian chung, kiểm tra mốc độc lập và xác định vùng giao.
+[GD4.2](docs/gd4-2.md) đã chiếu 434.435 quan sát trong vùng đếm trên toàn phiên. Có 18/21 cặp vùng giao nhau.
+Trên 22 mốc mới, khoảng cách giữa các góc nhìn có p50 6,84 cm và p95 21,24 cm. Với nhãn người ở 400 thời điểm đầu, ghép trong 0,5 m đạt precision 79,95% và recall 56,53%.
+Trước khi phân công vùng ở **GD4.3**, rà lại độ lệch CAM02 với nhãn theo từng đoạn và đếm thủ công phần giao CAM01–03. Giữ nguyên timeline đến khi có bằng chứng từ video.
 Chưa có Global ID. Chưa cộng số đếm từ nhiều camera.
 
 ## Việc tiếp theo cho người kiểm tra dữ liệu
@@ -81,4 +83,4 @@ Mục tiêu SE363 là một hệ thống AI xử lý luồng gần thời gian t
 
 ## Gợi ý gửi Codex khi nhận việc
 
-> Đọc progress.md, README.md và docs/gd3-1.md đến docs/gd3-6.md. Kiểm tra nhánh, git status và dữ liệu có sẵn. Đọc docs/gd4-1.md và bắt đầu GD4.2 trên 7 camera. Giữ hành vi CLI và trạng thái tracking riêng từng camera. Phần ảnh GD1 đã chốt, video còn chờ kiểm chứng độc lập.
+> Đọc progress.md, README.md và docs/gd3-1.md đến docs/gd3-6.md. Kiểm tra nhánh, git status và dữ liệu có sẵn. Đọc docs/gd4-1.md, docs/gd4-2.md và bắt đầu GD4.3 trên 7 camera. Giữ hành vi CLI và trạng thái tracking riêng từng camera. Phần ảnh GD1 đã chốt, video còn chờ kiểm chứng độc lập.
