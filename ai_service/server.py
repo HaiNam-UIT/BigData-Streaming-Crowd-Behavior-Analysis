@@ -1,5 +1,6 @@
 """Run with python -m uvicorn ai_service.server:app --host 127.0.0.1 --port 8000."""
 
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 import logging
 import os
@@ -13,6 +14,7 @@ from pydantic import BaseModel
 from ai_service.config import DEFAULT_CONFIG_PATH, REPO_ROOT, load_yaml
 from ai_service.detection_api import router
 from ai_service.detector import PersonDetector
+from ai_service.metrics import DetectionTiming, Metrics
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -57,17 +59,26 @@ def create_app(config_path: Path = DEFAULT_CONFIG_PATH) -> FastAPI:
         health = Health(status="ok", model=detector.model_name,
                         device=detector.model_device, imgsz=detector.imgsz)
         logger.info("YOLO ready: model=%s, device=%s", health.model, health.device)
+        app.state.decode_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="decode")
         app.state.inference_lock = Lock()
         app.state.detector = detector
         app.state.health = health
         try:
             yield
         finally:
+            app.state.decode_pool.shutdown(wait=True)
             app.state.health = None
             app.state.detector = None
 
     api = FastAPI(title="SE363 · Plaza AI", lifespan=lifespan)
+    api.state.metrics = Metrics()
+    api.add_middleware(DetectionTiming)
     api.include_router(router)
+
+    @api.get("/metrics")
+    def metrics(request: Request) -> dict:
+        """Thống kê theo worker cho POST /detect và /detect/batch."""
+        return request.app.state.metrics.snapshot()
 
     @api.get("/health", responses={503: {"description": "Detector chưa sẵn sàng"}})
     async def health(request: Request) -> Health:

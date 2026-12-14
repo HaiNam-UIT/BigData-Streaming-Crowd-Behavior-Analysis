@@ -196,3 +196,24 @@ async def test_oversized_image_rejected_before_inference(api, monkeypatch, limit
                            data={"metadata": json.dumps(META)})
     assert response.status_code == 413
     detector.detect.assert_not_called()
+
+
+@pytest.mark.anyio
+async def test_metrics_record_frames_errors_and_server_timing(api):
+    client, detector = api
+    detector.detect_batch.return_value = [[], []]
+    assert (await client.get("/metrics")).json()["frames_total"] == 0
+    good = await client.post("/detect/batch", files=[("images", picture())] * 2,
+                             data={"metadata": json.dumps([META, META])})
+    assert good.status_code == 200
+    assert good.headers["x-requests-ahead"] == "0"
+    for key in ["queue", "decode", "infer", "server"]:
+        assert key + ";dur=" in good.headers["server-timing"]
+    bad = await client.post("/detect", files={"image": b"bad"}, data={"metadata": json.dumps(META)})
+    assert bad.status_code == 422
+    assert (await client.post("/detect")).status_code == 422
+    stats = (await client.get("/metrics")).json()
+    assert stats["requests_by_status"] == {"200": 1, "422": 2}
+    assert stats["frames_total"] == 2 and stats["recent_requests"] == 1
+    assert stats["waiting"] == stats["busy"] == 0
+    assert stats["latency_ms"]["server"]["p95"] >= stats["latency_ms"]["decode"]["p50"] >= 0

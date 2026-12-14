@@ -2,7 +2,7 @@
 
 [Checklist chính](../README.md#roadmap) · [Thiết kế đầy đủ, mục 17](../PROJECT_DESIGN_AND_DATA.md)
 
-Cập nhật tiến độ ở README. Trang này mô tả cách kiểm chứng từng giai đoạn và kết quả GD2.1–GD2.3.
+Cập nhật tiến độ ở README. Trang này mô tả cách kiểm chứng từng giai đoạn và kết quả GD2.1–GD2.4.
 Sau mỗi lần thử, ghi lại commit, cấu hình, dữ liệu đầu vào, lệnh chạy và đường dẫn báo cáo.
 
 | Giai đoạn | Mã trong thiết kế | Bằng chứng cần có |
@@ -126,7 +126,7 @@ chưa đánh giá độ chính xác so với nhãn người thật hay tốc đ�
 Chạy lại cả CLI và API với `detection.strict_fp32: true` cho phép tích chập cuDNN
 dùng FP32. So với CLI cũ, số hộp của CLI mới đổi trên 8/629 frame. Không đổi trọng số
 hoặc ngưỡng. Cờ này áp dụng cho tiến trình phát hiện người trên GPU, không bật
-trong CLI tracking chạy riêng. Cần đo tác động đến tốc độ ở GD2.4.
+trong CLI tracking chạy riêng. GD2.4 giữ nguyên FP32.
 
 **Kiểm tra lỗi**. Gửi đồng thời 7 ảnh đen, mỗi yêu cầu trả 200 và danh sách rỗng.
 Dữ liệu hỏng, ảnh JPEG/PNG bị cắt và batch có một ảnh hỏng đều trả 422.
@@ -134,10 +134,76 @@ Các ảnh cùng kích thước trong batch dùng chung một lần gọi YOLO. 
 kích thước được gom theo kích thước rồi trả về đúng thứ tự. Mỗi worker lần lượt
 xử lý các yêu cầu để tránh dùng predictor đồng thời. API chưa tự gom các yêu cầu rời.
 
-### GD2.4 · Công việc tiếp theo
+<a id="gd24"></a>
 
-Xuất `/metrics`, đo thời gian chờ, thời gian suy luận, độ trễ p50/p95, độ dài hàng đợi
-và throughput theo kích thước batch. Kiểm chứng mục tiêu duy trì 70 FPS cho 7 luồng × 10 FPS.
+### GD2.4 · Đo tải 7 camera ngày 14/12/2026
+
+**Có lượt đạt 70 FPS, chưa duy trì được ở mọi lượt.** Chọn batch 7 cho demo theo
+timeline chung khi ưu tiên độ trễ. Nếu ưu tiên số frame nhận được, thử 4 + 3.
+Cả hai đều cần theo dõi frame thiếu khi kết nối với Kafka.
+
+[Chạy lại benchmark](chay-du-an.md#benchmark) · [Mã đo tải](../evaluation/benchmark_detection_api.py) · [Thống kê server](../ai_service/metrics.py)
+
+![So sánh thông lượng và độ trễ p95 của 7 camera](gd2-4.png)
+
+[Số liệu từng lượt và từng camera](gd2-4.json). Sau khi đổi cách giải mã, xử lý lại đoạn 02:38–02:41 bằng PNG. Cả hai API đạt tiêu chí GD2.3 trên 210/210 frame.
+
+**Điều kiện đo.** Nhánh `gd2-1/extract-detector`, nền `3232a61` cộng thay đổi GD2.4.
+RTX 3050 Ti Laptop 4 GiB, YOLO11n FP32, `imgsz=960`, confidence 0,30, IoU 0,50,
+một worker Uvicorn trên localhost. Lấy cùng 600 tick từ 1580 đến 2179
+(02:38–03:38, không gồm mốc cuối), 7 camera, 4.200 ảnh JPEG 960 × 540 chất lượng 90.
+Mỗi cấu hình làm nóng 5 tick trước khi đo trong 60 giây. Ảnh được mã hóa sẵn.
+Đây là phép đo API phát hiện người. Chưa tính giải mã video nguồn, mã hóa JPEG,
+mạng giữa các máy, tracking, Kafka hay Spark. Chưa đo liên tục hết 35 phút.
+
+| Cách gửi ở mỗi tick | Trong 60 giây | Bỏ trước gửi | Trả sau 60 giây | FPS | p50 (ms) | p95 (ms) | ≤100 ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 7 ảnh, giải mã tuần tự trước tối ưu | 4.165 | 28 | 7 | 69,42 | 127,77 | 187,46 | 0 |
+| 7 yêu cầu ảnh đơn | 2.725 | 1.470 | 5 | 45,42 | 191,01 | 284,67 | 119 |
+| 4 + 3 ảnh, lượt 1 | 4.200 | 0 | 0 | 70,00 | 64,62 | 94,46 | 4.127 |
+| 4 + 3 ảnh, lượt 2 | 4.186 | 14 | 0 | 69,77 | 74,49 | 115,38 | 3.606 |
+| 7 ảnh, lượt 1 | 4.144 | 56 | 0 | 69,07 | 82,75 | 92,33 | 4.018 |
+| 7 ảnh, lượt 2 | 4.200 | 0 | 0 | 70,00 | 83,09 | 98,02 | 4.018 |
+
+FPS bằng số frame nhận trong cửa sổ chia cho 60. Độ trễ tính từ lịch phát của
+từng frame đến khi client nhận xong phản hồi, gồm đọc JPEG, chờ, gửi và nhận.
+p50 là trung vị, p95 là mốc 95% các frame đã trả về có độ trễ không vượt quá.
+Cột cuối đếm số frame về trong một chu kỳ 100 ms kể từ lịch phát riêng.
+Không có lỗi HTTP hay sai metadata. Frame bỏ qua không tham gia tính phân vị.
+Client cho phép tối đa hai tick đang xử lý, bỏ tick mới khi quá giới hạn hoặc
+trễ lịch từ 100 ms. Vì thế tốc độ gần 70 FPS vẫn có thể đi kèm mất frame.
+
+#### Thời gian từng bước
+
+Các cột thời gian bên dưới là p95 theo **yêu cầu**. Một yêu cầu có thể mang nhiều ảnh.
+Thời gian chờ tính từ khi xin khóa đến khi được giải mã. Suy luận tính từ khi
+có ảnh BGR đến khi nhận danh sách hộp, bao gồm tiền xử lý và hậu xử lý YOLO.
+Số yêu cầu phía trước gồm cả yêu cầu đang chạy. Không cộng các phân vị để suy ra tổng.
+
+| Cách gửi | Chờ (ms) | Giải mã (ms) | Suy luận (ms) | HTTP (ms) | Tối đa phía trước |
+|---|---:|---:|---:|---:|---:|
+| 7 ảnh trước tối ưu | 70,11 | 41,43 | 75,84 | 182,68 | 1 |
+| Ảnh đơn | 223,65 | 3,82 | 30,14 | 277,49 | 12 |
+| 4 + 3, lượt 1 | 43,02 | 7,25 | 37,53 | 91,61 | 2 |
+| 4 + 3, lượt 2 | 51,24 | 9,16 | 42,42 | 109,71 | 3 |
+| 7 ảnh, lượt 1 | 0,005 | 13,25 | 64,87 | 87,18 | 1 |
+| 7 ảnh, lượt 2 | 0,005 | 14,89 | 69,81 | 93,84 | 1 |
+
+Khi dùng tối đa 4 luồng giải mã và xuất BGR trực tiếp, p95 giải mã batch 7
+giảm từ 41,43 ms xuống 13,25–14,89 ms. Chỉ một yêu cầu được dùng YOLO tại một thời điểm.
+Ở cách 4 + 3, CAM01–04 cùng nhóm, CAM05–07 cùng nhóm. Hai nhóm có thể chờ khác nhau.
+
+[Detector CLI chạy trực tiếp](../evaluation/benchmark_direct.py) đọc tuần tự cùng
+4.200 JPEG bằng OpenCV, không giới hạn tốc độ, không tracking. Chạy hết 79,97 giây
+(**52,52 FPS**), p50/p95 đọc và xử lý một ảnh là 17,94/26,88 ms, riêng detector
+là 15,35/24,23 ms. Đây là mốc so sánh xử lý tuần tự. Phép đo này không có hàng
+đợi phát theo thời gian thực hay HTTP. [GD2.3](#gd23) so sánh tọa độ và số hộp bằng PNG.
+
+Tệp cục bộ dưới `artifacts/runs/gd2_4/` gồm `direct.json`, `direct.csv` và
+`batch-N.json`, `batch-N.csv` trong `serial/` (trước tối ưu), `parallel/` (lượt 1)
+và `repeat/` (lượt 2). Lượt thử ban đầu trong `benchmark/` bị loại vì đồng hồ
+bộ phát trên Windows có thể đánh thức sớm. Các lượt báo cáo đều kiểm tra lại thời điểm
+phát bằng `perf_counter` và dùng cùng giới hạn hai tick.
 
 ## GD3 · Chạy luồng dữ liệu từ camera đến kho lưu trữ (P6)
 

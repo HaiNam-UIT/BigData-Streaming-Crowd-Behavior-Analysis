@@ -1,6 +1,8 @@
 """Multipart transport for stateless person detection."""
 
+from concurrent.futures import wait
 from datetime import datetime
+from time import perf_counter
 from typing import Annotated
 
 import numpy as np
@@ -64,7 +66,8 @@ def decode(upload: UploadFile, index: int) -> np.ndarray:
                 raise HTTPException(413, f"Ảnh {index} vượt {MAX_PIXELS} pixel")
             if getattr(image, "is_animated", False):
                 raise HTTPException(422, f"Ảnh {index} phải là ảnh tĩnh")
-            return np.ascontiguousarray(np.asarray(image.convert("RGB"))[:, :, ::-1])
+            bgr = image.convert("RGB").tobytes("raw", "BGR")
+            return np.frombuffer(bgr, dtype=np.uint8).reshape(image.height, image.width, 3)
     except Image.DecompressionBombError as exc:
         raise HTTPException(413, f"Ảnh {index} quá lớn") from exc
     except (OSError, ValueError, SyntaxError) as exc:
@@ -86,12 +89,24 @@ def infer(request: Request, uploads: list[UploadFile], metadata: str, *, batch: 
 
     # Sync endpoints run in a thread pool. Serialize access to the shared YOLO
     # predictor and bound decoded memory to one request per worker.
-    with state.inference_lock:
-        frames = [decode(upload, i) for i, upload in enumerate(uploads)]
+    timing = request.state.timing
+    with state.metrics.acquire(state.inference_lock, timing):
+        start = perf_counter()
+        if len(uploads) == 1:
+            frames = [decode(uploads[0], 0)]
+        else:
+            jobs = [state.decode_pool.submit(decode, upload, i) for i, upload in enumerate(uploads)]
+            # Keep all files open until every decoder has finished, including on errors.
+            wait(jobs)
+            frames = [job.result() for job in jobs]
+        decoded = perf_counter()
+        timing["decode"] = (decoded - start) * 1000
         if batch:
             groups = state.detector.detect_batch(frames)
         else:
             groups = [state.detector.detect(frames[0], camera_id=items[0].camera_id)]
+        timing["infer"] = (perf_counter() - decoded) * 1000
+        timing["frames"] = len(frames)
     return [
         FrameResult(
             **item.model_dump(), width=frame.shape[1], height=frame.shape[0],

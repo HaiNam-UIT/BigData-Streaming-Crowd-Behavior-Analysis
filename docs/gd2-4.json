@@ -1,0 +1,371 @@
+{
+  "serial/batch-7": {
+    "seconds": 60,
+    "offered": 4200,
+    "completed": 4172,
+    "dropped": 28,
+    "errors": 0,
+    "requests_ok": 596,
+    "frames_in_window": 4165,
+    "fps_in_window": 69.41666666666667,
+    "fps_with_drain": 69.50850836956873,
+    "drain_ms": 21.42900000035297,
+    "on_time": 0,
+    "max_ahead": 1,
+    "met_target": false,
+    "queue_ms": {
+      "p50": 13.62805,
+      "p95": 70.11280000000001
+    },
+    "decode_ms": {
+      "p50": 32.99965,
+      "p95": 41.427025
+    },
+    "infer_ms": {
+      "p50": 63.355850000000004,
+      "p95": 75.8434
+    },
+    "server_ms": {
+      "p50": 118.85480000000001,
+      "p95": 177.6839
+    },
+    "http_ms": {
+      "p50": 123.54754999978468,
+      "p95": 182.67520000517834
+    },
+    "latency_ms": {
+      "p50": 127.76825000037206,
+      "p95": 187.45909999415744
+    },
+    "detector_fps": 108.57320916611056,
+    "batch_limit": 7,
+    "max_pending_ticks": 2,
+    "health": {
+      "status": "ok",
+      "model": "yolo11n.pt",
+      "device": "cuda:0",
+      "imgsz": 960
+    },
+    "start_tick": 1580,
+    "stop_tick": 2180,
+    "per_camera_in_window": [
+      595,
+      595,
+      595,
+      595,
+      595,
+      595,
+      595
+    ]
+  },
+  "parallel/batch-1": {
+    "seconds": 60,
+    "offered": 4200,
+    "completed": 2730,
+    "dropped": 1470,
+    "errors": 0,
+    "requests_ok": 2730,
+    "frames_in_window": 2725,
+    "fps_in_window": 45.416666666666664,
+    "fps_with_drain": 45.434827450535664,
+    "drain_ms": 86.06509999663103,
+    "on_time": 119,
+    "max_ahead": 12,
+    "met_target": false,
+    "queue_ms": {
+      "p50": 132.5636,
+      "p95": 223.64874999999995
+    },
+    "decode_ms": {
+      "p50": 3.3058,
+      "p95": 3.816334999999998
+    },
+    "infer_ms": {
+      "p50": 15.58285,
+      "p95": 30.136359999999993
+    },
+    "server_ms": {
+      "p50": 163.744,
+      "p95": 250.49318
+    },
+    "http_ms": {
+      "p50": 184.41259999235626,
+      "p95": 277.48576000449236
+    },
+    "latency_ms": {
+      "p50": 191.0137000013492,
+      "p95": 284.6711199934361
+    },
+    "detector_fps": 54.02315683026724,
+    "batch_limit": 1,
+    "max_pending_ticks": 2,
+    "health": {
+      "status": "ok",
+      "model": "yolo11n.pt",
+      "device": "cuda:0",
+      "imgsz": 960
+    },
+    "start_tick": 1580,
+    "stop_tick": 2180,
+    "per_camera_in_window": [
+      390,
+      390,
+      389,
+      389,
+      389,
+      389,
+      389
+    ]
+  },
+  "parallel/batch-4": {
+    "seconds": 60,
+    "offered": 4200,
+    "completed": 4200,
+    "dropped": 0,
+    "errors": 0,
+    "requests_ok": 1200,
+    "frames_in_window": 4200,
+    "fps_in_window": 70.0,
+    "fps_with_drain": 70.0,
+    "drain_ms": 0,
+    "on_time": 4127,
+    "max_ahead": 2,
+    "met_target": true,
+    "queue_ms": {
+      "p50": 30.8625,
+      "p95": 43.01618
+    },
+    "decode_ms": {
+      "p50": 6.075950000000001,
+      "p95": 7.246079999999999
+    },
+    "infer_ms": {
+      "p50": 33.747,
+      "p95": 37.533964999999974
+    },
+    "server_ms": {
+      "p50": 77.05575,
+      "p95": 86.36474999999999
+    },
+    "http_ms": {
+      "p50": 81.7389000003459,
+      "p95": 91.6063499964366
+    },
+    "latency_ms": {
+      "p50": 64.61729999864474,
+      "p95": 94.45780000532977
+    },
+    "detector_fps": 109.9871737148,
+    "batch_limit": 4,
+    "max_pending_ticks": 2,
+    "health": {
+      "status": "ok",
+      "model": "yolo11n.pt",
+      "device": "cuda:0",
+      "imgsz": 960
+    },
+    "start_tick": 1580,
+    "stop_tick": 2180,
+    "per_camera_in_window": [
+      600,
+      600,
+      600,
+      600,
+      600,
+      600,
+      600
+    ]
+  },
+  "parallel/batch-7": {
+    "seconds": 60,
+    "offered": 4200,
+    "completed": 4144,
+    "dropped": 56,
+    "errors": 0,
+    "requests_ok": 592,
+    "frames_in_window": 4144,
+    "fps_in_window": 69.06666666666666,
+    "fps_with_drain": 69.06666666666666,
+    "drain_ms": 0,
+    "on_time": 4018,
+    "max_ahead": 1,
+    "met_target": false,
+    "queue_ms": {
+      "p50": 0.0038,
+      "p95": 0.0047
+    },
+    "decode_ms": {
+      "p50": 10.91535,
+      "p95": 13.246789999999999
+    },
+    "infer_ms": {
+      "p50": 59.95515,
+      "p95": 64.86986499999999
+    },
+    "server_ms": {
+      "p50": 75.3802,
+      "p95": 81.35457
+    },
+    "http_ms": {
+      "p50": 79.11909999529598,
+      "p95": 87.17908999315114
+    },
+    "latency_ms": {
+      "p50": 82.75340000545839,
+      "p95": 92.32820000033826
+    },
+    "detector_fps": 115.51333367288593,
+    "batch_limit": 7,
+    "max_pending_ticks": 2,
+    "health": {
+      "status": "ok",
+      "model": "yolo11n.pt",
+      "device": "cuda:0",
+      "imgsz": 960
+    },
+    "start_tick": 1580,
+    "stop_tick": 2180,
+    "per_camera_in_window": [
+      592,
+      592,
+      592,
+      592,
+      592,
+      592,
+      592
+    ]
+  },
+  "repeat/batch-4": {
+    "seconds": 60,
+    "offered": 4200,
+    "completed": 4186,
+    "dropped": 14,
+    "errors": 0,
+    "requests_ok": 1196,
+    "frames_in_window": 4186,
+    "fps_in_window": 69.76666666666667,
+    "fps_with_drain": 69.76666666666667,
+    "drain_ms": 0,
+    "on_time": 3606,
+    "max_ahead": 3,
+    "met_target": false,
+    "queue_ms": {
+      "p50": 31.10405,
+      "p95": 51.2364
+    },
+    "decode_ms": {
+      "p50": 6.371,
+      "p95": 9.161475
+    },
+    "infer_ms": {
+      "p50": 34.36495,
+      "p95": 42.419675
+    },
+    "server_ms": {
+      "p50": 77.52414999999999,
+      "p95": 100.571975
+    },
+    "http_ms": {
+      "p50": 82.42459999746643,
+      "p95": 109.70924999855924
+    },
+    "latency_ms": {
+      "p50": 74.48519999161363,
+      "p95": 115.38439999276306
+    },
+    "detector_fps": 104.82400995300229,
+    "batch_limit": 4,
+    "max_pending_ticks": 2,
+    "health": {
+      "status": "ok",
+      "model": "yolo11n.pt",
+      "device": "cuda:0",
+      "imgsz": 960
+    },
+    "start_tick": 1580,
+    "stop_tick": 2180,
+    "per_camera_in_window": [
+      598,
+      598,
+      598,
+      598,
+      598,
+      598,
+      598
+    ]
+  },
+  "repeat/batch-7": {
+    "seconds": 60,
+    "offered": 4200,
+    "completed": 4200,
+    "dropped": 0,
+    "errors": 0,
+    "requests_ok": 600,
+    "frames_in_window": 4200,
+    "fps_in_window": 70.0,
+    "fps_with_drain": 70.0,
+    "drain_ms": 0,
+    "on_time": 4018,
+    "max_ahead": 1,
+    "met_target": true,
+    "queue_ms": {
+      "p50": 0.0038,
+      "p95": 0.005
+    },
+    "decode_ms": {
+      "p50": 11.25865,
+      "p95": 14.88899
+    },
+    "infer_ms": {
+      "p50": 59.7015,
+      "p95": 69.812865
+    },
+    "server_ms": {
+      "p50": 75.49615,
+      "p95": 89.73265999999997
+    },
+    "http_ms": {
+      "p50": 79.2369500049972,
+      "p95": 93.83703499697731
+    },
+    "latency_ms": {
+      "p50": 83.09040000312962,
+      "p95": 98.02324999545799
+    },
+    "detector_fps": 114.79210709368918,
+    "batch_limit": 7,
+    "max_pending_ticks": 2,
+    "health": {
+      "status": "ok",
+      "model": "yolo11n.pt",
+      "device": "cuda:0",
+      "imgsz": 960
+    },
+    "start_tick": 1580,
+    "stop_tick": 2180,
+    "per_camera_in_window": [
+      600,
+      600,
+      600,
+      600,
+      600,
+      600,
+      600
+    ]
+  },
+  "direct": {
+    "device": "cuda:0",
+    "model": "yolo11n.pt",
+    "frames": 4200,
+    "seconds": 79.96943959999771,
+    "fps": 52.520062926639795,
+    "infer_ms": {
+      "p50": 15.354050003224984,
+      "p95": 24.228285010758533
+    },
+    "total_ms": {
+      "p50": 17.937500000698492,
+      "p95": 26.88426499153138
+    }
+  }
+}

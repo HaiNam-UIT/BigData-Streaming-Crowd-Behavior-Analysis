@@ -105,6 +105,35 @@ foreach ($t in 158, 836, 2050) {
 [Tệp đối chiếu](../evaluation/compare_detection_api.py) ghi `comparison.csv` theo frame.
 Mã thoát khác 0 nếu số hộp, tọa độ, độ tin cậy hoặc thông tin frame sai [tiêu chí GD2.3](trien-khai.md#gd23).
 
+<a id="benchmark"></a>
+
+## Benchmark 7 camera (GD2.4)
+
+Dùng [video Plaza](../producer/video_sources.yaml) và trọng số của GD2.3. Chạy từ
+thư mục gốc. Chuẩn bị 4.200 ảnh JPEG chất lượng 90, kích thước 960 × 540.
+Đo detector của CLI trên cùng các ảnh, trước khi bật server để tránh tranh GPU.
+
+```powershell
+.\.venv\Scripts\python.exe -m evaluation.prepare_api_replay --start 158 --seconds 60
+.\.venv\Scripts\python.exe -m evaluation.benchmark_direct
+$env:YOLO_DEVICE = "0"
+.\.venv\Scripts\python.exe -m uvicorn ai_service.server:app --host 127.0.0.1 --port 8000 --workers 1 --no-access-log
+```
+
+Đợi server sẵn sàng, mở PowerShell thứ hai. Mỗi cỡ batch chạy 60 giây.
+Đổi tên thư mục sau `--out` nếu cần giữ nguyên kết quả cũ.
+
+```powershell
+.\.venv\Scripts\python.exe -m evaluation.benchmark_detection_api --batches 7 4 1 --out artifacts/runs/gd2_4/parallel
+.\.venv\Scripts\python.exe -m evaluation.benchmark_detection_api --batches 4 7 --out artifacts/runs/gd2_4/repeat
+Invoke-RestMethod http://127.0.0.1:8000/metrics | ConvertTo-Json -Depth 4
+```
+
+- [Chuẩn bị ảnh](../evaluation/prepare_api_replay.py) dùng tick chung. Chọn đoạn đủ 7 camera, tránh tick 8378 thiếu CAM07.
+- [Đo API](../evaluation/benchmark_detection_api.py) phát 7 ảnh mỗi 100 ms. `--batches 4` chia thành 4 + 3. `--backlog 2` mặc định cho phép tối đa hai tick đang chờ kết quả. Khi đầy hoặc lịch phát chậm từ 100 ms, client bỏ cả tick và ghi `dropped`. Không gửi bù.
+- `batch-N.csv` ghi mỗi yêu cầu hoặc tick bỏ qua. `end` tính bằng giây từ lúc bắt đầu, các độ trễ tính bằng ms. `batch-N.json` tổng hợp cả lượt, kể cả số frame bỏ và số trả muộn. Xem [báo cáo GD2.4](trien-khai.md#gd24).
+- [GET /metrics](http://127.0.0.1:8000/metrics) trả JSON theo worker. `fps_since_start` gồm cả lúc rảnh. Dùng `fps_in_window` trong JSON của benchmark để báo cáo tốc độ khi có tải. Các phân vị trên server dùng tối đa 2.048 yêu cầu thành công gần nhất và có thể gồm các lần làm nóng. Mỗi phản hồi cũng có `Server-Timing` và `X-Requests-Ahead`.
+
 ## 3. Chạy thử rồi mở rộng
 
 ```powershell
@@ -166,7 +195,8 @@ docs/               Hướng dẫn vận hành và tiêu chí nghiệm thu
 ai_service/
 ├── preprocessing.py    đọc video file / RTSP / thư mục ảnh MOT
 ├── config.py           cấu hình dùng chung
-├── server.py           FastAPI và GET /health
+├── server.py           FastAPI, GET /health và GET /metrics
+├── metrics.py          thống kê hàng đợi, độ trễ và số frame
 ├── detection_api.py    POST /detect và POST /detect/batch
 ├── detector.py         phát hiện người và tracking theo camera
 ├── app.py              CLI xử lý video và xuất kết quả

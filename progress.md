@@ -2,13 +2,13 @@
 
 Cập nhật ngày 14/12/2026 · Nhánh `gd2-1/extract-detector` · Mốc so sánh trên `main` là `3d55607`.
 
-**GD1 đã chốt phần ảnh. GD2.3 đã hoàn thành.** Đã phân xử 60 bất đồng trên 210 ảnh, điều chỉnh 17 nhãn so với lượt AI đầu và chấm lại trên 7 camera. [MAE 0,217 và RMSE 0,519 người trên 115 ảnh kiểm thử](docs/danh-gia-plaza.md#chot-anh). Còn 21 clip cần kiểm chứng độc lập. Phần mã tiếp theo là **GD2.4**.
+**GD1 đã chốt phần ảnh. GD2.4 đã hoàn thành.** Đã phân xử 60 bất đồng trên 210 ảnh, điều chỉnh 17 nhãn so với lượt AI đầu và chấm lại trên 7 camera. [MAE 0,217 và RMSE 0,519 người trên 115 ảnh kiểm thử](docs/danh-gia-plaza.md#chot-anh). Còn 21 clip cần kiểm chứng độc lập. Phần mã tiếp theo là **GD3.1**.
 
 ## Bắt đầu trên máy khác
 
 Dùng `git fetch origin` và `git switch gd2-1/extract-detector` trên máy đã clone. Xem `git status -sb` trước khi chuyển. Các thay đổi chưa commit trên máy làm việc chỉ có ở máy đó.
 
-[README](README.md#roadmap) là checklist GD1–GD6. [Hướng dẫn chạy](docs/chay-du-an.md) có lệnh tạo môi trường Python 3.11, cài thư viện và chạy thử. Lần kiểm tra trên máy làm việc có **121 test đạt**, gồm 7 test huấn luyện riêng trên máy này.
+[README](README.md#roadmap) là checklist GD1–GD6. [Hướng dẫn chạy](docs/chay-du-an.md) có lệnh tạo môi trường Python 3.11, cài thư viện và chạy thử. Lần kiểm tra trên máy làm việc có **126 test đạt**, gồm 7 test huấn luyện riêng trên máy này.
 
 ## Việc tiếp theo cho người viết code
 
@@ -18,7 +18,9 @@ Dùng `git fetch origin` và `git switch gd2-1/extract-detector` trên máy đã
 
 [GD2.3](docs/trien-khai.md#gd23) đã có [`/detect` và `/detect/batch`](docs/chay-du-an.md#detect). Với FP32, 629/629 frame đạt tiêu chí đối chiếu CLI trên ba đoạn của 7 camera. Xem `artifacts/runs/gd2_3/fp32/comparison.csv` trên máy chạy. CAM07 thiếu tick 8378 nên batch đó có 6 ảnh.
 
-**GD2.4** tiếp theo là công bố `/metrics` và đo tải. Mục tiêu 70 FPS cho 7 camera chưa được kiểm chứng trên API.
+[GD2.4](docs/trien-khai.md#gd24) đã có `GET /metrics`, [công cụ đo tải](docs/chay-du-an.md#benchmark) và [biểu đồ để thuyết trình](docs/gd2-4.png). Phát lại 7 camera × 10 FPS mỗi lượt 60 giây. Batch 7 đạt 69,07 và 70 FPS, p95 lần lượt 92,33 và 98,02 ms. Dùng batch 7 cho demo, giữ chỉ số frame bị bỏ và kiểm tra lại khi thêm Kafka. Chưa duy trì 70 FPS ở mọi lượt.
+
+**GD3.1** tiếp theo là kiểm tra Docker Compose hiện có, dựng Kafka và PostgreSQL, thống nhất schema và khóa phân vùng.
 
 ## Việc tiếp theo cho người kiểm tra dữ liệu
 
@@ -56,4 +58,4 @@ Mục tiêu SE363 là một hệ thống AI xử lý luồng gần thời gian t
 
 ## Gợi ý gửi Codex khi nhận việc
 
-> Đọc progress.md, README.md và docs/trien-khai.md. Kiểm tra nhánh, git status và dữ liệu có sẵn. Bắt đầu GD2.4 với `/metrics`, đo p50/p95, hàng đợi và throughput trên 7 luồng. Giữ hành vi CLI và trạng thái tracking riêng từng camera. Phần ảnh GD1 đã chốt, video còn chờ kiểm chứng độc lập.
+> Đọc progress.md, README.md và docs/trien-khai.md. Kiểm tra nhánh, git status và dữ liệu có sẵn. Bắt đầu GD3.1, kiểm tra Docker Compose, Kafka, PostgreSQL, schema và khóa phân vùng. Giữ hành vi CLI và trạng thái tracking riêng từng camera. Phần ảnh GD1 đã chốt, video còn chờ kiểm chứng độc lập.

@@ -16,7 +16,7 @@ Thiết kế đầy đủ: [PROJECT_DESIGN_AND_DATA.md](PROJECT_DESIGN_AND_DATA.
 | P4 | Annotation zone/line | 🔶 7/7 zone + line đã vẽ, line còn cần tinh chỉnh |
 | P4 | Ground truth occupancy | ✅ [Đã chốt 210 ảnh, gồm 60 ảnh bất đồng](docs/gan-nhan.md#chot-anh) |
 | P5 | Multi-camera aggregation | ⬜ |
-| P6 | Served AI | ✅ [FastAPI nhận ảnh đơn và batch từ 7 camera](docs/chay-du-an.md#detect) · GD2.3 |
+| P6 | Served AI | ✅ [Đã đo tải 7 camera, đạt 70 FPS ở một số lượt](docs/trien-khai.md#gd24) · GD2.4 |
 | P6 | Kafka + Flink | 🔶 Demo ghép khung hình hai camera |
 | P7 | Forecasting | ⬜ |
 | P8 | Dashboard | 🔶 Streamlit hiển thị video từ Flink |
@@ -101,9 +101,9 @@ Hệ thống hiện phát lại 7 video Plaza theo timeline chung, phát hiện 
 theo dõi bằng ByteTrack và đo số người trong vùng cùng lưu lượng qua vạch.
 Bản hiện tại xử lý lần lượt từng camera. Mục tiêu GD3 là xử lý đồng thời qua Kafka và Spark.
 
-**Đã chốt phần ảnh GD1 và hoàn thành GD2.3.** [Báo cáo đếm người](docs/danh-gia-plaza.md#chot-anh)
+**Đã chốt phần ảnh GD1 và hoàn thành GD2.4.** [Báo cáo đếm người](docs/danh-gia-plaza.md#chot-anh)
 dùng 115 ảnh kiểm thử. Việc kiểm chứng độc lập 21 clip vẫn mở. [FastAPI](docs/chay-du-an.md#ai-server)
-đã nhận ảnh qua HTTP. [Đối chiếu 629 frame](docs/trien-khai.md#gd23) đạt trên cả hai API. Bước tiếp theo là **GD2.4** để đo tải.
+đã nhận ảnh qua HTTP. [Đo tải 7 camera](docs/trien-khai.md#gd24) đạt 70 FPS ở 2 trong 4 lượt dùng batch. Bước tiếp theo là **GD3.1**.
 
 ## Bắt đầu
 
@@ -159,7 +159,7 @@ GD1–GD6 là thứ tự triển khai của nhóm. Mã P1–P9 dùng để tra c
 - [x] **GD2.1** Tách [detector](ai_service/detector.py) khỏi CLI. [Đối chiếu trên 7 camera và ảnh trống](docs/trien-khai.md#gd21) với cả hai chế độ tracking.
 - [x] **GD2.2** Nạp YOLO một lần khi khởi động FastAPI. [Đã kiểm tra CPU, GPU và `/health`](docs/trien-khai.md#gd22).
 - [x] **GD2.3** Xây `/detect` và `/detect/batch`. [Kiểm tra ảnh trống, ảnh lỗi và batch từ 7 camera](docs/trien-khai.md#gd23).
-- [ ] **GD2.4** Xuất `/metrics`, so sánh API với CLI và đo p50/p95, throughput, hàng đợi ở tải mục tiêu 70 FPS.
+- [x] **GD2.4** Xuất `/metrics`, [đối chiếu với detector CLI và đo tải](docs/trien-khai.md#gd24). [Hướng dẫn chạy lại](docs/chay-du-an.md#benchmark). Chưa duy trì 70 FPS ở mọi lượt.
 
 <a id="gd3"></a>
 
@@ -197,6 +197,7 @@ ai_service/
 ├── preprocessing.py    đọc video file / RTSP / thư mục ảnh MOT
 ├── config.py           đọc cấu hình chung của CLI và FastAPI
 ├── server.py           FastAPI, nạp model và trả trạng thái qua GET /health
+├── metrics.py          thống kê GET /metrics và thời gian từng bước
 ├── detection_api.py    nhận JPEG/PNG và trả hộp người cho từng frame
 ├── detector.py         phát hiện người bằng YOLO và theo dõi riêng từng camera
 ├── app.py              CLI đọc frame, gắn metadata và xuất kết quả
