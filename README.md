@@ -145,6 +145,8 @@ GD1–GD6 là thứ tự triển khai của nhóm. Mã P1–P9 dùng để tra c
 - [x] Rà lại 23 ảnh khó bằng video gốc, sửa 4 số đếm.
 - [x] **GD1.9** Gán nhãn sơ bộ 3 clip mỗi camera. [621 lượt qua vạch sau khi rà CAM03](docs/gan-nhan.md#gd19).
 - [x] **GD1.10** Tách mẫu theo thời gian và chạy [công cụ đánh giá sơ bộ](docs/danh-gia-plaza.md) trên 210 ảnh và 21 clip.
+- [x] [So sánh YOLO11n, YOLO11s và YOLO26n trên 7 camera](docs/benchmark-yolo.md). Giữ YOLO11n làm mốc đối chiếu cho pipeline GD3.
+- [x] [Thử 10 cấu hình YOLO26n và ByteTrack](docs/yolo26-tuning.md). Đếm cảnh đông tốt hơn trên tập hiệu chỉnh, sai số tăng trên tập kiểm thử. Giữ nguyên cấu hình chạy chính.
 - [x] Rà 12 lượt chưa khớp ban đầu, thử xử lý mất dấu và [so sánh bộ đếm trên cả phiên 7 camera](docs/danh-gia-plaza.md#gd110-review).
 - [x] [Đối chiếu tự động bằng YOLO26n và BoT-SORT](docs/danh-gia-plaza.md#blind-model) trên video gốc, không đọc đáp án khi dự đoán.
 - [x] **GD1.10 · Ảnh đã chốt**. Đối chiếu 210 ảnh với lượt đếm độc lập, phân xử 60 bất đồng và [chạy lại MAE/RMSE](docs/danh-gia-plaza.md#chot-anh).
