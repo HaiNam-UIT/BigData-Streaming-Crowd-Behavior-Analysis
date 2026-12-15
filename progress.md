@@ -2,7 +2,9 @@
 
 Cập nhật ngày 15/12/2026 · Nhánh `gd4-3/cam02-cam06-recovery` từ `556a2f9`.
 
-**[Bù điểm CAM02–CAM06](docs/gd4-3-recovery.md)** đã thử ngoại tuyến với V7 trên 2.800 ảnh. Ở 200 mốc kiểm tra, số khớp vùng giao tăng từ 92 lên 148 trên 284 lượt, MAE toàn sân giảm từ 1,835 còn 1,730. Còn 136 lượt chưa khớp ở 0,5 m. Chưa tích hợp Spark. Đã đối chiếu thêm hai đầu ra worker và tracking GD4.2 gần 35 phút.
+**[Chốt GD4.3 ngoại tuyến](docs/gd4-3-review40.md)** sau khi rà 40 lượt của ID 86 và 1108 tại 33 mốc. Giữ nguyên cấu hình. Bắt đầu GD4.4 bằng chuỗi số người theo vùng từ tọa độ sau hợp nhất. 84/3.444 điểm có camera nguồn khác camera phụ trách ô. Chưa gộp lưu lượng thành tuyến vì 14 vạch chưa gắn `edge_id`. Nhóm vẫn cần rà độc lập ngoài 200 giây đầu.
+
+**[Hiệu chỉnh vùng giao CAM02–CAM06](docs/gd4-3-residual.md)** đã thử ngoại tuyến với V7 trên 2.800 ảnh. Đã phân tích 136 lượt chưa khớp của [bản bù trước](docs/gd4-3-recovery.md). Bản mới tìm lại 35 lượt và mất 1 lượt, còn 102/284 lượt chưa khớp ở 0,5 m. MAE toàn sân giảm từ 1,730 còn 1,680. Chưa tích hợp Spark. Đã đối chiếu hai đầu ra worker và tracking GD4.2 gần 35 phút. Ưu tiên kiểm chứng độc lập nhóm đứng sát ranh CAM01.
 
 **Bản demo hiện dùng [YOLO26n V7](docs/plaza-v7.md).** Tải trọng số riêng. Đã kiểm tra CUDA và đo đầy đủ GD3 hai lần với 1, 3, 7 camera. Với 7 camera, 24 giây video mất 64,6–70,4 giây đến khi lưu xong. Giữ [621 nhãn gốc và 628 đề xuất](docs/plaza-review11.md) tách riêng đến khi nhóm kiểm tra độc lập đủ 21 clip. [GD4.3](docs/gd4-3.md) đã kiểm tra ngoại tuyến. Trước GD4.4 cần rà vùng giáp ranh và các ca bỏ sót khi camera phụ trách bị che.
 

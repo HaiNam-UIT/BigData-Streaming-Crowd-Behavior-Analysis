@@ -1,5 +1,7 @@
 # GD4.3 · Bù điểm chân ở vùng giao CAM02–CAM06
 
+Đây là bản bù đầu tiên. [Bản hiệu chỉnh tiếp theo](gd4-3-residual.md) đối chiếu lại 136 lượt còn thiếu.
+
 Ngày 15/12/2026 · [Mốc so sánh](gd4-3.md) · [Quy tắc](../spatial/recovery.py) · [Đánh giá](../evaluation/check_recovery.py) · [Kết quả chi tiết](gd4-3-recovery.json)
 
 **Số lượt bỏ sót ở vùng giao giảm từ 192 xuống 136 trên 284 lượt người theo thời điểm.** Đây là mức giảm 29,17% so với trước. Một người xuất hiện ở nhiều mốc được tính nhiều lần. Kết quả đo ngoại tuyến trên phiên Plaza, chưa có Global ID hay bước hợp nhất trong Spark.
@@ -63,7 +65,7 @@ $p = '.\.venv\Scripts\python.exe'
 $env:PYTHONPATH = (Resolve-Path .venv/gpu_run).Path + ';' + (Get-Location).Path
 & $p -m evaluation.plaza_footpoints
 $files = (Get-ChildItem 'artifacts/runs/plaza_followup/bench/*/gd3bench-full-7-*/worker/frames.jsonl').FullName
-& $p -m evaluation.check_recovery --gd42 artifacts/runs/gd42 --worker $files
+& $p -m evaluation.check_recovery --baseline --gd42 artifacts/runs/gd42 --worker $files
 & $p -m pytest tests/test_ownership.py tests/test_recovery.py -q
 ```
 

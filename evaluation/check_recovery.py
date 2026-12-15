@@ -7,13 +7,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from evaluation.check_ground import match_pairs
+from evaluation.audit_overlap import audit as audit_overlap
+from spatial.matching import match_pairs
 from evaluation.check_ownership import fit, project, reference, score, totals
 from evaluation.plaza_footpoints import OUT, TICKS
 from spatial.overlap import PlazaMap
 from spatial.ownership import Ownership
 from spatial.plaza import CAMERAS, ROOT
-from spatial.recovery import LAG, PRIMARY, SECONDARY, Recovery
+from spatial.recovery import LAG, PRIMARY, SECONDARY, OverlapRecovery, Recovery
 
 RUN = ROOT / "artifacts/runs/gd43_recovery"
 
@@ -27,7 +28,7 @@ def calibrate(samples):
             residuals.append(ref[j] - detections[i])
     if len(residuals) < 50:
         raise ValueError("Insufficient calibration support")
-    return Recovery(tuple(np.median(residuals, axis=0).round(4).tolist())), len(residuals)
+    return OverlapRecovery(tuple(np.median(residuals, axis=0).round(4).tolist())), len(residuals)
 
 
 def subset_counts(samples, radius):
@@ -160,8 +161,10 @@ def main():
     parser.add_argument("--annotations", type=Path, default=ROOT / "artifacts/runs/gd41/annotations_positions")
     parser.add_argument("--gd42", type=Path)
     parser.add_argument("--worker", type=Path, nargs="+")
+    parser.add_argument("--baseline", action="store_true", help="Replay the original GD4.3 recovery")
     args = parser.parse_args()
-    RUN.mkdir(parents=True, exist_ok=True)
+    output = RUN if args.baseline else ROOT / "artifacts/runs/gd43_residual"
+    output.mkdir(parents=True, exist_ok=True)
     world = PlazaMap()
     base = json.loads((ROOT / "docs/gd4-3.json").read_bytes())
     raw = json.loads(args.feet.read_bytes())
@@ -176,24 +179,44 @@ def main():
         raise ValueError("Changed camera priority")
     owner = Ownership(world, priority)
     recovery, support = calibrate(samples[:200])
+    if args.baseline:
+        recovery = Recovery(recovery.correction_m)
     result = dict(**raw, config=asdict(recovery), lag_ticks=LAG, support=support, priority=priority)
     for key, part in (("calibration", slice(0, 200)), ("test", slice(200, 400))):
         metrics, audit = evaluate(zip(TICKS[part], samples[part], strict=True), owner, recovery)
         pd.DataFrame(audit, columns=["tick", "x_m", "y_m", "matched", "shared"]).to_csv(
-            RUN / f"{key}.csv", index=False)
+            output / f"{key}.csv", index=False)
         result[key] = metrics
         print(key, metrics["added"], metrics["0.5"], flush=True)
     for key in ("0.5", "1.0"):
         if result["test"][key]["before"]["plaza"] != base["evaluation"][key]["after"]:
             raise ValueError("Cannot reproduce GD4.3 on the test split")
+    if not args.baseline:
+        previous = json.loads((ROOT / "docs/gd4-3-recovery.json").read_bytes())
+        baseline, _ = evaluate(zip(TICKS[200:], samples[200:], strict=True), owner,
+                               Recovery(recovery.correction_m))
+        if baseline != previous["test"]:
+            raise ValueError("Cannot reproduce original CAM02 recovery")
+        labels = {t: json.loads((args.annotations / f"{t:08d}.json").read_bytes()) for t in TICKS[200:]}
+        summary, misses, losses = audit_overlap(zip(TICKS[200:], samples[200:], strict=True),
+                                                owner, recovery, labels)
+        if (len(misses) != baseline["0.5"]["after"]["overlap"]["missed"]
+                or len(losses) + sum(not r["recovered"] for r in misses)
+                != result["test"]["0.5"]["after"]["overlap"]["missed"]):
+            raise ValueError("Inconsistent overlap audit")
+        result["vs_previous"] = dict(**summary, previous_at_05m=baseline["0.5"]["after"],
+                                     previous_at_1m=baseline["1.0"]["after"])
+        pd.DataFrame(misses).to_csv(output / "misses.csv", index=False)
+        pd.DataFrame(losses, columns=["tick", "person_id", "x_m", "y_m", "old_camera", "old_m"]).to_csv(
+            output / "losses.csv", index=False)
     if args.gd42:
-        result["gd42"] = replay(session(world, args.gd42), owner, recovery, RUN / "gd42.parquet")
+        result["gd42"] = replay(session(world, args.gd42), owner, recovery, output / "gd42.parquet")
         if result["gd42"]["before"] != base["gd42"]["complete_total"]:
             raise ValueError("Session differs from GD4.3")
     if args.worker:
         result["worker"] = {path.parents[1].name: replay(worker(world, path), owner, recovery,
-                            RUN / (path.parents[1].name + ".parquet")) for path in args.worker}
-    (RUN / "report.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf8")
+                            output / (path.parents[1].name + ".parquet")) for path in args.worker}
+    (output / "report.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf8")
 
 
 if __name__ == "__main__":

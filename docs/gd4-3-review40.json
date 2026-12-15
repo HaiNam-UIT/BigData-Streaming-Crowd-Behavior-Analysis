@@ -1,0 +1,48 @@
+{
+  "current": {
+    "plaza": {
+      "reference": 3570,
+      "predicted": 3444,
+      "matched": 2819,
+      "precision": 0.81852,
+      "recall": 0.78964,
+      "f1": 0.80382,
+      "extra_views": 26,
+      "ticks": 200,
+      "count_mae": 1.68
+    },
+    "overlap": {
+      "reference": 284,
+      "matched": 182,
+      "missed": 102,
+      "recall": 0.64085,
+      "extra_views": 2
+    }
+  },
+  "no_shift": {
+    "plaza": {
+      "reference": 3570,
+      "predicted": 3465,
+      "matched": 2807,
+      "precision": 0.8101,
+      "recall": 0.78627,
+      "f1": 0.79801,
+      "extra_views": 28,
+      "ticks": 200,
+      "count_mae": 1.665
+    },
+    "overlap": {
+      "reference": 284,
+      "matched": 163,
+      "missed": 121,
+      "recall": 0.57394,
+      "extra_views": 4
+    }
+  },
+  "shared_by_id": {
+    "86": 32,
+    "1108": 34
+  },
+  "source_differs_from_cell": 84,
+  "uncovered": 0
+}

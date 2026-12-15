@@ -1,0 +1,625 @@
+{
+  "model": "plaza-yolo26n-v7.pt",
+  "sha256": "b79d84087d25b7712ca02116838a579ae120734612e07baf1ba9598f85b101bf",
+  "device": "cuda:0",
+  "config": {
+    "correction_m": [
+      0.2424,
+      -0.4058
+    ],
+    "clearance_m": 0.7,
+    "history_m": 1.2,
+    "spacing_m": 0.55
+  },
+  "lag_ticks": 5,
+  "support": 533,
+  "priority": [
+    "CAM07",
+    "CAM01",
+    "CAM05",
+    "CAM03",
+    "CAM04",
+    "CAM06",
+    "CAM02"
+  ],
+  "calibration": {
+    "added": 109,
+    "count_error": {
+      "improved": 56,
+      "same": 126,
+      "worse": 18
+    },
+    "residual_nearby": {
+      "cam02_only": 56,
+      "cam06_only": 15,
+      "both": 6,
+      "neither": 148
+    },
+    "unmatched_ticks": [
+      5,
+      5,
+      10,
+      30,
+      230,
+      250,
+      260,
+      270,
+      445,
+      715,
+      740,
+      775,
+      815,
+      880,
+      910
+    ],
+    "0.5": {
+      "before": {
+        "plaza": {
+          "reference": 3393,
+          "predicted": 3033,
+          "matched": 2023,
+          "precision": 0.667,
+          "recall": 0.59623,
+          "f1": 0.62963,
+          "extra_views": 81,
+          "ticks": 200,
+          "count_mae": 2.5
+        },
+        "overlap": {
+          "reference": 786,
+          "matched": 409,
+          "missed": 377,
+          "recall": 0.52036,
+          "extra_views": 16
+        }
+      },
+      "after": {
+        "plaza": {
+          "reference": 3393,
+          "predicted": 3142,
+          "matched": 2176,
+          "precision": 0.69255,
+          "recall": 0.64132,
+          "f1": 0.66595,
+          "extra_views": 80,
+          "ticks": 200,
+          "count_mae": 2.185
+        },
+        "overlap": {
+          "reference": 786,
+          "matched": 561,
+          "missed": 225,
+          "recall": 0.71374,
+          "extra_views": 15
+        }
+      }
+    },
+    "1.0": {
+      "before": {
+        "plaza": {
+          "reference": 3393,
+          "predicted": 3033,
+          "matched": 2590,
+          "precision": 0.85394,
+          "recall": 0.76334,
+          "f1": 0.8061,
+          "extra_views": 150,
+          "ticks": 200,
+          "count_mae": 2.5
+        },
+        "overlap": {
+          "reference": 786,
+          "matched": 565,
+          "missed": 221,
+          "recall": 0.71883,
+          "extra_views": 47
+        }
+      },
+      "after": {
+        "plaza": {
+          "reference": 3393,
+          "predicted": 3142,
+          "matched": 2684,
+          "precision": 0.85423,
+          "recall": 0.79104,
+          "f1": 0.82142,
+          "extra_views": 161,
+          "ticks": 200,
+          "count_mae": 2.185
+        },
+        "overlap": {
+          "reference": 786,
+          "matched": 655,
+          "missed": 131,
+          "recall": 0.83333,
+          "extra_views": 57
+        }
+      }
+    },
+    "per_camera": {
+      "CAM01": {
+        "before": {
+          "reference": 1275,
+          "predicted": 657,
+          "matched": 523,
+          "precision": 0.79604,
+          "recall": 0.4102,
+          "f1": 0.54141
+        },
+        "after": {
+          "reference": 1275,
+          "predicted": 657,
+          "matched": 525,
+          "precision": 0.79909,
+          "recall": 0.41176,
+          "f1": 0.54348
+        }
+      },
+      "CAM02": {
+        "before": {
+          "reference": 1962,
+          "predicted": 869,
+          "matched": 445,
+          "precision": 0.51208,
+          "recall": 0.22681,
+          "f1": 0.31438
+        },
+        "after": {
+          "reference": 1962,
+          "predicted": 978,
+          "matched": 551,
+          "precision": 0.56339,
+          "recall": 0.28084,
+          "f1": 0.37483
+        }
+      },
+      "CAM03": {
+        "before": {
+          "reference": 1167,
+          "predicted": 50,
+          "matched": 21,
+          "precision": 0.42,
+          "recall": 0.01799,
+          "f1": 0.03451
+        },
+        "after": {
+          "reference": 1167,
+          "predicted": 50,
+          "matched": 21,
+          "precision": 0.42,
+          "recall": 0.01799,
+          "f1": 0.03451
+        }
+      },
+      "CAM04": {
+        "before": {
+          "reference": 238,
+          "predicted": 206,
+          "matched": 132,
+          "precision": 0.64078,
+          "recall": 0.55462,
+          "f1": 0.59459
+        },
+        "after": {
+          "reference": 238,
+          "predicted": 206,
+          "matched": 132,
+          "precision": 0.64078,
+          "recall": 0.55462,
+          "f1": 0.59459
+        }
+      },
+      "CAM05": {
+        "before": {
+          "reference": 736,
+          "predicted": 36,
+          "matched": 32,
+          "precision": 0.88889,
+          "recall": 0.04348,
+          "f1": 0.0829
+        },
+        "after": {
+          "reference": 736,
+          "predicted": 36,
+          "matched": 32,
+          "precision": 0.88889,
+          "recall": 0.04348,
+          "f1": 0.0829
+        }
+      },
+      "CAM06": {
+        "before": {
+          "reference": 1741,
+          "predicted": 660,
+          "matched": 416,
+          "precision": 0.6303,
+          "recall": 0.23894,
+          "f1": 0.34652
+        },
+        "after": {
+          "reference": 1741,
+          "predicted": 660,
+          "matched": 461,
+          "precision": 0.69848,
+          "recall": 0.26479,
+          "f1": 0.38401
+        }
+      },
+      "CAM07": {
+        "before": {
+          "reference": 562,
+          "predicted": 555,
+          "matched": 447,
+          "precision": 0.80541,
+          "recall": 0.79537,
+          "f1": 0.80036
+        },
+        "after": {
+          "reference": 562,
+          "predicted": 555,
+          "matched": 447,
+          "precision": 0.80541,
+          "recall": 0.79537,
+          "f1": 0.80036
+        }
+      }
+    }
+  },
+  "test": {
+    "added": 71,
+    "count_error": {
+      "improved": 39,
+      "same": 144,
+      "worse": 17
+    },
+    "residual_nearby": {
+      "cam02_only": 68,
+      "cam06_only": 0,
+      "both": 1,
+      "neither": 33
+    },
+    "unmatched_ticks": [
+      1095,
+      1315,
+      1555,
+      1720,
+      1735
+    ],
+    "0.5": {
+      "before": {
+        "plaza": {
+          "reference": 3570,
+          "predicted": 3373,
+          "matched": 2729,
+          "precision": 0.80907,
+          "recall": 0.76443,
+          "f1": 0.78612,
+          "extra_views": 27,
+          "ticks": 200,
+          "count_mae": 1.835
+        },
+        "overlap": {
+          "reference": 284,
+          "matched": 92,
+          "missed": 192,
+          "recall": 0.32394,
+          "extra_views": 3
+        }
+      },
+      "after": {
+        "plaza": {
+          "reference": 3570,
+          "predicted": 3444,
+          "matched": 2819,
+          "precision": 0.81852,
+          "recall": 0.78964,
+          "f1": 0.80382,
+          "extra_views": 26,
+          "ticks": 200,
+          "count_mae": 1.68
+        },
+        "overlap": {
+          "reference": 284,
+          "matched": 182,
+          "missed": 102,
+          "recall": 0.64085,
+          "extra_views": 2
+        }
+      }
+    },
+    "1.0": {
+      "before": {
+        "plaza": {
+          "reference": 3570,
+          "predicted": 3373,
+          "matched": 2975,
+          "precision": 0.882,
+          "recall": 0.83333,
+          "f1": 0.85698,
+          "extra_views": 54,
+          "ticks": 200,
+          "count_mae": 1.835
+        },
+        "overlap": {
+          "reference": 284,
+          "matched": 140,
+          "missed": 144,
+          "recall": 0.49296,
+          "extra_views": 9
+        }
+      },
+      "after": {
+        "plaza": {
+          "reference": 3570,
+          "predicted": 3444,
+          "matched": 3047,
+          "precision": 0.88473,
+          "recall": 0.8535,
+          "f1": 0.86883,
+          "extra_views": 53,
+          "ticks": 200,
+          "count_mae": 1.68
+        },
+        "overlap": {
+          "reference": 284,
+          "matched": 209,
+          "missed": 75,
+          "recall": 0.73592,
+          "extra_views": 8
+        }
+      }
+    },
+    "per_camera": {
+      "CAM01": {
+        "before": {
+          "reference": 2222,
+          "predicted": 569,
+          "matched": 426,
+          "precision": 0.74868,
+          "recall": 0.19172,
+          "f1": 0.30527
+        },
+        "after": {
+          "reference": 2222,
+          "predicted": 569,
+          "matched": 432,
+          "precision": 0.75923,
+          "recall": 0.19442,
+          "f1": 0.30957
+        }
+      },
+      "CAM02": {
+        "before": {
+          "reference": 969,
+          "predicted": 505,
+          "matched": 392,
+          "precision": 0.77624,
+          "recall": 0.40454,
+          "f1": 0.53189
+        },
+        "after": {
+          "reference": 969,
+          "predicted": 576,
+          "matched": 465,
+          "precision": 0.80729,
+          "recall": 0.47988,
+          "f1": 0.60194
+        }
+      },
+      "CAM03": {
+        "before": {
+          "reference": 2260,
+          "predicted": 179,
+          "matched": 99,
+          "precision": 0.55307,
+          "recall": 0.04381,
+          "f1": 0.08118
+        },
+        "after": {
+          "reference": 2260,
+          "predicted": 179,
+          "matched": 99,
+          "precision": 0.55307,
+          "recall": 0.04381,
+          "f1": 0.08118
+        }
+      },
+      "CAM04": {
+        "before": {
+          "reference": 356,
+          "predicted": 236,
+          "matched": 126,
+          "precision": 0.5339,
+          "recall": 0.35393,
+          "f1": 0.42568
+        },
+        "after": {
+          "reference": 356,
+          "predicted": 236,
+          "matched": 126,
+          "precision": 0.5339,
+          "recall": 0.35393,
+          "f1": 0.42568
+        }
+      },
+      "CAM05": {
+        "before": {
+          "reference": 1521,
+          "predicted": 15,
+          "matched": 11,
+          "precision": 0.73333,
+          "recall": 0.00723,
+          "f1": 0.01432
+        },
+        "after": {
+          "reference": 1521,
+          "predicted": 15,
+          "matched": 11,
+          "precision": 0.73333,
+          "recall": 0.00723,
+          "f1": 0.01432
+        }
+      },
+      "CAM06": {
+        "before": {
+          "reference": 2349,
+          "predicted": 262,
+          "matched": 149,
+          "precision": 0.5687,
+          "recall": 0.06343,
+          "f1": 0.11413
+        },
+        "after": {
+          "reference": 2349,
+          "predicted": 262,
+          "matched": 159,
+          "precision": 0.60687,
+          "recall": 0.06769,
+          "f1": 0.12179
+        }
+      },
+      "CAM07": {
+        "before": {
+          "reference": 1639,
+          "predicted": 1607,
+          "matched": 1523,
+          "precision": 0.94773,
+          "recall": 0.92923,
+          "f1": 0.93839
+        },
+        "after": {
+          "reference": 1639,
+          "predicted": 1607,
+          "matched": 1523,
+          "precision": 0.94773,
+          "recall": 0.92923,
+          "f1": 0.93839
+        }
+      }
+    }
+  },
+  "vs_previous": {
+    "transitions": {
+      "pair_gain": 35,
+      "other_gain": 1,
+      "pair_loss": 1,
+      "other_loss": 2
+    },
+    "count_error": {
+      "same": 190,
+      "better": 10
+    },
+    "reasons": {
+      "cam02_only": {
+        "owner_cam01": {
+          "missed": 50,
+          "recovered": 7
+        },
+        "near_retained": {
+          "missed": 21,
+          "recovered": 13
+        },
+        "already_cam02": {
+          "missed": 12,
+          "recovered": 9
+        },
+        "near_addition": {
+          "missed": 7,
+          "recovered": 1
+        },
+        "history_distance": {
+          "missed": 7,
+          "recovered": 4
+        },
+        "shifted_outside": {
+          "missed": 5,
+          "recovered": 0
+        }
+      },
+      "both": {
+        "shifted_outside": {
+          "missed": 1,
+          "recovered": 0
+        },
+        "owner_cam01": {
+          "missed": 1,
+          "recovered": 1
+        }
+      },
+      "neither": {
+        "no_cam02": {
+          "missed": 32,
+          "recovered": 0
+        }
+      }
+    },
+    "previous_at_05m": {
+      "plaza": {
+        "reference": 3570,
+        "predicted": 3434,
+        "matched": 2786,
+        "precision": 0.8113,
+        "recall": 0.78039,
+        "f1": 0.79555,
+        "extra_views": 27,
+        "ticks": 200,
+        "count_mae": 1.73
+      },
+      "overlap": {
+        "reference": 284,
+        "matched": 148,
+        "missed": 136,
+        "recall": 0.52113,
+        "extra_views": 3
+      }
+    },
+    "previous_at_1m": {
+      "plaza": {
+        "reference": 3570,
+        "predicted": 3434,
+        "matched": 3036,
+        "precision": 0.8841,
+        "recall": 0.85042,
+        "f1": 0.86693,
+        "extra_views": 54,
+        "ticks": 200,
+        "count_mae": 1.73
+      },
+      "overlap": {
+        "reference": 284,
+        "matched": 199,
+        "missed": 85,
+        "recall": 0.7007,
+        "extra_views": 9
+      }
+    }
+  },
+  "gd42": {
+    "ticks": 20983,
+    "incomplete": [
+      8378
+    ],
+    "ticks_changed": 3105,
+    "before": 158505,
+    "added": 4569,
+    "after": 163074
+  },
+  "worker": {
+    "gd3bench-full-7-8f4f4e7225": {
+      "ticks": 240,
+      "incomplete": [],
+      "ticks_changed": 76,
+      "before": 4215,
+      "added": 105,
+      "after": 4320
+    },
+    "gd3bench-full-7-4e8394afe8": {
+      "ticks": 240,
+      "incomplete": [],
+      "ticks_changed": 76,
+      "before": 4215,
+      "added": 105,
+      "after": 4320
+    }
+  }
+}

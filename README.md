@@ -104,7 +104,7 @@ PostgreSQL, Parquet và Kafka. Chạy lại cùng đoạn với lưu trữ đạ
 [Benchmark V7 trên cùng đoạn 24 giây](docs/plaza-v7.md) đã nhận đủ 5.280 ảnh qua 6 lượt.
 Worker theo kịp 1 camera, đạt 27,69–29,27/30 ảnh mỗi giây với 3 camera và 26,25–28,84/70 với 7 camera.
 [Kết quả GD3 cũ](docs/benchmark-gd3.md) dùng YOLO11n. [Rà lại 11 lượt](docs/plaza-review11.md) giữ nguyên 621 nhãn, bản đề xuất 628 chờ nhóm kiểm chứng.
-[GD4.1](docs/gd4-1.md) đã tính 7 homography và đối chiếu 25 mốc chung. [GD4.2](docs/gd4-2.md) đã kiểm tra 22 mốc mới và vùng giao. Sau [phân công theo ô](docs/gd4-3.md), [bù điểm từ CAM02](docs/gd4-3-recovery.md) giảm số lượt bỏ sót ở vùng giao CAM02–06 từ 192 xuống 136 trên 284 lượt người theo thời điểm.
+[GD4.1](docs/gd4-1.md) đã tính 7 homography và đối chiếu 25 mốc chung. [GD4.2](docs/gd4-2.md) đã kiểm tra 22 mốc mới và vùng giao. Trong 284 lượt người theo thời điểm ở vùng giao CAM02–06, số lượt chưa khớp giảm từ 192 khi [phân công theo ô](docs/gd4-3.md) xuống 136 khi [bù điểm](docs/gd4-3-recovery.md) và 102 sau [hiệu chỉnh vị trí](docs/gd4-3-residual.md).
 
 ## Bắt đầu
 
@@ -269,6 +269,8 @@ tests/              kiểm thử detector, timeline, đếm người, qua vạch
 - [x] **GD4.2** [Chiếu điểm chân lên bản đồ, kiểm tra 22 mốc riêng và xác định vùng giao](docs/gd4-2.md).
 - [x] **GD4.3** [Phân công camera và đánh giá ngoại tuyến trên nhãn vị trí WILDTRACK](docs/gd4-3.md).
 - [x] [Bù quan sát bị mất ở vùng CAM02–06 và đánh giá lại cả 7 camera](docs/gd4-3-recovery.md).
+- [x] [Phân tích 136 lượt thiếu, ghép điểm CAM02 với CAM01 và CAM06 rồi chấm lại 7 camera](docs/gd4-3-residual.md).
+- [x] [Rà 40 lượt của ID 86 và 1108, chốt GD4.3 ngoại tuyến](docs/gd4-3-review40.md). Có thể bắt đầu GD4.4 với số người theo vùng. Tra vùng từ vị trí sau hợp nhất và giữ riêng camera nguồn.
 - [ ] Nhóm rà độc lập các điểm giáp ranh CAM02–06, nhất là người đi sát nhau và các đoạn ngoài 200 giây đầu.
 - [ ] **GD4.4** Xuất chuỗi thời gian theo zone và tuyến đã xác minh. Giữ riêng số liệu chưa thể hợp nhất.
 

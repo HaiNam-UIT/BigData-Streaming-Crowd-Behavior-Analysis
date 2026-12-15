@@ -5,10 +5,10 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy.optimize import linear_sum_assignment
 from scipy.spatial.distance import cdist
 
 from evaluation.check_plaza_calibration import check_landmarks, render_marks
+from spatial.matching import match_pairs
 from spatial.overlap import PlazaMap, areas, inside
 from spatial.plaza import ROOT, CAMERAS, load_config
 
@@ -40,17 +40,6 @@ def location(position):
     if not isinstance(position, int) or not 0 <= position < 480*1440:
         raise ValueError("Invalid positionID")
     return -3 + position % 480 * .025, -9 + position // 480 * .025
-
-
-def match_pairs(actual, truth, radius):
-    """Maximise matches within radius, then minimise total distance."""
-    if not len(actual) or not len(truth):
-        return []
-    distances = cdist(actual, truth)
-    cost = np.where(distances <= radius, distances, (1+min(distances.shape))*radius)
-    i, j = linear_sum_assignment(cost)
-    return [(int(a), int(b), float(distances[a, b])) for a, b in zip(i, j)
-            if distances[a, b] <= radius]
 
 
 def match_points(actual, truth, radius):
