@@ -12,7 +12,7 @@ import yaml
 from ai_service.virtual_line import (CrossingTracker, LineCountingConfig,
                                      load_lines_from_dict, load_zones_from_dict)
 from evaluation.benchmark_plaza_models import CAMERAS, GT, MODELS, OPTIONS, OUT, V7_MODELS, ranges, weights
-from evaluation.evaluate_plaza import compare_clip, load_geometry, read_labels, summarize
+from evaluation.evaluate_plaza import compare_clip, load_geometry, original_line_settings, read_labels, summarize
 
 
 def replay(path, name, photos, clips, geo, tracker_config, *, confidence=None, subset=False):
@@ -72,6 +72,7 @@ def score(directory, models, *, legacy_counter=False):
     tracker_cfg = SimpleNamespace(**yaml.safe_load(tracker_path.read_text(encoding="utf8")))
     geo = load_geometry(GT/"geometry.yaml", Path("configs/geometry.yaml"))
     if legacy_counter:
+        geo = original_line_settings(geo)
         geo["line_counting"]["occlusion_ratio"] = 0.0
     source, clips, labels = read_labels(GT, 10000, final_photos=True)
     review = pd.read_csv(GT/"independent_review/zone_occupancy_gt.csv")

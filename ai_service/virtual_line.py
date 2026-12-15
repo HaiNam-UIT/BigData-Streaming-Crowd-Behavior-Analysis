@@ -141,6 +141,9 @@ class LineCountingConfig:
     max_gap_seconds: float = 0.0
     # Set to zero to replay older counters or data without box geometry.
     occlusion_ratio: float = 0.0
+    # Opt in per calibrated line. Other cameras keep the original counter.
+    endpoint_consensus_lines: tuple[str, ...] = ()
+    opposing_motion_lines: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if (self.min_consecutive < 1 or self.hysteresis_px < 0 or self.min_dwell_seconds < 0
@@ -188,20 +191,45 @@ class CrossingTracker:
         self.streak = 0
         self.history = deque(maxlen=2)
         self.anchor = None
+        self.check_motion = line.line_id in cfg.opposing_motion_lines
+        self.edge_samples = None
+        self.reject_edge = False
+        if line.line_type == "flow" and line.line_id in cfg.endpoint_consensus_lines:
+            self.radius = max(1, math.ceil(cfg.min_dwell_seconds * cfg.fps / cfg.frame_step))
+            self.edge_samples = deque(maxlen=2 * self.radius + 1)
+
+    def _unsupported_endpoint(self):
+        """Check whether observations near an endpoint mostly fall outside the segment."""
+        line, cfg = self.line, self.cfg
+        t = line._projection_t(self.pending.x, self.pending.y)
+        if (min(t, 1 - t) - cfg.margin_ratio) * line.length > cfg.hysteresis_px:
+            return False
+        # Reuse only observed samples around the crossing, up to confirmation.
+        window = self.radius * cfg.frame_step
+        votes = [clearance for frame, clearance in self.edge_samples
+                 if abs(frame - self.pending.frame_id) <= window]
+        # Keep ties and sub-pixel disagreements. A single interpolated
+        # crossing is unreliable if most nearby observations lie outside.
+        return (len(votes) >= cfg.min_consecutive and min(votes) <= -1.0
+                and 2 * sum(v < 0 for v in votes) > len(votes))
 
     def _occluded(self, x, y, top):
         """Reject motion normal to the line explained by box resize alone."""
         if self.anchor is None or top is None or not math.isfinite(top) or top >= y:
             return False
         x0, y0, top0 = self.anchor
-        # Pixel thresholds calibrated at 960x540. A real step can also resize
-        # the box, so require a nearly stationary upper body on both axes.
-        if abs(x-x0) >= 8 or abs(top-top0) >= 4:
-            return False
+        # Pixel thresholds calibrated at 960x540.
         line = self.line
         delta = line.signed_distance(x, y) - line.signed_distance(x0, y0)
         height_change = (y-top) - (y0-top0)
         projected = height_change * (line.x2-line.x1) / line.length
+        upper = delta - projected
+        # Reappearance can move the bottom across a boundary while the
+        # upper body is already travelling in the opposite direction.
+        opposed = (self.check_motion and line.line_type == "boundary"
+                   and upper * delta < 0 and abs(upper) > 2 * self.cfg.hysteresis_px)
+        if not opposed and (abs(x-x0) >= 8 or abs(top-top0) >= 4):
+            return False
         return (delta * projected > 0
                 and abs(projected) >= max(10, self.cfg.occlusion_ratio * max(y-top, y0-top0)))
 
@@ -212,6 +240,13 @@ class CrossingTracker:
         labels = ("IN", "OUT") if line.line_type == "boundary" else ("FORWARD", "REVERSE")
         step = frame - self.last_frame if self.last_frame is not None else cfg.frame_step
         d = line.signed_distance(x, y)
+        if self.edge_samples is not None:
+            progress = line._projection_t(x, y)
+            clearance = min(progress - t_lo, t_hi - progress) * line.length
+            self.edge_samples.append((frame, clearance))
+            # Freeze the vote even if a slow crossing needs longer to confirm.
+            if self.pending and frame - self.pending.frame_id == self.radius * cfg.frame_step:
+                self.reject_edge = self._unsupported_endpoint()
         if cfg.occlusion_ratio:
             if step != cfg.frame_step:
                 self.history.clear()
@@ -253,6 +288,7 @@ class CrossingTracker:
                 direction = line.crosses((px, py), (x, y), t_lo, t_hi)
                 self.pending = None
                 if direction is not None:
+                    self.reject_edge = False
                     alpha = prev_d / (prev_d - d)
                     # Qua khoảng che, dùng frame quan sát đầu tiên bên mới.
                     self.pending = CrossingEvent(
@@ -288,7 +324,7 @@ class CrossingTracker:
         self.stable = side
         self.streak = 0
         if self.pending is not None:
-            if self._occluded(x, y, top):
+            if self.reject_edge or self._occluded(x, y, top):
                 self.pending = None
                 return None
             # Vẫn cập nhật phía ổn định khi bỏ một lượt đảo chiều nhanh.

@@ -84,6 +84,14 @@ def read_labels(gt, cut, *, final_photos=False):
     return photos, clips, events
 
 
+def original_line_settings(geometry):
+    """Retain published pre-CAM07 benchmark settings without changing the live config."""
+    counting = dict(geometry["line_counting"])
+    counting.pop("endpoint_consensus_lines", None)
+    counting.pop("opposing_motion_lines", None)
+    return {**geometry, "line_counting": counting}
+
+
 def load_geometry(snapshot, config):
     geo = yaml.safe_load(snapshot.read_text(encoding="utf-8"))
     if config is not None:

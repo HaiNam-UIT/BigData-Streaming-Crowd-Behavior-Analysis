@@ -11,7 +11,7 @@ from evaluation.benchmark_gd1_v7 import digest
 from evaluation.benchmark_plaza_models import GT
 from evaluation.check_ownership import reference, score
 from evaluation.check_recovery import replay, session, subset_counts
-from evaluation.evaluate_plaza import compare_clip, load_geometry, read_labels
+from evaluation.evaluate_plaza import compare_clip, load_geometry, original_line_settings, read_labels
 from evaluation.export_timeseries import RUNS, export
 from evaluation.full_v7 import CAMERAS, MODEL, OUT, ROOT, SOURCE, video_info
 from evaluation.plaza_crossings import session_tracks
@@ -180,7 +180,8 @@ def main():
     if (manifest["videos"] != video_info() or manifest["sha256"] != digest(MODEL)
             or manifest["sha256"] != frozen["sha256"] or frozen["lag_ticks"] != LAG):
         raise ValueError("Video, weights or fusion lag mismatch")
-    geometry = load_geometry(GT / "geometry.yaml", ROOT / "configs/geometry.yaml")
+    # The historical V7 series is the before-side of evaluation.review_cam07.
+    geometry = original_line_settings(load_geometry(GT / "geometry.yaml", ROOT / "configs/geometry.yaml"))
     mapping = layout(geometry, load_yaml(ROOT / "configs/verified_routes.yaml"))
     world = PlazaMap()
     clocks = {c: ReplayTimeline.from_config(cfg["timeline"], c) for c in CAMERAS}

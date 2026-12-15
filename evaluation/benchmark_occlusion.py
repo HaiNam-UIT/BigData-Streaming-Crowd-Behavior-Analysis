@@ -9,7 +9,7 @@ import pandas as pd
 from ai_service.virtual_line import (CrossingTracker, LineCountingConfig, load_lines_from_dict,
                                      load_zones_from_dict)
 from evaluation.benchmark_gd1_v7 import check_inputs, clip_metrics
-from evaluation.evaluate_plaza import DIRECTIONS, compare_clip, load_geometry, read_labels
+from evaluation.evaluate_plaza import DIRECTIONS, compare_clip, load_geometry, original_line_settings, read_labels
 from evaluation.occlusion_tracks import CAMERAS, DEFAULT, GT, ROOT, V7_MODELS
 
 
@@ -58,7 +58,7 @@ def replay(data, lines, zone, targets, config):
 def main():
     check_inputs(DEFAULT)
     geo = load_geometry(GT / "geometry.yaml", Path("configs/geometry.yaml"))
-    config = LineCountingConfig(fps=10, **geo["line_counting"])
+    config = LineCountingConfig(fps=10, **original_line_settings(geo)["line_counting"])
     photos, clips, original = read_labels(GT, 10000, final_photos=True)
     labels = {"original": original, "proposed": proposals(clips, original)}
     results, detail = [], []

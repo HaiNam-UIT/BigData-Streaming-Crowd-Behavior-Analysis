@@ -82,5 +82,8 @@ line_counting:
   max_gap_seconds: 0.6
   cooldown_seconds: 1.0
   occlusion_ratio: 0.20
+  # CAM07 only, calibrated at 960 x 540. Keep both original counting segments.
+  endpoint_consensus_lines: [F_CAM07_01]
+  opposing_motion_lines: [L_SE_01]
 zone_occupancy: {window_seconds: 60.0}
 tracking_motion: {min_track_frames: 10, smoothing_window: 5, stationary_speed_px: 5.0, meters_per_pixel: 0.0}

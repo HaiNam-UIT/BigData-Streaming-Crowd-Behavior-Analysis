@@ -53,6 +53,19 @@ def test_occlusion_does_not_increment_stream_window_or_change_occupancy():
     assert (zone["occupancy"], zone["inflow"], zone["outflow"]) == (1, 0, 0)
 
 
+def test_flow_endpoint_consensus_keeps_distinct_people_across_window_boundary():
+    cam = camera(14, start=6)
+    cam.cfg.endpoint_consensus_lines = ("F",)
+    rows = []
+    for tick, x in enumerate([45, 40, 35, 25, 20, 15, 10, 5], start=6):
+        row = frame(cam, tick, x, x, x)
+        for track, y in zip(row["tracks"], [6, 8, 7 if tick in (8, 9) else 1]):
+            track["bottom_center_xy"] = [x, y]
+        rows.append(row)
+    events = apply(cam, rows)["zone-crossings"]
+    assert [(e["track_id"], e["frame_id"]) for e in events] == [(1, 20), (2, 20)]
+
+
 def test_boundary_confirmation_delayed_across_windows():
     cam = camera(14, start=7)
     first = apply(cam, [frame(cam, t, x, x) for t, x in enumerate([65, 60, 40], 7)])

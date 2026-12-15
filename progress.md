@@ -1,8 +1,10 @@
 # SE363 · Bàn giao đồ án phân tích đám đông đa camera
 
-Cập nhật ngày 15/12/2026 · Nhánh `gd4-4/v7-full-session` từ `ef676c3` trên `gd4-4/zone-timeseries`.
+Cập nhật ngày 15/12/2026 · Nhánh `gd4-4/cam07-crossing-review` từ `a80d0e0` trên `gd4-4/v7-full-session`.
 
-**[V7 toàn phiên](docs/gd4-4-v7.md)** đã xử lý 146.973 khung hình từ 7 camera. Dùng `artifacts/runs/gd44_v7/series/zones_10s.csv` cho GD5.1, giữ đúng 210 cửa sổ và loại mẫu bắc qua 2 cửa sổ thiếu. MAE đếm toàn sân 1,86 trên 200 mốc WILDTRACK. Trên 21 clip GD1, V7 có 72 lượt báo thừa so với 24 của YOLO11n. Ưu tiên rà vạch vàng CAM07, giữ nguyên 621 nhãn gốc. [Biểu đồ](docs/gd4-4-v7.png).
+**[Rà lại CAM07](docs/cam07-review.md)** đã giảm số báo thừa từ 20 xuống 16 và số bỏ sót từ 16 xuống 15 trên 3 clip. Dùng `artifacts/runs/cam07_review/v7/series` cho GD5.1. Giữ nguyên số người theo vùng, dùng bảng vạch đã cập nhật riêng. Không tự bổ sung nhãn còn tranh luận.
+
+**[V7 toàn phiên](docs/gd4-4-v7.md)** đã xử lý 146.973 khung hình từ 7 camera. Dùng `artifacts/runs/gd44_v7/series/zones_10s.csv` cho GD5.1, giữ đúng 210 cửa sổ và loại mẫu bắc qua 2 cửa sổ thiếu. MAE đếm toàn sân 1,86 trên 200 mốc WILDTRACK. Trên 21 clip GD1, V7 có 72 lượt báo thừa so với 24 của YOLO11n. Đây là mốc trước khi sửa CAM07, giữ nguyên 621 nhãn gốc. [Biểu đồ](docs/gd4-4-v7.png).
 
 **[GD4.4 ngoại tuyến](docs/gd4-4.md)** đã xuất 208 cửa sổ đủ 10 giây trên cả 7 vùng từ tracking YOLO11n. Hai lần chạy V7 cùng đoạn 24 giây cho kết quả giống nhau. Giữ riêng 3.016 lượt qua vạch của phiên dài. Chưa có tuyến đã xác minh. Bước tiếp theo là GD5.1 với chuỗi vùng, giữ khoảng trống khi chia theo thời gian. Cần thêm phiên độc lập để đánh giá dự báo.
 
@@ -104,4 +106,4 @@ Mục tiêu SE363 là một hệ thống AI xử lý luồng gần thời gian t
 
 ## Gợi ý gửi Codex khi nhận việc
 
-> Đọc progress.md, README.md và docs/gd4-4-v7.md. Kiểm tra nhánh và dữ liệu ở artifacts/runs/gd44_v7/series. Bắt đầu GD5.1 từ zones_10s.csv, chia tập theo thời gian. Giữ số lượt qua vạch riêng và bỏ qua cửa sổ thiếu khi tạo mẫu. Phần ảnh GD1 đã chốt, video còn chờ kiểm chứng độc lập.
+> Đọc progress.md, README.md và docs/gd4-4-v7.md. Đọc docs/cam07-review.md và kiểm tra dữ liệu ở artifacts/runs/cam07_review/v7/series. Bắt đầu GD5.1 từ zones_10s.csv, chia tập theo thời gian. Giữ số lượt qua vạch riêng và bỏ qua cửa sổ thiếu khi tạo mẫu. Phần ảnh GD1 đã chốt, video còn chờ kiểm chứng độc lập.

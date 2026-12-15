@@ -10,6 +10,7 @@ from ai_service.config import load_yaml
 from ai_service.preprocessing import ReplayTimeline
 from evaluation.check_ownership import project, reference
 from evaluation.check_recovery import session, worker
+from evaluation.evaluate_plaza import original_line_settings
 from evaluation.plaza_crossings import crossings, session_tracks, worker_tracks
 from evaluation.plaza_footpoints import TICKS
 from spatial.overlap import PlazaMap
@@ -123,7 +124,8 @@ def main():
     world = PlazaMap()
     owner = Ownership(world, frozen["priority"])
     recovery = OverlapRecovery(**frozen["config"])
-    geometry = load_yaml(ROOT / "configs/geometry.yaml")
+    # Reproduce the frozen YOLO11n and worker reports used by review_cam07.
+    geometry = original_line_settings(load_yaml(ROOT / "configs/geometry.yaml"))
     mapping = layout(geometry, load_yaml(ROOT / "configs/verified_routes.yaml"))
     source = load_yaml(ROOT / "producer/video_sources.yaml")
     if (source["site_id"] != world.site or source["session_id"] != world.session
