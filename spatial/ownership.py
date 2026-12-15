@@ -12,18 +12,20 @@ class Ownership:
         if sorted(self.priority) != list(CAMERAS):
             raise ValueError("Expected each camera exactly once")
         self.step = world.step
+        self.coverage = world.zones.copy()
         self.grid = np.zeros_like(world.zones, dtype=np.uint8)
         for name in reversed(self.priority):
             index = CAMERAS.index(name)
             self.grid[(world.zones & (1 << index)) != 0] = index + 1
 
-    def lookup(self, xy):
+    def lookup(self, xy, *, coverage=False):
         pts = np.asarray(xy, float).reshape(-1, 2)
         valid = on_grid(pts)
         owner = np.zeros(len(pts), dtype=np.uint8)
         cells = np.floor((pts[valid] - [BOUNDS[0], BOUNDS[2]]) / self.step).astype(int)
         i, j = np.minimum(cells, np.array(self.grid.shape) - 1).T
-        owner[valid] = self.grid[i, j]
+        grid = self.coverage if coverage else self.grid
+        owner[valid] = grid[i, j]
         return owner
 
     def select(self, camera, xy):

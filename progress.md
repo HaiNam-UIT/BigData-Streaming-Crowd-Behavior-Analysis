@@ -1,6 +1,8 @@
 # SE363 · Bàn giao đồ án phân tích đám đông đa camera
 
-Cập nhật ngày 15/12/2026 · Nhánh `data/yolo26n-crowd-occlusion`.
+Cập nhật ngày 15/12/2026 · Nhánh `gd4-3/cam02-cam06-recovery` từ `556a2f9`.
+
+**[Bù điểm CAM02–CAM06](docs/gd4-3-recovery.md)** đã thử ngoại tuyến với V7 trên 2.800 ảnh. Ở 200 mốc kiểm tra, số khớp vùng giao tăng từ 92 lên 148 trên 284 lượt, MAE toàn sân giảm từ 1,835 còn 1,730. Còn 136 lượt chưa khớp ở 0,5 m. Chưa tích hợp Spark. Đã đối chiếu thêm hai đầu ra worker và tracking GD4.2 gần 35 phút.
 
 **Bản demo hiện dùng [YOLO26n V7](docs/plaza-v7.md).** Tải trọng số riêng. Đã kiểm tra CUDA và đo đầy đủ GD3 hai lần với 1, 3, 7 camera. Với 7 camera, 24 giây video mất 64,6–70,4 giây đến khi lưu xong. Giữ [621 nhãn gốc và 628 đề xuất](docs/plaza-review11.md) tách riêng đến khi nhóm kiểm tra độc lập đủ 21 clip. [GD4.3](docs/gd4-3.md) đã kiểm tra ngoại tuyến. Trước GD4.4 cần rà vùng giáp ranh và các ca bỏ sót khi camera phụ trách bị che.
 
