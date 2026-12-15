@@ -2,7 +2,9 @@
 
 Cập nhật ngày 15/12/2026 · Nhánh `gd5-3/crowd-alerts` từ `21ef704` trên `gd5-2/forecast-baselines`.
 
-**[GD5.3 trên toàn phiên V7](docs/gd5-3.md)** đã phát lại 7 camera, 208/210 cửa sổ đủ dữ liệu. Có 29 cảnh báo tăng mật độ, 3 cảnh báo nghi tụ tập và 24 cảnh báo đổi hướng so với luồng trước đó. Hai cảnh báo tụ tập CAM07 có thể cùng một đợt bị ngắt do mất hình. Đã chuẩn bị 490 đoạn để rà độc lập, chưa có nhãn sự kiện được chốt. Chưa đo precision/recall hay độ trễ khi chạy Spark.
+**[Rà video GD5.3](docs/gd5-3-review.md)** đã kiểm tra 56 cảnh báo trên 7 camera bằng ảnh mẫu và dữ liệu từng tick. Ưu tiên đối chiếu 8 mốc X07, X08, X24, X28 và G2–G5. CAM07 có khả năng báo lại cùng đợt sau mất hình và gộp nhóm thứ hai vào cảnh báo đang hoạt động. Bảng ảnh cục bộ ở `artifacts/runs/gd53_review/review.html`. Không dùng bản rà này làm nhãn độc lập.
+
+**[GD5.3 trên toàn phiên V7](docs/gd5-3.md)** đã phát lại 7 camera, 208/210 cửa sổ đủ dữ liệu. Có 29 cảnh báo tăng mật độ, 3 cảnh báo nghi tụ tập và 24 cảnh báo đổi hướng so với luồng trước đó. Đã chuẩn bị 490 đoạn để rà độc lập, chưa có nhãn sự kiện được chốt. Chưa đo precision/recall hay độ trễ khi chạy Spark.
 
 **[GD5.2 trên 7 camera](docs/gd5-2.md)** đã so sánh giá trị 10 giây cuối, trung bình 60 giây và EWMA ở khoảng dự báo 1, 3, 5 phút. Tập xác thực chọn trung bình 60 giây cho cả số người theo vùng và tổng lượt qua vạch vàng. Với 1 phút, MAE kiểm thử lần lượt là 0,304 người và 3,457 lượt. Các giá trị đích do V7 tạo ra. Xem từng dự báo trong `artifacts/runs/gd52/forecasts.csv`. Bước tiếp theo là GD5.3.
 

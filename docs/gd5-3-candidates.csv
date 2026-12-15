@@ -1,0 +1,41 @@
+﻿id,camera,kind,end,sources,note,priority,time,frame_start,frame_stop
+X01,CAM01,DENSITY_SPIKE,950,v7_shift,"Nhóm đông tiến vào sát bên phải, thấy rõ ở cuối đoạn. Chỉ V7 dịch cửa sổ đạt.",dịch 5 giây,01:35,850,950
+X02,CAM01,DENSITY_SPIKE,3550,v7_shift,"Có nhóm đứng bên phải vào cuối đợt tụ tập số 9, cần phân biệt tăng mật độ với duy trì nhóm.",dịch 5 giây,05:55,3450,3550
+X03,CAM01,DENSITY_SPIKE,12850,v7_shift|y11_shift,"Nhóm ở góc xa bên phải, xuất hiện rõ khi chiếu điểm chân lên ảnh.",dịch 5 giây,21:25,12750,12850
+X04,CAM02,DENSITY_SPIKE,2450,v7_shift|y11_shift,"Người đi vào từ gần bậc thềm, rời vùng nhanh.",dịch 5 giây,04:05,2350,2450
+X05,CAM02,DENSITY_SPIKE,12650,v7_shift|y11_shift,"Người qua sát mép bậc thềm, che khuất cục bộ.",dịch 5 giây,21:05,12550,12650
+X06,CAM02,DENSITY_SPIKE,14950,v7_shift|y11_shift,"Nhóm dồn về trái, một số người đi ngang qua.",dịch 5 giây,24:55,14850,14950
+X07,CAM02,POSSIBLE_COUNTERFLOW,1700,v7_time|y11_time,"Hai lượt ngược ở 164,3 và 169,7 giây. Lượt sau được xác nhận đúng 170,0 giây, sang cửa sổ sau.",giờ cắt,02:50,1600,1700
+X08,CAM02,POSSIBLE_COUNTERFLOW,2700,v7_time|y11_time,"Lượt 259,7 giây được tính muộn vào cửa sổ này, lượt 269,9 lại rơi sang cửa sổ kế. Tính theo lúc cắt có 3 ngược và 2 thuận ở V7.",giờ cắt,04:30,2600,2700
+X09,CAM02,POSSIBLE_COUNTERFLOW,2750,v7_shift|y11_shift,"Cùng đợt X08 khi dịch cửa sổ, tránh cộng hai lần.",dịch 5 giây,04:35,2650,2750
+X10,CAM02,POSSIBLE_COUNTERFLOW,13300,y11|y11_time,"Thấy hai người băng qua gần nhau. Nền V7 là 5/7 thuận, YOLO11n là 6/8 nên khác kết quả.",khác mô hình,22:10,13200,13300
+X11,CAM02,POSSIBLE_COUNTERFLOW,16250,v7_shift|y11_shift,"Có hai chiều qua liên tiếp, hướng thuận nhiều hơn 1 lượt.",dịch 5 giây,27:05,16150,16250
+X12,CAM02,POSSIBLE_COUNTERFLOW,20650,v7_shift|y11_shift,Một số người đi gần nhau rồi qua vạch cùng chiều về phía máy.,dịch 5 giây,34:25,20550,20650
+X13,CAM03,DENSITY_SPIKE,4050,v7_shift,"Vùng nhỏ, người ở xa, khó xác nhận mức tăng. Chỉ V7 khi dịch đạt.",dịch 5 giây,06:45,3952,4052
+X14,CAM03,POSSIBLE_COUNTERFLOW,1250,v7_shift|y11_shift,"Qua gần nhau ở nửa cuối đoạn, V7 ghi 2 ngược và 1 thuận.",dịch 5 giây,02:05,1152,1252
+X15,CAM04,DENSITY_SPIKE,2050,v7_shift|y11_shift,"Một nhóm đi ngang qua giữa vùng, mức tăng ngắn.",dịch 5 giây,03:25,1953,2053
+X16,CAM04,DENSITY_SPIKE,2450,v7_shift|y11_shift,"Đám người từ phải qua trái gần rìa trên, V7 và YOLO11n đều đạt khi dịch.",dịch 5 giây,04:05,2353,2453
+X17,CAM04,DENSITY_SPIKE,4550,v7_shift|y11_shift,Nhiều người qua giữa vùng trong thời gian ngắn.,dịch 5 giây,07:35,4453,4553
+X18,CAM04,DENSITY_SPIKE,6550,v7_shift|y11_shift,Một nhóm qua sát nhau ở cuối cửa sổ dịch.,dịch 5 giây,10:55,6453,6553
+X19,CAM04,DENSITY_SPIKE,13650,v7_shift|y11_shift,Một số người trong vùng rồi rời nhanh về hai phía.,dịch 5 giây,22:45,13553,13653
+X20,CAM04,DENSITY_SPIKE,16500,y11|y11_time,Người vào cuối cửa sổ gốc. Khả năng cùng đợt với X21.,khác mô hình,27:30,16403,16503
+X21,CAM04,DENSITY_SPIKE,16550,v7_shift|y11_shift,"Nhóm băng qua vùng giữa hai cửa sổ, xem cùng X20.",dịch 5 giây,27:35,16453,16553
+X22,CAM04,DENSITY_SPIKE,19150,v7_shift|y11_shift,"Nhiều người vào từ phía phải, mức tăng nằm giữa hai cửa sổ.",dịch 5 giây,31:55,19053,19153
+X23,CAM04,POSSIBLE_COUNTERFLOW,4350,v7_shift|y11_shift,"Người qua vạch gần như cùng lúc, 2 lượt ngược ở cửa sổ dịch.",dịch 5 giây,07:15,4253,4353
+X24,CAM04,POSSIBLE_COUNTERFLOW,4600,v7_time|y11_time,"Lượt ngược cắt ở 449,9 giây nhưng xác nhận lúc 450,2. Tính theo lúc cắt có nền 1 thuận và 5 ngược, sau đó là 2 thuận.",giờ cắt,07:40,4503,4603
+X25,CAM04,POSSIBLE_COUNTERFLOW,5850,v7_shift|y11_shift,Có hai lượt thuận sau phút mà chiều ngược chiếm ưu thế.,dịch 5 giây,09:45,5753,5853
+X26,CAM05,POSSIBLE_COUNTERFLOW,10750,v7_shift|y11_shift,"Nhóm qua ngang trước bậc thềm, hai mô hình cùng thấy luồng đổi chiều.",dịch 5 giây,17:55,10650,10750
+X27,CAM05,POSSIBLE_COUNTERFLOW,11700,y11|y11_time,"Có bốn lượt ngược. Nền V7 chỉ có 5 lượt, YOLO11n có 6 nên đủ điều kiện.",khác mô hình,19:30,11600,11700
+X28,CAM05,POSSIBLE_COUNTERFLOW,13800,v7_time|y11_time,"Lượt thuận 1369,9 giây được xác nhận ở 1370,2. V7 theo giờ cắt có nền 5 thuận và 1 ngược, sau đó 2 thuận và 3 ngược.",giờ cắt,23:00,13700,13800
+X29,CAM05,POSSIBLE_COUNTERFLOW,13850,v7_shift|y11_shift,Có nhiều người đi về phía bậc thềm. Một phần trùng với X28.,dịch 5 giây,23:05,13750,13850
+X30,CAM05,POSSIBLE_COUNTERFLOW,20350,v7_shift|y11_shift,"Các lượt thuận ở mép bậc thềm, nền chủ yếu ngược.",dịch 5 giây,33:55,20250,20350
+X31,CAM06,DENSITY_SPIKE,7050,v7_shift,"Người đi gần rìa xa và tiền cảnh, chỉ V7 khi dịch đạt.",dịch 5 giây,11:45,6950,7050
+X32,CAM06,POSSIBLE_COUNTERFLOW,4950,v7_shift|y11_shift,Đoàn người đổi hướng qua vạch trong khung có che khuất.,dịch 5 giây,08:15,4850,4950
+X33,CAM06,POSSIBLE_COUNTERFLOW,7050,v7_shift|y11_shift,"Người đi về bậc thềm, hai mô hình ghi hai lượt ngược.",dịch 5 giây,11:45,6950,7050
+X34,CAM07,DENSITY_SPIKE,15650,v7_shift|y11_shift,"Nhiều người đi sau người đứng ở giữa vùng, mức tăng ngắn.",dịch 5 giây,26:05,15561,15661
+X35,CAM07,DENSITY_SPIKE,20650,v7_shift|y11_shift,"Nhóm đi qua khu vực trống, có chuyển động qua lại.",dịch 5 giây,34:25,20561,20661
+X36,CAM07,POSSIBLE_COUNTERFLOW,1950,v7_shift,Luồng hai chiều cùng nhóm đứng sát vạch. Chỉ V7 khi dịch đạt.,dịch 5 giây,03:15,1850,1950
+G2,CAM02,DENSITY_SPIKE,9000,v7|y11,"V7 1.2571 → 2.96. Tăng số người trung bình, cần kiểm tra lại vùng ở tick thiếu.",mất lịch sử,15:00,8900,9000
+G3,CAM03,POSSIBLE_COUNTERFLOW,9000,v7|y11,V7 1/6 → 2/0. Lượt thuận/ngược trước và sau. Video cục bộ vẫn có hình.,mất lịch sử,15:00,8902,9002
+G4,CAM04,DENSITY_SPIKE,8600,v7|y11,"V7 0.3472 → 2.37. Tăng số người trung bình, cần kiểm tra lại vùng ở tick thiếu.",mất lịch sử,14:20,8503,8603
+G5,CAM05,POSSIBLE_COUNTERFLOW,8400,v7|y11,V7 5/1 → 0/2. Lượt thuận/ngược trước và sau. Video cục bộ vẫn có hình.,mất lịch sử,14:00,8300,8400
