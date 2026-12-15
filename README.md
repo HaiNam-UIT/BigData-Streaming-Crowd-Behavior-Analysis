@@ -287,7 +287,7 @@ GRU giảm 20,94% MAE dự báo lượt qua vạch vàng so với việc giữ g
 Kết quả GRU này thuộc thử nghiệm trước GD5.1. Cần đo lại trên chuỗi V7, trên phiên mới và khi chạy streaming.
 
 - [x] **GD5.1** [Tạo đặc trưng và chia tập theo thời gian trên 7 camera](docs/gd5-1.md). Có 208/210 cửa sổ đủ dữ liệu. Với 1 phút lịch sử, tập kiểm thử có 30 mốc dự báo 1 phút và 6 mốc dự báo 5 phút.
-- [ ] **GD5.2** Dự báo occupancy và flow bằng giá trị gần nhất hoặc trung bình trượt. Đo MAE/RMSE.
+- [x] **GD5.2** [So sánh 3 phương pháp dự báo trên 7 camera](docs/gd5-2.md). Trung bình trượt 60 giây đạt MAE 0,304 người/vùng và 3,457 lượt/vạch khi dự báo 1 phút trên tập kiểm thử V7.
 - [ ] **GD5.3** Xây luật cảnh báo tăng mật độ, tụ tập và đi ngược luồng. Chuẩn bị nhãn sự kiện.
 - [ ] **GD5.4** Khi đủ dữ liệu, thử Embedded AI trong Spark. So sánh với luật bằng precision, recall và độ trễ.
 - [ ] **GD5.5 · Ngoài MVP** Thử Person Re-ID và Global ID khi có nhãn liên kết xuyên camera.

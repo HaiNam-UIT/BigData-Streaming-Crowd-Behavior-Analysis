@@ -1,6 +1,8 @@
 # SE363 · Bàn giao đồ án phân tích đám đông đa camera
 
-Cập nhật ngày 15/12/2026 · Nhánh `gd5-1/temporal-features` từ `c3e4982` trên `gd4-4/cam07-crossing-review`.
+Cập nhật ngày 15/12/2026 · Nhánh `gd5-2/forecast-baselines` từ `ef01c4c` trên `gd5-1/temporal-features`.
+
+**[GD5.2 trên 7 camera](docs/gd5-2.md)** đã so sánh giá trị 10 giây cuối, trung bình 60 giây và EWMA ở khoảng dự báo 1, 3, 5 phút. Tập xác thực chọn trung bình 60 giây cho cả số người theo vùng và tổng lượt qua vạch vàng. Với 1 phút, MAE kiểm thử lần lượt là 0,304 người và 3,457 lượt. Các giá trị đích do V7 tạo ra. Xem từng dự báo trong `artifacts/runs/gd52/forecasts.csv`. Bước tiếp theo là GD5.3.
 
 **[GD5.1 trên 7 camera](docs/gd5-1.md)** đã đối chiếu 4.866 mẫu với chuỗi V7 và từng lượt qua vạch. Dùng `artifacts/runs/gd51` cho GD5.2. Bắt đầu với 1 phút lịch sử và dự báo 1 phút. Tập kiểm thử có 30 mốc chung cho 7 camera. Mốc 5 phút chỉ có 6 thời điểm kiểm thử. Các mục GD4 bên dưới ghi lại kết quả từng phiên bản.
 
@@ -108,4 +110,4 @@ Mục tiêu SE363 là một hệ thống AI xử lý luồng gần thời gian t
 
 ## Gợi ý gửi Codex khi nhận việc
 
-> Đọc docs/gd5-1.md và chạy python -m evaluation.check_gd51. Làm GD5.2 với các tệp zones_1m_* và lines_1m_* trong artifacts/runs/gd51. So sánh giá trị gần nhất với trung bình trượt, báo MAE/RMSE từng vùng và từng vạch. Chọn cấu hình bằng tập xác thực. Giữ nguyên cách chia theo thời gian và 621 nhãn video GD1 đang chờ kiểm chứng độc lập.
+> Đọc docs/gd5-1.md và docs/gd5-2.md. Bắt đầu GD5.3 với luật cảnh báo tăng mật độ, tụ tập và đi ngược luồng. Dùng lịch sử đã xác nhận, giữ riêng từng chiều vạch vàng, tôn trọng khoảng thiếu hình. Chuẩn bị nhãn sự kiện để kiểm chứng độc lập. Giữ nguyên 621 nhãn video GD1.

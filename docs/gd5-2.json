@@ -1,0 +1,281 @@
+{
+  "history_seconds": 60,
+  "bin_seconds": 10,
+  "ewma_alpha": 0.2857142857142857,
+  "targets": {
+    "zones": "mean_occupancy",
+    "lines": "flow_crossings"
+  },
+  "selection": "Minimum pooled validation MAE, then RMSE, then method order",
+  "methods": [
+    "last_10s",
+    "mean_60s",
+    "ewma_60s"
+  ],
+  "results": [
+    {
+      "kind": "zones",
+      "minutes": 1,
+      "split": "val",
+      "rows": 217,
+      "origins": 31,
+      "selected": "mean_60s",
+      "scores": {
+        "last_10s": {
+          "MAE": 0.44657450076804917,
+          "RMSE": 0.6022229897985332
+        },
+        "mean_60s": {
+          "MAE": 0.27315668202764976,
+          "RMSE": 0.39707544221474567
+        },
+        "ewma_60s": {
+          "MAE": 0.2984503393255982,
+          "RMSE": 0.4192525196995197
+        }
+      }
+    },
+    {
+      "kind": "zones",
+      "minutes": 1,
+      "split": "test",
+      "rows": 210,
+      "origins": 30,
+      "selected": "mean_60s",
+      "scores": {
+        "last_10s": {
+          "MAE": 0.40169047619047615,
+          "RMSE": 0.5682801841740285
+        },
+        "mean_60s": {
+          "MAE": 0.3041269841269841,
+          "RMSE": 0.4583306493427906
+        },
+        "ewma_60s": {
+          "MAE": 0.3108799675519858,
+          "RMSE": 0.4506632989603822
+        }
+      }
+    },
+    {
+      "kind": "lines",
+      "minutes": 1,
+      "split": "val",
+      "rows": 217,
+      "origins": 31,
+      "selected": "mean_60s",
+      "scores": {
+        "last_10s": {
+          "MAE": 6.1658986175115205,
+          "RMSE": 8.010937224031485
+        },
+        "mean_60s": {
+          "MAE": 3.3087557603686637,
+          "RMSE": 4.536589595862769
+        },
+        "ewma_60s": {
+          "MAE": 3.7999538194862255,
+          "RMSE": 5.043064839737357
+        }
+      }
+    },
+    {
+      "kind": "lines",
+      "minutes": 1,
+      "split": "test",
+      "rows": 210,
+      "origins": 30,
+      "selected": "mean_60s",
+      "scores": {
+        "last_10s": {
+          "MAE": 5.623809523809523,
+          "RMSE": 7.286974680894672
+        },
+        "mean_60s": {
+          "MAE": 3.4571428571428573,
+          "RMSE": 4.250490167812021
+        },
+        "ewma_60s": {
+          "MAE": 3.6307720312307463,
+          "RMSE": 4.53560732041621
+        }
+      }
+    },
+    {
+      "kind": "zones",
+      "minutes": 3,
+      "split": "val",
+      "rows": 133,
+      "origins": 19,
+      "selected": "mean_60s",
+      "scores": {
+        "last_10s": {
+          "MAE": 0.4517460317460318,
+          "RMSE": 0.596610273024215
+        },
+        "mean_60s": {
+          "MAE": 0.256750208855472,
+          "RMSE": 0.369258572849631
+        },
+        "ewma_60s": {
+          "MAE": 0.2757032430523498,
+          "RMSE": 0.3924083046416018
+        }
+      }
+    },
+    {
+      "kind": "zones",
+      "minutes": 3,
+      "split": "test",
+      "rows": 126,
+      "origins": 18,
+      "selected": "mean_60s",
+      "scores": {
+        "last_10s": {
+          "MAE": 0.4505511463844797,
+          "RMSE": 0.6002207996466252
+        },
+        "mean_60s": {
+          "MAE": 0.31642857142857145,
+          "RMSE": 0.44796859514691345
+        },
+        "ewma_60s": {
+          "MAE": 0.31642427894339215,
+          "RMSE": 0.4576049555071301
+        }
+      }
+    },
+    {
+      "kind": "lines",
+      "minutes": 3,
+      "split": "val",
+      "rows": 133,
+      "origins": 19,
+      "selected": "mean_60s",
+      "scores": {
+        "last_10s": {
+          "MAE": 18.548872180451127,
+          "RMSE": 24.114233153917706
+        },
+        "mean_60s": {
+          "MAE": 9.571428571428571,
+          "RMSE": 12.326083353079666
+        },
+        "ewma_60s": {
+          "MAE": 10.737277208547127,
+          "RMSE": 13.754530375278364
+        }
+      }
+    },
+    {
+      "kind": "lines",
+      "minutes": 3,
+      "split": "test",
+      "rows": 126,
+      "origins": 18,
+      "selected": "mean_60s",
+      "scores": {
+        "last_10s": {
+          "MAE": 16.642857142857142,
+          "RMSE": 20.62880556521921
+        },
+        "mean_60s": {
+          "MAE": 7.563492063492063,
+          "RMSE": 9.359232772788488
+        },
+        "ewma_60s": {
+          "MAE": 8.194458446752023,
+          "RMSE": 10.337721839420976
+        }
+      }
+    },
+    {
+      "kind": "zones",
+      "minutes": 5,
+      "split": "val",
+      "rows": 49,
+      "origins": 7,
+      "selected": "mean_60s",
+      "scores": {
+        "last_10s": {
+          "MAE": 0.5513333333333333,
+          "RMSE": 0.7007065627456546
+        },
+        "mean_60s": {
+          "MAE": 0.38603401360544226,
+          "RMSE": 0.48082649696268404
+        },
+        "ewma_60s": {
+          "MAE": 0.39317409829139854,
+          "RMSE": 0.49718251249363843
+        }
+      }
+    },
+    {
+      "kind": "zones",
+      "minutes": 5,
+      "split": "test",
+      "rows": 42,
+      "origins": 6,
+      "selected": "mean_60s",
+      "scores": {
+        "last_10s": {
+          "MAE": 0.3662936507936508,
+          "RMSE": 0.44696194634608605
+        },
+        "mean_60s": {
+          "MAE": 0.33092063492063495,
+          "RMSE": 0.37562870753701183
+        },
+        "ewma_60s": {
+          "MAE": 0.3154255422626983,
+          "RMSE": 0.3603184116528694
+        }
+      }
+    },
+    {
+      "kind": "lines",
+      "minutes": 5,
+      "split": "val",
+      "rows": 49,
+      "origins": 7,
+      "selected": "mean_60s",
+      "scores": {
+        "last_10s": {
+          "MAE": 32.0,
+          "RMSE": 42.37153453411276
+        },
+        "mean_60s": {
+          "MAE": 13.653061224489797,
+          "RMSE": 15.905973720586866
+        },
+        "ewma_60s": {
+          "MAE": 16.093070538024666,
+          "RMSE": 19.591387181964645
+        }
+      }
+    },
+    {
+      "kind": "lines",
+      "minutes": 5,
+      "split": "test",
+      "rows": 42,
+      "origins": 6,
+      "selected": "mean_60s",
+      "scores": {
+        "last_10s": {
+          "MAE": 31.214285714285715,
+          "RMSE": 38.63535267330268
+        },
+        "mean_60s": {
+          "MAE": 13.738095238095237,
+          "RMSE": 17.017497997509448
+        },
+        "ewma_60s": {
+          "MAE": 14.70550906789439,
+          "RMSE": 18.01010025479538
+        }
+      }
+    }
+  ]
+}
