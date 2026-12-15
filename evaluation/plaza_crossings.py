@@ -7,14 +7,14 @@ from ai_service.virtual_line import CrossingTracker, LineCountingConfig, load_li
 from spatial.plaza import CAMERAS
 
 
-def tracked_points(path, cam, clock, geometry, meta):
+def tracked_points(path, cam, clock, geometry, meta, detector="yolo11n"):
     columns = ["frame_id", "track_id", "bottom_center_x", "bottom_center_y", "bbox_y1"]
     df = pd.read_csv(path, usecols=columns + ["site_id", "session_id", "camera_id", "detector",
                                             "tracker", "frame_width", "frame_height"])
     if (len(df) != meta["source_rows"] or not df.frame_id.is_monotonic_increasing
             or df.duplicated(["frame_id", "track_id"]).any()
             or not (df.camera_id.eq(cam) & df.site_id.eq(geometry["site_id"])
-                    & df.session_id.eq(geometry["session_id"]) & df.detector.eq("yolo11n")
+                    & df.session_id.eq(geometry["session_id"]) & df.detector.eq(detector)
                     & df.tracker.eq("bytetrack.yaml") & df.frame_width.eq(960)
                     & df.frame_height.eq(540)).all()):
         raise ValueError(f"Unexpected tracking input for {cam}")
@@ -27,10 +27,10 @@ def tracked_points(path, cam, clock, geometry, meta):
             yield cam, ticks[frame], tid, x, y, top
 
 
-def session_tracks(directory, clocks, geometry, meta):
+def session_tracks(directory, clocks, geometry, meta, detector="yolo11n"):
     for cam in CAMERAS:
         yield from tracked_points(directory / cam / "tracking_results.csv", cam, clocks[cam],
-                                  geometry, meta["cameras"][cam])
+                                  geometry, meta["cameras"][cam], detector)
 
 
 def worker_tracks(path, clocks):

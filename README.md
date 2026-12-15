@@ -273,6 +273,7 @@ tests/              kiểm thử detector, timeline, đếm người, qua vạch
 - [x] [Rà 40 lượt của ID 86 và 1108, chốt GD4.3 ngoại tuyến](docs/gd4-3-review40.md).
 - [ ] Nhóm rà độc lập các điểm giáp ranh CAM02–06, nhất là người đi sát nhau và các đoạn ngoài 200 giây đầu.
 - [x] **GD4.4** [Xuất và đối chiếu chuỗi ngoại tuyến theo vùng, vạch và tuyến đã xác minh](docs/gd4-4.md). Có 208/210 cửa sổ đủ 10 giây trên 7 vùng. Bảng tuyến hiện trống.
+- [x] [Chạy YOLO26n V7 toàn phiên trên 7 camera và so với YOLO11n](docs/gd4-4-v7.md). MAE toàn sân giảm từ 3,07 xuống 1,86 người trên 200 mốc có nhãn. Dùng chuỗi V7 cho GD5.1 và rà riêng vạch vàng CAM07.
 - [ ] Xác minh tuyến giữa các vùng, ghi bằng chứng và chọn một nguồn đếm cho từng chiều trong [cấu hình tuyến](configs/verified_routes.yaml).
 
 <a id="gd5"></a>
