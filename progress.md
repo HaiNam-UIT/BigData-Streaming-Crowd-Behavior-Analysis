@@ -1,6 +1,8 @@
 # SE363 · Bàn giao đồ án phân tích đám đông đa camera
 
-Cập nhật ngày 15/12/2026 · Nhánh `gd4-4/cam07-crossing-review` từ `a80d0e0` trên `gd4-4/v7-full-session`.
+Cập nhật ngày 15/12/2026 · Nhánh `gd5-1/temporal-features` từ `c3e4982` trên `gd4-4/cam07-crossing-review`.
+
+**[GD5.1 trên 7 camera](docs/gd5-1.md)** đã đối chiếu 4.866 mẫu với chuỗi V7 và từng lượt qua vạch. Dùng `artifacts/runs/gd51` cho GD5.2. Bắt đầu với 1 phút lịch sử và dự báo 1 phút. Tập kiểm thử có 30 mốc chung cho 7 camera. Mốc 5 phút chỉ có 6 thời điểm kiểm thử. Các mục GD4 bên dưới ghi lại kết quả từng phiên bản.
 
 **[Rà lại CAM07](docs/cam07-review.md)** đã giảm số báo thừa từ 20 xuống 16 và số bỏ sót từ 16 xuống 15 trên 3 clip. Dùng `artifacts/runs/cam07_review/v7/series` cho GD5.1. Giữ nguyên số người theo vùng, dùng bảng vạch đã cập nhật riêng. Không tự bổ sung nhãn còn tranh luận.
 
@@ -106,4 +108,4 @@ Mục tiêu SE363 là một hệ thống AI xử lý luồng gần thời gian t
 
 ## Gợi ý gửi Codex khi nhận việc
 
-> Đọc progress.md, README.md và docs/gd4-4-v7.md. Đọc docs/cam07-review.md và kiểm tra dữ liệu ở artifacts/runs/cam07_review/v7/series. Bắt đầu GD5.1 từ zones_10s.csv, chia tập theo thời gian. Giữ số lượt qua vạch riêng và bỏ qua cửa sổ thiếu khi tạo mẫu. Phần ảnh GD1 đã chốt, video còn chờ kiểm chứng độc lập.
+> Đọc docs/gd5-1.md và chạy python -m evaluation.check_gd51. Làm GD5.2 với các tệp zones_1m_* và lines_1m_* trong artifacts/runs/gd51. So sánh giá trị gần nhất với trung bình trượt, báo MAE/RMSE từng vùng và từng vạch. Chọn cấu hình bằng tập xác thực. Giữ nguyên cách chia theo thời gian và 621 nhãn video GD1 đang chờ kiểm chứng độc lập.

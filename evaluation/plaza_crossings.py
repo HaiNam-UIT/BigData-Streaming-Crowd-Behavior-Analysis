@@ -44,7 +44,7 @@ def worker_tracks(path, clocks):
                 yield cam, tick, track["track_id"], *track["bottom_center_xy"], track["bbox_xyxy"][1]
 
 
-def crossings(tracks, geometry, clocks, session_id):
+def crossings(tracks, geometry, clocks, session_id, *, include_confirmation=False):
     lines = load_lines_from_dict(geometry)
     by_camera = {c: [line for line in lines if line.camera_id == c] for c in CAMERAS}
     cfg = LineCountingConfig(fps=clocks[CAMERAS[0]].fps, **geometry["line_counting"])
@@ -57,6 +57,9 @@ def crossings(tracks, geometry, clocks, session_id):
             event = states[key].update(tick, x, y, "", geometry["site_id"], session_id, tid, top=top)
             if event is not None:
                 t = event.frame_id
-                rows.append((t, cam, clocks[cam].source_frame(t), tid, event.line_id, event.direction))
-    return pd.DataFrame(rows, columns=["tick", "camera_id", "frame_id", "track_id", "line_id",
-                                       "direction"]).sort_values(["tick", "camera_id", "line_id", "track_id"])
+                row = (t, cam, clocks[cam].source_frame(t), tid, event.line_id, event.direction)
+                rows.append((*row, tick) if include_confirmation else row)
+    columns = ["tick", "camera_id", "frame_id", "track_id", "line_id", "direction"]
+    if include_confirmation:
+        columns.append("confirmed_tick")
+    return pd.DataFrame(rows, columns=columns).sort_values(["tick", "camera_id", "line_id", "track_id"])
