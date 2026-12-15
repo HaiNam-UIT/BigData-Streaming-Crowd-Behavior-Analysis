@@ -1,0 +1,412 @@
+{
+  "site_id": "PLAZA_01",
+  "fps": 10,
+  "window_seconds": 10,
+  "verified_routes": 0,
+  "grid_step_m": 0.05,
+  "exclusive_area_m2": {
+    "Z_E": 49.0625,
+    "Z_N": 35.735,
+    "Z_NE": 12.64,
+    "Z_S": 32.23,
+    "Z_W": 4.1075,
+    "Z_SW": 58.6875,
+    "Z_SE": 51.27
+  },
+  "session_model": "yolo11n",
+  "worker": {
+    "gd3bench-full-7-8f4f4e7225": {
+      "session_id": "gd3bench-full-7-8f4f4e7225",
+      "start_tick": 4670,
+      "stop_tick": 4910,
+      "complete_ticks": 240,
+      "missing": [],
+      "total": 4320,
+      "added": 105,
+      "different_owner": 128,
+      "unassigned": 0,
+      "zone_rows": 28,
+      "complete_zone_rows": 14,
+      "local_rows": 112,
+      "complete_local_rows": 56,
+      "route_rows": 0,
+      "crossings": 73,
+      "unresolved": 0,
+      "per_camera": {
+        "CAM04": {
+          "zone": "Z_S",
+          "person_ticks": 343,
+          "mean": 1.4292,
+          "peak": 6,
+          "directions": {
+            "FORWARD": 3,
+            "IN": 2,
+            "OUT": 4,
+            "REVERSE": 4
+          }
+        },
+        "CAM07": {
+          "zone": "Z_SE",
+          "person_ticks": 2072,
+          "mean": 8.6333,
+          "peak": 11,
+          "directions": {
+            "FORWARD": 6,
+            "IN": 3,
+            "OUT": 0,
+            "REVERSE": 3
+          }
+        },
+        "CAM01": {
+          "zone": "Z_E",
+          "person_ticks": 546,
+          "mean": 2.275,
+          "peak": 6,
+          "directions": {
+            "FORWARD": 4,
+            "IN": 6,
+            "OUT": 1,
+            "REVERSE": 0
+          }
+        },
+        "CAM03": {
+          "zone": "Z_NE",
+          "person_ticks": 69,
+          "mean": 0.2875,
+          "peak": 3,
+          "directions": {
+            "FORWARD": 3,
+            "IN": 4,
+            "OUT": 1,
+            "REVERSE": 1
+          }
+        },
+        "CAM02": {
+          "zone": "Z_N",
+          "person_ticks": 336,
+          "mean": 1.4,
+          "peak": 5,
+          "directions": {
+            "FORWARD": 1,
+            "IN": 2,
+            "OUT": 2,
+            "REVERSE": 4
+          }
+        },
+        "CAM06": {
+          "zone": "Z_SW",
+          "person_ticks": 898,
+          "mean": 3.7417,
+          "peak": 8,
+          "directions": {
+            "FORWARD": 5,
+            "IN": 1,
+            "OUT": 4,
+            "REVERSE": 3
+          }
+        },
+        "CAM05": {
+          "zone": "Z_W",
+          "person_ticks": 56,
+          "mean": 0.2333,
+          "peak": 3,
+          "directions": {
+            "FORWARD": 0,
+            "IN": 4,
+            "OUT": 2,
+            "REVERSE": 0
+          }
+        }
+      }
+    },
+    "gd3bench-full-7-4e8394afe8": {
+      "session_id": "gd3bench-full-7-4e8394afe8",
+      "start_tick": 4670,
+      "stop_tick": 4910,
+      "complete_ticks": 240,
+      "missing": [],
+      "total": 4320,
+      "added": 105,
+      "different_owner": 128,
+      "unassigned": 0,
+      "zone_rows": 28,
+      "complete_zone_rows": 14,
+      "local_rows": 112,
+      "complete_local_rows": 56,
+      "route_rows": 0,
+      "crossings": 73,
+      "unresolved": 0,
+      "per_camera": {
+        "CAM04": {
+          "zone": "Z_S",
+          "person_ticks": 343,
+          "mean": 1.4292,
+          "peak": 6,
+          "directions": {
+            "FORWARD": 3,
+            "IN": 2,
+            "OUT": 4,
+            "REVERSE": 4
+          }
+        },
+        "CAM07": {
+          "zone": "Z_SE",
+          "person_ticks": 2072,
+          "mean": 8.6333,
+          "peak": 11,
+          "directions": {
+            "FORWARD": 6,
+            "IN": 3,
+            "OUT": 0,
+            "REVERSE": 3
+          }
+        },
+        "CAM01": {
+          "zone": "Z_E",
+          "person_ticks": 546,
+          "mean": 2.275,
+          "peak": 6,
+          "directions": {
+            "FORWARD": 4,
+            "IN": 6,
+            "OUT": 1,
+            "REVERSE": 0
+          }
+        },
+        "CAM03": {
+          "zone": "Z_NE",
+          "person_ticks": 69,
+          "mean": 0.2875,
+          "peak": 3,
+          "directions": {
+            "FORWARD": 3,
+            "IN": 4,
+            "OUT": 1,
+            "REVERSE": 1
+          }
+        },
+        "CAM02": {
+          "zone": "Z_N",
+          "person_ticks": 336,
+          "mean": 1.4,
+          "peak": 5,
+          "directions": {
+            "FORWARD": 1,
+            "IN": 2,
+            "OUT": 2,
+            "REVERSE": 4
+          }
+        },
+        "CAM06": {
+          "zone": "Z_SW",
+          "person_ticks": 898,
+          "mean": 3.7417,
+          "peak": 8,
+          "directions": {
+            "FORWARD": 5,
+            "IN": 1,
+            "OUT": 4,
+            "REVERSE": 3
+          }
+        },
+        "CAM05": {
+          "zone": "Z_W",
+          "person_ticks": 56,
+          "mean": 0.2333,
+          "peak": 3,
+          "directions": {
+            "FORWARD": 0,
+            "IN": 4,
+            "OUT": 2,
+            "REVERSE": 0
+          }
+        }
+      }
+    }
+  },
+  "recovery": "docs/gd4-3-residual.json",
+  "session": {
+    "session_id": "session_001",
+    "start_tick": 0,
+    "stop_tick": 20983,
+    "complete_ticks": 20982,
+    "missing": [
+      {
+        "tick": 8378,
+        "missing_cameras": "CAM07"
+      }
+    ],
+    "total": 163074,
+    "added": 4569,
+    "different_owner": 5346,
+    "unassigned": 0,
+    "zone_rows": 1470,
+    "complete_zone_rows": 1456,
+    "local_rows": 5880,
+    "complete_local_rows": 5848,
+    "route_rows": 0,
+    "crossings": 3016,
+    "unresolved": 0,
+    "per_camera": {
+      "CAM04": {
+        "zone": "Z_S",
+        "person_ticks": 10330,
+        "mean": 0.4923,
+        "peak": 6,
+        "directions": {
+          "FORWARD": 104,
+          "IN": 131,
+          "OUT": 53,
+          "REVERSE": 48
+        }
+      },
+      "CAM07": {
+        "zone": "Z_SE",
+        "person_ticks": 63440,
+        "mean": 3.0235,
+        "peak": 12,
+        "directions": {
+          "FORWARD": 120,
+          "IN": 54,
+          "OUT": 21,
+          "REVERSE": 83
+        }
+      },
+      "CAM01": {
+        "zone": "Z_E",
+        "person_ticks": 21103,
+        "mean": 1.0058,
+        "peak": 8,
+        "directions": {
+          "FORWARD": 146,
+          "IN": 254,
+          "OUT": 70,
+          "REVERSE": 44
+        }
+      },
+      "CAM03": {
+        "zone": "Z_NE",
+        "person_ticks": 3814,
+        "mean": 0.1818,
+        "peak": 4,
+        "directions": {
+          "FORWARD": 184,
+          "IN": 280,
+          "OUT": 79,
+          "REVERSE": 57
+        }
+      },
+      "CAM02": {
+        "zone": "Z_N",
+        "person_ticks": 42604,
+        "mean": 2.0305,
+        "peak": 9,
+        "directions": {
+          "FORWARD": 247,
+          "IN": 195,
+          "OUT": 85,
+          "REVERSE": 128
+        }
+      },
+      "CAM06": {
+        "zone": "Z_SW",
+        "person_ticks": 20635,
+        "mean": 0.9835,
+        "peak": 8,
+        "directions": {
+          "FORWARD": 132,
+          "IN": 40,
+          "OUT": 71,
+          "REVERSE": 38
+        }
+      },
+      "CAM05": {
+        "zone": "Z_W",
+        "person_ticks": 1148,
+        "mean": 0.0547,
+        "peak": 3,
+        "directions": {
+          "FORWARD": 206,
+          "IN": 20,
+          "OUT": 29,
+          "REVERSE": 97
+        }
+      }
+    }
+  },
+  "labels": {
+    "ticks": 200,
+    "model": "plaza-yolo26n-v7.pt",
+    "predicted": 3444,
+    "reference": 3570,
+    "reference_unassigned": 11,
+    "uncovered": [
+      {
+        "tick": 1035,
+        "x_m": 8.35,
+        "y_m": 1.1
+      },
+      {
+        "tick": 1060,
+        "x_m": 5.5,
+        "y_m": -3.825
+      },
+      {
+        "tick": 1065,
+        "x_m": 5.5,
+        "y_m": -3.825
+      },
+      {
+        "tick": 1070,
+        "x_m": 8.35,
+        "y_m": 1.1
+      },
+      {
+        "tick": 1070,
+        "x_m": 5.5,
+        "y_m": -3.825
+      },
+      {
+        "tick": 1135,
+        "x_m": 8.25,
+        "y_m": 5.225
+      },
+      {
+        "tick": 1470,
+        "x_m": 5.35,
+        "y_m": 20.1
+      },
+      {
+        "tick": 1535,
+        "x_m": 8.5,
+        "y_m": 13.1
+      },
+      {
+        "tick": 1560,
+        "x_m": 8.2,
+        "y_m": 6.7
+      },
+      {
+        "tick": 1595,
+        "x_m": 8.2,
+        "y_m": 6.75
+      },
+      {
+        "tick": 1685,
+        "x_m": 8.3,
+        "y_m": 2.6
+      }
+    ],
+    "different_owner": 84,
+    "plaza_mae": 1.68,
+    "zone_mae": {
+      "Z_E": 0.81,
+      "Z_N": 0.61,
+      "Z_NE": 0.385,
+      "Z_S": 0.635,
+      "Z_W": 0.05,
+      "Z_SW": 0.53,
+      "Z_SE": 0.355
+    }
+  }
+}

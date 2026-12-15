@@ -15,7 +15,7 @@ Thiết kế đầy đủ: [PROJECT_DESIGN_AND_DATA.md](PROJECT_DESIGN_AND_DATA.
 | P4 | Thu thập dữ liệu plaza (7 camera) | ✅ Video [WILDTRACK](https://www.epfl.ch/labs/cvlab/data/data-wildtrack/) đã nén ở 10 FPS |
 | P4 | Annotation zone/line | 🔶 7/7 zone + line đã vẽ, line còn cần tinh chỉnh |
 | P4 | Ground truth occupancy | ✅ [Đã chốt 210 ảnh, gồm 60 ảnh bất đồng](docs/gan-nhan.md#chot-anh) |
-| P5 | Multi-camera aggregation | 🔶 [Đã phân công camera theo ô và đo trùng ngoại tuyến](docs/gd4-3.md), chưa tích hợp streaming |
+| P5 | Multi-camera aggregation | 🔶 [Đã xuất chuỗi 10 giây theo 7 vùng sau hợp nhất](docs/gd4-4.md), chưa tích hợp streaming |
 | P6 | Served AI | ✅ [Đã đo tải 7 camera, đạt 70 FPS ở một số lượt](docs/trien-khai.md#gd24) · GD2.4 |
 | P6 | Kafka + Flink | 🔶 Demo ghép khung hình hai camera |
 | P6 | Kafka + PostgreSQL | ✅ [8 topic, 10 bảng và kiểm thử tích hợp](docs/gd3-1.md) · GD3.1 |
@@ -270,9 +270,10 @@ tests/              kiểm thử detector, timeline, đếm người, qua vạch
 - [x] **GD4.3** [Phân công camera và đánh giá ngoại tuyến trên nhãn vị trí WILDTRACK](docs/gd4-3.md).
 - [x] [Bù quan sát bị mất ở vùng CAM02–06 và đánh giá lại cả 7 camera](docs/gd4-3-recovery.md).
 - [x] [Phân tích 136 lượt thiếu, ghép điểm CAM02 với CAM01 và CAM06 rồi chấm lại 7 camera](docs/gd4-3-residual.md).
-- [x] [Rà 40 lượt của ID 86 và 1108, chốt GD4.3 ngoại tuyến](docs/gd4-3-review40.md). Có thể bắt đầu GD4.4 với số người theo vùng. Tra vùng từ vị trí sau hợp nhất và giữ riêng camera nguồn.
+- [x] [Rà 40 lượt của ID 86 và 1108, chốt GD4.3 ngoại tuyến](docs/gd4-3-review40.md).
 - [ ] Nhóm rà độc lập các điểm giáp ranh CAM02–06, nhất là người đi sát nhau và các đoạn ngoài 200 giây đầu.
-- [ ] **GD4.4** Xuất chuỗi thời gian theo zone và tuyến đã xác minh. Giữ riêng số liệu chưa thể hợp nhất.
+- [x] **GD4.4** [Xuất và đối chiếu chuỗi ngoại tuyến theo vùng, vạch và tuyến đã xác minh](docs/gd4-4.md). Có 208/210 cửa sổ đủ 10 giây trên 7 vùng. Bảng tuyến hiện trống.
+- [ ] Xác minh tuyến giữa các vùng, ghi bằng chứng và chọn một nguồn đếm cho từng chiều trong [cấu hình tuyến](configs/verified_routes.yaml).
 
 <a id="gd5"></a>
 

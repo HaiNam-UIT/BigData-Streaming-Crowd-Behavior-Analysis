@@ -1,16 +1,18 @@
 # SE363 · Bàn giao đồ án phân tích đám đông đa camera
 
-Cập nhật ngày 15/12/2026 · Nhánh `gd4-3/cam02-cam06-recovery` từ `556a2f9`.
+Cập nhật ngày 15/12/2026 · Nhánh `gd4-4/zone-timeseries` từ `23bb15d` trên `gd4-3/cam02-cam06-recovery`.
 
-**[Chốt GD4.3 ngoại tuyến](docs/gd4-3-review40.md)** sau khi rà 40 lượt của ID 86 và 1108 tại 33 mốc. Giữ nguyên cấu hình. Bắt đầu GD4.4 bằng chuỗi số người theo vùng từ tọa độ sau hợp nhất. 84/3.444 điểm có camera nguồn khác camera phụ trách ô. Chưa gộp lưu lượng thành tuyến vì 14 vạch chưa gắn `edge_id`. Nhóm vẫn cần rà độc lập ngoài 200 giây đầu.
+**[GD4.4 ngoại tuyến](docs/gd4-4.md)** đã xuất 208 cửa sổ đủ 10 giây trên cả 7 vùng từ tracking YOLO11n. Hai lần chạy V7 cùng đoạn 24 giây cho kết quả giống nhau. Giữ riêng 3.016 lượt qua vạch của phiên dài. Chưa có tuyến đã xác minh. Bước tiếp theo là GD5.1 với chuỗi vùng, giữ khoảng trống khi chia theo thời gian. Cần thêm phiên độc lập để đánh giá dự báo.
+
+**[Chốt GD4.3 ngoại tuyến](docs/gd4-3-review40.md)** sau khi rà 40 lượt của ID 86 và 1108 tại 33 mốc. Giữ nguyên cấu hình. 84/3.444 điểm có camera nguồn khác camera phụ trách ô. Nhóm vẫn cần rà độc lập ngoài 200 giây đầu.
 
 **[Hiệu chỉnh vùng giao CAM02–CAM06](docs/gd4-3-residual.md)** đã thử ngoại tuyến với V7 trên 2.800 ảnh. Đã phân tích 136 lượt chưa khớp của [bản bù trước](docs/gd4-3-recovery.md). Bản mới tìm lại 35 lượt và mất 1 lượt, còn 102/284 lượt chưa khớp ở 0,5 m. MAE toàn sân giảm từ 1,730 còn 1,680. Chưa tích hợp Spark. Đã đối chiếu hai đầu ra worker và tracking GD4.2 gần 35 phút. Ưu tiên kiểm chứng độc lập nhóm đứng sát ranh CAM01.
 
-**Bản demo hiện dùng [YOLO26n V7](docs/plaza-v7.md).** Tải trọng số riêng. Đã kiểm tra CUDA và đo đầy đủ GD3 hai lần với 1, 3, 7 camera. Với 7 camera, 24 giây video mất 64,6–70,4 giây đến khi lưu xong. Giữ [621 nhãn gốc và 628 đề xuất](docs/plaza-review11.md) tách riêng đến khi nhóm kiểm tra độc lập đủ 21 clip. [GD4.3](docs/gd4-3.md) đã kiểm tra ngoại tuyến. Trước GD4.4 cần rà vùng giáp ranh và các ca bỏ sót khi camera phụ trách bị che.
+**Bản demo hiện dùng [YOLO26n V7](docs/plaza-v7.md).** Tải trọng số riêng. Đã kiểm tra CUDA và đo đầy đủ GD3 hai lần với 1, 3, 7 camera. Với 7 camera, 24 giây video mất 64,6–70,4 giây đến khi lưu xong. Giữ [621 nhãn gốc và 628 đề xuất](docs/plaza-review11.md) tách riêng đến khi nhóm kiểm tra độc lập đủ 21 clip. [GD4.3](docs/gd4-3.md) đã kiểm tra ngoại tuyến. Tiếp tục rà độc lập vùng giáp ranh và các ca bỏ sót khi camera phụ trách bị che.
 
 ## Mốc trước khi chọn V7 ngày 14/12/2026
 
-**GD1 đã chốt phần ảnh. GD3.6 đã hoàn thành.** Đã phân xử 60 bất đồng trên 210 ảnh, điều chỉnh 17 nhãn so với lượt AI đầu và chấm lại trên 7 camera. [MAE 0,217 và RMSE 0,519 người trên 115 ảnh kiểm thử](docs/danh-gia-plaza.md#chot-anh). Còn 21 clip cần kiểm chứng độc lập. Đã tính Homography cho 7 camera. Đã chiếu điểm chân và đo vùng giao. Tiếp theo là **GD4.3**.
+**GD1 đã chốt phần ảnh. GD3.6 đã hoàn thành.** Đã phân xử 60 bất đồng trên 210 ảnh, điều chỉnh 17 nhãn so với lượt AI đầu và chấm lại trên 7 camera. [MAE 0,217 và RMSE 0,519 người trên 115 ảnh kiểm thử](docs/danh-gia-plaza.md#chot-anh). Còn 21 clip cần kiểm chứng độc lập. Đã tính Homography cho 7 camera. Đã chiếu điểm chân và đo vùng giao. Kết quả mới hơn ở đầu trang.
 
 ## Thử nghiệm huấn luyện ngày 13/12/2026
 
@@ -61,8 +63,8 @@ Dùng `spatial.plaza.Camera.to_ground` cho tọa độ video còn méo ở 960 �
 
 [GD4.2](docs/gd4-2.md) đã chiếu 434.435 quan sát trong vùng đếm trên toàn phiên. Có 18/21 cặp vùng giao nhau.
 Trên 22 mốc mới, khoảng cách giữa các góc nhìn có p50 6,84 cm và p95 21,24 cm. Với nhãn người ở 400 thời điểm đầu, ghép trong 0,5 m đạt precision 79,95% và recall 56,53%.
-Trước khi phân công vùng ở **GD4.3**, rà lại độ lệch CAM02 với nhãn theo từng đoạn và đếm thủ công phần giao CAM01–03. Giữ nguyên timeline đến khi có bằng chứng từ video.
-Chưa có Global ID. Chưa cộng số đếm từ nhiều camera.
+Cần kiểm tra độc lập độ lệch CAM02 theo từng đoạn và đếm thủ công phần giao CAM01–03. Giữ nguyên timeline đến khi có bằng chứng từ video.
+Chưa có Global ID. GD4.4 đếm theo ô sau hợp nhất.
 
 ## Việc tiếp theo cho người kiểm tra dữ liệu
 
@@ -100,4 +102,4 @@ Mục tiêu SE363 là một hệ thống AI xử lý luồng gần thời gian t
 
 ## Gợi ý gửi Codex khi nhận việc
 
-> Đọc progress.md, README.md và docs/gd3-1.md đến docs/gd3-6.md. Kiểm tra nhánh, git status và dữ liệu có sẵn. Đọc docs/gd4-1.md, docs/gd4-2.md và bắt đầu GD4.3 trên 7 camera. Giữ hành vi CLI và trạng thái tracking riêng từng camera. Phần ảnh GD1 đã chốt, video còn chờ kiểm chứng độc lập.
+> Đọc progress.md, README.md và docs/gd4-4.md. Kiểm tra nhánh và dữ liệu ở artifacts/runs/gd44. Bắt đầu GD5.1 từ zones_10s.csv, chia tập theo thời gian. Giữ số lượt qua vạch riêng và bỏ qua cửa sổ thiếu khi tạo mẫu. Phần ảnh GD1 đã chốt, video còn chờ kiểm chứng độc lập.
