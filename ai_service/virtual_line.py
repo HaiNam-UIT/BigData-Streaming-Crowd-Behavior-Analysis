@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import logging
 import math
+from collections import deque
 from dataclasses import dataclass, field
 from typing import Any, Iterable, Sequence
 
@@ -138,11 +139,14 @@ class LineCountingConfig:
     cooldown_seconds: float = 0.0
     # Thời lượng bị mất quan sát, không gồm 2 frame hai bên. Mặc định tắt.
     max_gap_seconds: float = 0.0
+    # Set to zero to replay older counters or data without box geometry.
+    occlusion_ratio: float = 0.0
 
     def __post_init__(self) -> None:
         if (self.min_consecutive < 1 or self.hysteresis_px < 0 or self.min_dwell_seconds < 0
                 or self.frame_step < 1 or self.fps <= 0 or self.cooldown_seconds < 0
-                or not math.isfinite(self.max_gap_seconds) or self.max_gap_seconds < 0):
+                or not math.isfinite(self.max_gap_seconds) or self.max_gap_seconds < 0
+                or not 0 <= self.occlusion_ratio <= 1):
             raise ValueError("Cấu hình chống đếm lặp không hợp lệ")
 
 
@@ -164,11 +168,12 @@ class CrossingEvent:
     zone_id: str | None = None
 
 
-def _iter_track_points(track: pd.DataFrame) -> Iterable[tuple[int, float, float, str]]:
+def _iter_track_points(track: pd.DataFrame) -> Iterable[tuple[int, float, float, str, float | None]]:
     """Sinh (frame_id, x, y, timestamp) theo thứ tự frame."""
     for row in track.itertuples(index=False):
         ts = getattr(row, "timestamp", "")
-        yield int(row.frame_id), float(row.bottom_center_x), float(row.bottom_center_y), str(ts)
+        yield (int(row.frame_id), float(row.bottom_center_x), float(row.bottom_center_y),
+               str(ts), getattr(row, "bbox_y1", None))
 
 
 class CrossingTracker:
@@ -181,15 +186,43 @@ class CrossingTracker:
         self.last_frame = self.last_counted = None
         self.approaching = False
         self.streak = 0
+        self.history = deque(maxlen=2)
+        self.anchor = None
 
-    def update(self, frame, x, y, ts, site_id, session_id, tid) -> CrossingEvent | None:
+    def _occluded(self, x, y, top):
+        """Reject motion normal to the line explained by box resize alone."""
+        if self.anchor is None or top is None or not math.isfinite(top) or top >= y:
+            return False
+        x0, y0, top0 = self.anchor
+        # Pixel thresholds calibrated at 960x540. A real step can also resize
+        # the box, so require a nearly stationary upper body on both axes.
+        if abs(x-x0) >= 8 or abs(top-top0) >= 4:
+            return False
+        line = self.line
+        delta = line.signed_distance(x, y) - line.signed_distance(x0, y0)
+        height_change = (y-top) - (y0-top0)
+        projected = height_change * (line.x2-line.x1) / line.length
+        return (delta * projected > 0
+                and abs(projected) >= max(10, self.cfg.occlusion_ratio * max(y-top, y0-top0)))
+
+    def update(self, frame, x, y, ts, site_id, session_id, tid, *, top=None) -> CrossingEvent | None:
         line, cfg = self.line, self.cfg
         t_lo, t_hi = cfg.margin_ratio, 1.0 - cfg.margin_ratio
         max_missing = math.floor(cfg.max_gap_seconds * cfg.fps + 1e-9)
         labels = ("IN", "OUT") if line.line_type == "boundary" else ("FORWARD", "REVERSE")
         step = frame - self.last_frame if self.last_frame is not None else cfg.frame_step
-        self.last_frame = frame
         d = line.signed_distance(x, y)
+        if cfg.occlusion_ratio:
+            if step != cfg.frame_step:
+                self.history.clear()
+            if top is None or not math.isfinite(top) or top >= y:
+                self.history.clear()
+                self.anchor = None
+            else:
+                if self.previous is not None and self.previous[2] * d < 0:
+                    self.anchor = self.history[0] if self.history else None
+                self.history.append((x, y, top))
+        self.last_frame = frame
         if step > cfg.frame_step:
             # Chỉ nối cùng ID đã tiến về vạch từ phía ổn định. Không dùng
             # thời gian mất dấu để xác nhận lượt cũ hay nối cú nhảy xa.
@@ -255,6 +288,9 @@ class CrossingTracker:
         self.stable = side
         self.streak = 0
         if self.pending is not None:
+            if self._occluded(x, y, top):
+                self.pending = None
+                return None
             # Vẫn cập nhật phía ổn định khi bỏ một lượt đảo chiều nhanh.
             # Dùng thời điểm cắt thực tế, không dùng thời điểm xác nhận.
             if (self.last_counted is None
@@ -303,8 +339,8 @@ def count_crossings(
         for tid, g in cam_df.groupby("track_id", sort=True):
             state = CrossingTracker(line, cfg)
             g = g.sort_values("frame_id").drop_duplicates("frame_id")
-            for frame, x, y, ts in _iter_track_points(g):
-                event = state.update(frame, x, y, ts, site_id, session_id, tid)
+            for frame, x, y, ts, top in _iter_track_points(g):
+                event = state.update(frame, x, y, ts, site_id, session_id, tid, top=top)
                 if event is not None:
                     events.append(event)
 

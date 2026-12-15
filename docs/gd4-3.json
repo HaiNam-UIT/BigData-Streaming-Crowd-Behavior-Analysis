@@ -1,0 +1,252 @@
+{
+  "model": "plaza-yolo26n-v7.pt",
+  "sha256": "b79d84087d25b7712ca02116838a579ae120734612e07baf1ba9598f85b101bf",
+  "device": "cuda:0",
+  "step_m": 0.05,
+  "priority": [
+    "CAM07",
+    "CAM01",
+    "CAM05",
+    "CAM03",
+    "CAM04",
+    "CAM06",
+    "CAM02"
+  ],
+  "fit": {
+    "CAM01": {
+      "reference": 1275,
+      "predicted": 1106,
+      "matched": 890,
+      "precision": 0.8047,
+      "recall": 0.69804,
+      "f1": 0.74759
+    },
+    "CAM02": {
+      "reference": 1962,
+      "predicted": 1513,
+      "matched": 739,
+      "precision": 0.48843,
+      "recall": 0.37666,
+      "f1": 0.42532
+    },
+    "CAM03": {
+      "reference": 1167,
+      "predicted": 1064,
+      "matched": 712,
+      "precision": 0.66917,
+      "recall": 0.61011,
+      "f1": 0.63828
+    },
+    "CAM04": {
+      "reference": 238,
+      "predicted": 252,
+      "matched": 152,
+      "precision": 0.60317,
+      "recall": 0.63866,
+      "f1": 0.62041
+    },
+    "CAM05": {
+      "reference": 736,
+      "predicted": 687,
+      "matched": 515,
+      "precision": 0.74964,
+      "recall": 0.69973,
+      "f1": 0.72382
+    },
+    "CAM06": {
+      "reference": 1741,
+      "predicted": 1354,
+      "matched": 908,
+      "precision": 0.67061,
+      "recall": 0.52154,
+      "f1": 0.58675
+    },
+    "CAM07": {
+      "reference": 562,
+      "predicted": 557,
+      "matched": 447,
+      "precision": 0.80251,
+      "recall": 0.79537,
+      "f1": 0.79893
+    }
+  },
+  "area_m2": {
+    "CAM01": 49.0625,
+    "CAM02": 35.735,
+    "CAM03": 12.64,
+    "CAM04": 32.23,
+    "CAM05": 4.1075,
+    "CAM06": 58.6875,
+    "CAM07": 51.27
+  },
+  "evaluation": {
+    "0.5": {
+      "before": {
+        "reference": 3570,
+        "predicted": 9336,
+        "matched": 3123,
+        "precision": 0.33451,
+        "recall": 0.87479,
+        "f1": 0.48396,
+        "extra_views": 4670,
+        "ticks": 200,
+        "count_mae": 28.83
+      },
+      "after": {
+        "reference": 3570,
+        "predicted": 3373,
+        "matched": 2729,
+        "precision": 0.80907,
+        "recall": 0.76443,
+        "f1": 0.78612,
+        "extra_views": 27,
+        "ticks": 200,
+        "count_mae": 1.835
+      }
+    },
+    "1.0": {
+      "before": {
+        "reference": 3570,
+        "predicted": 9336,
+        "matched": 3328,
+        "precision": 0.35647,
+        "recall": 0.93221,
+        "f1": 0.51573,
+        "extra_views": 5431,
+        "ticks": 200,
+        "count_mae": 28.83
+      },
+      "after": {
+        "reference": 3570,
+        "predicted": 3373,
+        "matched": 2975,
+        "precision": 0.882,
+        "recall": 0.83333,
+        "f1": 0.85698,
+        "extra_views": 54,
+        "ticks": 200,
+        "count_mae": 1.835
+      }
+    }
+  },
+  "shared_reference_test": {
+    "CAM01-CAM03": {
+      "shared": 2070,
+      "ticks_with_shared": 200,
+      "peak": 20
+    },
+    "CAM02-CAM06": {
+      "shared": 284,
+      "ticks_with_shared": 145,
+      "peak": 4
+    }
+  },
+  "gd42": {
+    "ticks": 20983,
+    "incomplete_ticks": [
+      8378
+    ],
+    "retained": {
+      "CAM01": 21084,
+      "CAM02": 43306,
+      "CAM03": 3814,
+      "CAM04": 10330,
+      "CAM05": 1148,
+      "CAM06": 15386,
+      "CAM07": 63440
+    },
+    "complete_total": 158505
+  },
+  "gd42_timing": {
+    "CAM02": [
+      {
+        "start": 0,
+        "ticks": 98,
+        "nominal": 284,
+        "best": 564,
+        "offsets": [
+          -6
+        ]
+      },
+      {
+        "start": 500,
+        "ticks": 100,
+        "nominal": 323,
+        "best": 584,
+        "offsets": [
+          -4
+        ]
+      },
+      {
+        "start": 1000,
+        "ticks": 100,
+        "nominal": 354,
+        "best": 438,
+        "offsets": [
+          -2
+        ]
+      },
+      {
+        "start": 1500,
+        "ticks": 100,
+        "nominal": 268,
+        "best": 287,
+        "offsets": [
+          -1
+        ]
+      }
+    ],
+    "CAM06": [
+      {
+        "start": 0,
+        "ticks": 98,
+        "nominal": 214,
+        "best": 309,
+        "offsets": [
+          -3
+        ]
+      },
+      {
+        "start": 500,
+        "ticks": 100,
+        "nominal": 425,
+        "best": 462,
+        "offsets": [
+          -3
+        ]
+      },
+      {
+        "start": 1000,
+        "ticks": 100,
+        "nominal": 569,
+        "best": 606,
+        "offsets": [
+          -2
+        ]
+      },
+      {
+        "start": 1500,
+        "ticks": 100,
+        "nominal": 504,
+        "best": 528,
+        "offsets": [
+          -2
+        ]
+      }
+    ]
+  },
+  "stream_replay": [
+    {
+      "session": "gd3bench-full-7-8f4f4e7225",
+      "frames": 1680,
+      "initial": 11367,
+      "retained": 4215
+    },
+    {
+      "session": "gd3bench-full-7-4e8394afe8",
+      "frames": 1680,
+      "initial": 11367,
+      "retained": 4215
+    }
+  ]
+}

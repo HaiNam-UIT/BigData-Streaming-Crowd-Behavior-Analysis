@@ -38,6 +38,21 @@ def apply(cam, frames):
     return results
 
 
+def test_occlusion_does_not_increment_stream_window_or_change_occupancy():
+    cam = camera(7)
+    cam.cfg.occlusion_ratio = .20
+    cam.lines[0] = VirtualLine("L", "CAM01", 0, 60, 100, 60, zone_id="Z")
+    rows = []
+    for tick, bottom in enumerate([80, 80, 45, 45, 45, 45, 45]):
+        row = frame(cam, tick, 40)
+        row["tracks"][0].update(bottom_center_xy=[40, bottom], bbox_xyxy=[30, 5, 50, bottom])
+        rows.append(row)
+    result = apply(cam, rows)
+    assert result["zone-crossings"] == []
+    zone, = result["zone-state"]
+    assert (zone["occupancy"], zone["inflow"], zone["outflow"]) == (1, 0, 0)
+
+
 def test_boundary_confirmation_delayed_across_windows():
     cam = camera(14, start=7)
     first = apply(cam, [frame(cam, t, x, x) for t, x in enumerate([65, 60, 40], 7)])
@@ -88,6 +103,14 @@ def test_unconfirmed_and_expired_tracks():
     out = apply(cam, [frame(cam, 0, 10), frame(cam, 1, 60)] + [frame(cam, t) for t in range(2, 20)])
     assert not out["zone-crossings"] and not cam.states
     assert len(out["zone-state"]) == 2
+
+
+def test_last_reactivation_tick_preserves_side_without_bridging():
+    cam = camera(36, track_buffer=30)
+    rows = [frame(cam, 0, 60)] + [frame(cam, t) for t in range(1, 32)]
+    rows += [frame(cam, t, x) for t, x in enumerate([51, 44, 43, 42], 32)]
+    event, = apply(cam, rows)["zone-crossings"]
+    assert (event["frame_id"], event["direction"]) == (44, "IN")
 
 
 def test_cam06_reactivation_inside_hysteresis_keeps_stable_side():

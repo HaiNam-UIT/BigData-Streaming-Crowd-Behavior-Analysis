@@ -33,13 +33,13 @@ py -3.11 -m venv .venv
 Có thể chạy bằng CPU. Kiểm tra CUDA bằng
 ` .\.venv\Scripts\python.exe -c "import torch; print(torch.cuda.is_available())"`.
 Nếu kết quả là `False`, chọn `--device cpu` hoặc cài bản PyTorch phù hợp với GPU.
-Lần đầu chạy YOLO có thể cần mạng nếu thiếu `artifacts/models/yolo11n.pt`.
+Chuẩn bị [trọng số Plaza V7](plaza-v7.md) trước khi chạy. Tệp fine-tune cần lấy riêng từ nhóm.
 
 <a id="ai-server"></a>
 
 ## Khởi động AI Server (GD2.2)
 
-Từ thư mục gốc, kiểm tra trọng số đã có tại `artifacts/models/yolo11n.pt`.
+Từ thư mục gốc, kiểm tra trọng số đã có tại `artifacts/models/plaza-yolo26n-v7.pt`.
 Nếu vừa cập nhật từ GD2.1 hoặc GD2.2, cài lại danh sách thư viện của AI Service ở mục 2.
 Một tiến trình Uvicorn nạp một detector. Dùng một worker để giữ một bản phục vụ trên GPU.
 
@@ -56,7 +56,7 @@ Invoke-RestMethod -Uri http://127.0.0.1:8000/health
 ```
 
 ```json
-{"status":"ok","model":"yolo11n.pt","device":"cuda:0","imgsz":960}
+{"status":"ok","model":"plaza-yolo26n-v7.pt","device":"cuda:0","imgsz":960}
 ```
 
 - `auto` chọn CUDA khi có, nếu không sẽ dùng CPU. Đặt `$env:YOLO_DEVICE = "cpu"` để dùng CPU hoặc `"0"` để chọn GPU đầu tiên. Dừng bằng Ctrl+C rồi khởi động lại sau khi đổi.

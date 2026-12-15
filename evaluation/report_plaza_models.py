@@ -39,12 +39,12 @@ def durations(group):
                 fps_by_round=[fps(part) for _, part in group.groupby("repeat")])
 
 
-def summary(directory, with_speed=True):
+def summary(directory, with_speed=True, models=MODELS):
     result = {"inputs": json.loads((directory/"checks.json").read_text(encoding="utf8")), "models": {}}
     if with_speed:
         times = pd.read_csv(directory/"timings.csv")
     expected = None
-    for model in MODELS:
+    for model in models:
         sub = directory/model
         ph = pd.read_csv(sub/"photos.csv").sort_values(["camera_id", "tick"]).reset_index(drop=True)
         cr = pd.read_csv(sub/"crossing.csv")

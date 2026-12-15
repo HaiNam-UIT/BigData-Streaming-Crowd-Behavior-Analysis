@@ -15,7 +15,7 @@ Thiết kế đầy đủ: [PROJECT_DESIGN_AND_DATA.md](PROJECT_DESIGN_AND_DATA.
 | P4 | Thu thập dữ liệu plaza (7 camera) | ✅ Video [WILDTRACK](https://www.epfl.ch/labs/cvlab/data/data-wildtrack/) đã nén ở 10 FPS |
 | P4 | Annotation zone/line | 🔶 7/7 zone + line đã vẽ, line còn cần tinh chỉnh |
 | P4 | Ground truth occupancy | ✅ [Đã chốt 210 ảnh, gồm 60 ảnh bất đồng](docs/gan-nhan.md#chot-anh) |
-| P5 | Multi-camera aggregation | 🔶 [Đã chiếu điểm chân, 18/21 cặp vùng đếm có giao](docs/gd4-2.md), chưa hợp nhất số đếm |
+| P5 | Multi-camera aggregation | 🔶 [Đã phân công camera theo ô và đo trùng ngoại tuyến](docs/gd4-3.md), chưa tích hợp streaming |
 | P6 | Served AI | ✅ [Đã đo tải 7 camera, đạt 70 FPS ở một số lượt](docs/trien-khai.md#gd24) · GD2.4 |
 | P6 | Kafka + Flink | 🔶 Demo ghép khung hình hai camera |
 | P6 | Kafka + PostgreSQL | ✅ [8 topic, 10 bảng và kiểm thử tích hợp](docs/gd3-1.md) · GD3.1 |
@@ -24,7 +24,7 @@ Thiết kế đầy đủ: [PROJECT_DESIGN_AND_DATA.md](PROJECT_DESIGN_AND_DATA.
 | P6 | Sự kiện camera, vùng và vạch | ✅ [Phát và đối chiếu 3 topic Kafka trên 7 camera](docs/gd3-4.md) · GD3.4 |
 | P6 | Spark Structured Streaming | ✅ [49/49 cửa sổ khớp trên 7 camera](docs/gd3-5.md) · GD3.5 |
 | P6 | PostgreSQL + Parquet | ✅ [542 sự kiện và 63 cửa sổ khớp trên 7 camera](docs/gd3-6.md) · GD3.6 |
-| P7 | Forecasting | ⬜ |
+| P7 | Forecasting | 🔶 [Thử nghiệm GRU và Autoencoder trên 7 camera](docs/huan-luyen.md), chưa tích hợp luồng |
 | P8 | Dashboard | 🔶 Streamlit hiển thị video từ Flink |
 | P9 | Evaluation tổng hợp | 🔶 Script đánh giá tracker đã có |
 
@@ -69,6 +69,8 @@ Chưa định nghĩa vùng trung tâm (`Z_C`). Cần đối chiếu vùng giao v
 
 ## Cài đặt
 
+Chuẩn bị [trọng số YOLO26n V7 và kiểm tra SHA-256](docs/plaza-v7.md) trước khi chạy. Git không lưu tệp fine-tune này.
+
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -87,7 +89,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ### Bật CUDA (tùy chọn)
 # SE363 · Phân tích đám đông đa camera tại quảng trường
 
-Hệ thống hiện phát lại 7 video Plaza theo timeline chung, phát hiện người bằng YOLO11n,
+Hệ thống hiện phát lại 7 video Plaza theo timeline chung, phát hiện người bằng [YOLO26n V7](docs/plaza-v7.md),
 theo dõi bằng ByteTrack và đo số người trong vùng cùng lưu lượng qua vạch.
 CLI xử lý lần lượt từng camera. Producer Kafka đã phát đồng bộ tham chiếu frame của 7 nguồn.
 
@@ -99,16 +101,17 @@ dùng 115 ảnh kiểm thử. Việc kiểm chứng độc lập 21 clip vẫn m
 [GD3.5](docs/gd3-5.md) đã tổng hợp 440 sự kiện từ 4 phiên bằng Spark. Khi chạy đồng thời
 trên một đoạn 24 giây, worker đạt 27,11 ảnh/giây. [GD3.6](docs/gd3-6.md) đã ghi và đối chiếu
 PostgreSQL, Parquet và Kafka. Chạy lại cùng đoạn với lưu trữ đạt 36,96 ảnh/giây ở worker.
-[Benchmark GD3 trên cùng đoạn 24 giây](docs/benchmark-gd3.md) cho thấy 1 và 3 camera theo kịp
-nguồn 10 FPS. Với 7 camera, worker đạt 38,72–40,19/70 ảnh mỗi giây khi bật cả pipeline.
-Hai lượt đều nhận đủ 1.680 ảnh và lưu xong sau khi nguồn dừng khoảng 25–26 giây.
-[GD4.1](docs/gd4-1.md) đã tính 7 homography và đối chiếu 25 mốc chung. [GD4.2](docs/gd4-2.md) đã kiểm tra 22 mốc mới và vùng giao của 7 camera. Tiếp theo là **GD4.3**.
+[Benchmark V7 trên cùng đoạn 24 giây](docs/plaza-v7.md) đã nhận đủ 5.280 ảnh qua 6 lượt.
+Worker theo kịp 1 camera, đạt 27,69–29,27/30 ảnh mỗi giây với 3 camera và 26,25–28,84/70 với 7 camera.
+[Kết quả GD3 cũ](docs/benchmark-gd3.md) dùng YOLO11n. [Rà lại 11 lượt](docs/plaza-review11.md) giữ nguyên 621 nhãn, bản đề xuất 628 chờ nhóm kiểm chứng.
+[GD4.1](docs/gd4-1.md) đã tính 7 homography và đối chiếu 25 mốc chung. [GD4.2](docs/gd4-2.md) đã kiểm tra 22 mốc mới và vùng giao. [GD4.3](docs/gd4-3.md) đã thử phân công theo ô. Cần rà các ca bị che trước GD4.4.
 
 ## Bắt đầu
 
 | Nhu cầu | Tài liệu |
 |---|---|
 | Cài môi trường, chạy thử, xem CSV và đánh giá MOT20 | [Chạy dự án trên Windows](docs/chay-du-an.md) |
+| Huấn luyện mô hình, chuẩn bị dữ liệu và đọc các chỉ số | [Hướng dẫn và kết quả](docs/huan-luyen.md) · [Notebook Kaggle](notebooks/SE363_train.ipynb) |
 | Đếm người trên ảnh, ghi lượt qua vạch đỏ và vàng | [Gán nhãn bằng Streamlit](docs/gan-nhan.md) |
 | Tra sơ đồ 7 camera, timeline và cách vẽ zone/line | [Camera và vùng đếm](docs/camera.md) |
 | Xem kiến trúc, đầu ra và cách kiểm tra từng giai đoạn | [Triển khai và nghiệm thu](docs/trien-khai.md) |
@@ -148,7 +151,10 @@ GD1–GD6 là thứ tự triển khai của nhóm. Mã P1–P9 dùng để tra c
 - [x] [So sánh YOLO11n, YOLO11s và YOLO26n trên 7 camera](docs/benchmark-yolo.md). Giữ YOLO11n làm mốc đối chiếu cho pipeline GD3.
 - [x] [Thử 10 cấu hình YOLO26n và ByteTrack](docs/yolo26-tuning.md). Đếm cảnh đông tốt hơn trên tập hiệu chỉnh, sai số tăng trên tập kiểm thử. Giữ nguyên cấu hình chạy chính.
 - [x] [Trích 280 ảnh Plaza để gán nhãn YOLO26n](docs/plaza-yolo26n-data.md) từ 7 camera, chia theo thời gian chung.
-- [ ] Vẽ và kiểm tra bounding box từng người trong 280 ảnh trước khi fine-tune.
+- [x] [Codex AI đã duyệt 9.882 hộp trên 280 ảnh V7](docs/duyet-bbox.md) cho thí nghiệm.
+- [x] [Fine-tune YOLO26n và so sánh với pretrained trên cùng 42 ảnh test](docs/plaza-yolo26n-finetune.md). mAP50–95 tăng từ 50,72% lên 60,50%. Precision giảm ở ngưỡng 0,30.
+- [x] [Đối chiếu YOLO11n, YOLO26n gốc và V7 trên 210 ảnh và 21 clip GD1](docs/benchmark-gd1-v7.md). V7 giảm MAE trong vùng 20% trên tập kiểm thử. YOLO26n gốc đạt F1 qua vạch cao nhất trên 7 clip kiểm thử.
+- [ ] Kiểm chứng nhãn V7 độc lập bởi người trước khi công bố kết quả chính thức.
 - [x] Rà 12 lượt chưa khớp ban đầu, thử xử lý mất dấu và [so sánh bộ đếm trên cả phiên 7 camera](docs/danh-gia-plaza.md#gd110-review).
 - [x] [Đối chiếu tự động bằng YOLO26n và BoT-SORT](docs/danh-gia-plaza.md#blind-model) trên video gốc, không đọc đáp án khi dự đoán.
 - [x] **GD1.10 · Ảnh đã chốt**. Đối chiếu 210 ảnh với lượt đếm độc lập, phân xử 60 bất đồng và [chạy lại MAE/RMSE](docs/danh-gia-plaza.md#chot-anh).
@@ -172,7 +178,7 @@ GD1–GD6 là thứ tự triển khai của nhóm. Mã P1–P9 dùng để tra c
 
 #### Demo video hai camera với Kafka, Flink và Streamlit
 
-Đặt weights tại `artifacts/models/yolo11n.pt` rồi chạy Docker Compose từ thư mục gốc.
+Đặt [trọng số V7](docs/plaza-v7.md) tại `artifacts/models/plaza-yolo26n-v7.pt` rồi chạy Docker Compose từ thư mục gốc.
 
 ```bash
 docker compose --profile demo up -d --wait
@@ -189,7 +195,7 @@ CAM01_VIDEO=data/raw/cam01.mp4
 CAM03_VIDEO=data/raw/cam03.mp4
 CAM01_OFFSET_MS=0
 CAM03_OFFSET_MS=0
-EDGE_MODEL_PATH=artifacts/models/yolo11n.pt
+EDGE_MODEL_PATH=artifacts/models/plaza-yolo26n-v7.pt
 EDGE_IMGSZ=512
 ```
 
@@ -261,12 +267,17 @@ tests/              kiểm thử detector, timeline, đếm người, qua vạch
 
 - [x] **GD4.1** [Lập bản đồ chung, tính Homography 7 camera và đối chiếu 25 mốc mặt sân](docs/gd4-1.md).
 - [x] **GD4.2** [Chiếu điểm chân lên bản đồ, kiểm tra 22 mốc riêng và xác định vùng giao](docs/gd4-2.md).
-- [ ] **GD4.3** Phân công camera phụ trách vùng giao và kiểm tra đếm trùng bằng nhãn thủ công.
+- [x] **GD4.3** [Phân công camera và đánh giá ngoại tuyến trên nhãn vị trí WILDTRACK](docs/gd4-3.md).
+- [ ] Rà độc lập các điểm giáp ranh CAM02–06 và ca mất người khi camera phụ trách bị che.
 - [ ] **GD4.4** Xuất chuỗi thời gian theo zone và tuyến đã xác minh. Giữ riêng số liệu chưa thể hợp nhất.
 
 <a id="gd5"></a>
 
 ### GD5 · Dự báo và phát hiện bất thường
+
+[Thử nghiệm ngoại tuyến](docs/huan-luyen.md) dùng dữ liệu tracking của một phiên 35 phút.
+GRU giảm 20,94% MAE dự báo lượt qua vạch vàng so với việc giữ giá trị phút trước.
+Cần kiểm tra trên phiên mới và đo lại khi chạy streaming.
 
 - [ ] **GD5.1** Tạo đặc trưng theo cửa sổ, chia tập theo thời gian và kiểm tra độ dài lịch sử.
 - [ ] **GD5.2** Dự báo occupancy và flow bằng giá trị gần nhất hoặc trung bình trượt. Đo MAE/RMSE.

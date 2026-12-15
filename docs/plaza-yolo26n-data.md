@@ -2,7 +2,7 @@
 
 Ngày 15/12/2026 · Nhánh `data/yolo26n-crowd-occlusion` · [Benchmark trước khi fine-tune](benchmark-yolo.md)
 
-Bộ ảnh bổ sung gồm 280 khung hình gốc 1920 × 1080 từ phiên `session_001`. Mỗi camera đóng góp 28 ảnh train, 6 ảnh val và 6 ảnh test. Đây là ảnh để gán nhãn. Chưa có bounding box chuẩn và chưa huấn luyện model.
+Bộ ảnh bổ sung gồm 280 khung hình gốc 1920 × 1080 từ phiên `session_001`. Mỗi camera đóng góp 28 ảnh train, 6 ảnh val và 6 ảnh test. Codex AI đã duyệt V7 với 9.882 hộp để fine-tune YOLO26n. Chưa có người kiểm chứng nhãn độc lập. Xem [lịch sử rà nhãn](duyet-bbox.md).
 
 [Danh sách 280 ảnh](plaza-yolo26n-manifest.csv) · [Kết quả kiểm tra](plaza-yolo26n-audit.json)
 
@@ -10,10 +10,12 @@ Trong lần trích ngày 15/12, 280 ảnh có 280 mã SHA-256 khác nhau. Khoả
 
 ## Nơi lưu
 
-Trong `data/own_data/plaza_01/session_001/annotations/` trên máy trích xuất có hai mục.
+Trong `data/own_data/plaza_01/session_001/annotations/` trên máy trích xuất có các mục sau.
 
-- `yolo26n_v1/` chứa ảnh sạch trong `images/{train,val,test}/`, thư mục `labels/` chờ nhãn, danh sách lớp, cấu hình, bảng mẫu và ảnh xem nhanh trong `previews/`.
+- `yolo26n_v1/` chứa ảnh sạch trong `images/{train,val,test}/`, 280 tệp nhãn trong `labels/`, danh sách lớp, cấu hình, bảng mẫu và ảnh xem nhanh trong `previews/`.
 - `yolo26n_v1_unlabeled.zip` là gói chuyển cho người gán nhãn. Gói có cấu hình dùng được sau khi giải nén ở thư mục khác. Ảnh và ZIP nằm ngoài Git.
+- `yolo26n_v1_review.zip` chứa 280 ảnh, nhãn AI sơ bộ và công cụ duyệt. Xem [hướng dẫn kiểm tra và sửa hộp](duyet-bbox.md).
+- `yolo26n_v1_approved_ai_v7.zip` chứa bộ dữ liệu đã duyệt cho [fine-tune và so sánh YOLO26n](plaza-yolo26n-finetune.md). Dùng tệp này để tái lập thí nghiệm V7.
 
 Gói ZIP đã kiểm tra có 194.688.275 byte. SHA-256 của gói trên máy trích là `883A9AB8C8C2D3D1085766B5FB3579CBC107EE4061B8BA8AD27A0896F1153D6B`. Khi giải nén hoặc tạo lại, đối chiếu mã của từng ảnh bằng manifest.
 
@@ -29,6 +31,8 @@ Mỗi dòng `manifest.csv` ghi camera, tick chung ở 10 Hz, số khung nguồn 
 Một cặp hộp chồng nhau có thể do phát hiện trùng hoặc phối cảnh. Người gán nhãn cần kiểm tra trực quan mức che khuất. Cả ba tập cùng địa điểm, cùng phiên và có thể có người xuất hiện lại. Cần thêm phiên khác để đo khả năng khái quát. Tập này tập trung vào cảnh khó, nên tiếp tục đối chiếu trên bộ GD1 cũ, gồm cả cảnh thưa.
 
 ## Gán nhãn
+
+Đã tạo 8.097 hộp gợi ý bằng YOLO11s và YOLO26n. Mở [công cụ trên máy](http://127.0.0.1:8510) sau khi chạy `python -m annotation.people` trong môi trường dự án. Chỉ thao tác **Duyệt và tiếp tục** mới xuất tệp nhãn vào `labels/`.
 
 - Dùng một lớp `0 = person`. Vẽ hộp cho từng người xác định được trên toàn ảnh, kể cả người ngoài polygon. Ưu tiên kiểm tra người đứng sát nhau, người xa, người bị che và sát mép ảnh.
 - Đề xuất nhóm thống nhất vẽ hộp sát phần cơ thể nhìn thấy và giới hạn trong ảnh. Không đoán người bị che hoàn toàn. Đánh dấu các trường hợp khó để người khác rà lại trước khi chốt.

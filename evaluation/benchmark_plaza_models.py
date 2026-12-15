@@ -15,6 +15,8 @@ from evaluation.evaluate_plaza import read_labels, load_geometry
 GT = Path("data/own_data/plaza_01/session_001/annotations/gt_v1")
 OUT = Path("artifacts/runs/plaza_models")
 MODELS = ("yolo11n", "yolo11s", "yolo26n")
+V7_MODELS = ("yolo11n", "yolo26n", "yolo26n_v7")
+V7_RUN = Path("artifacts/runs/plaza_yolo26n_v7")
 CAMERAS = tuple(f"CAM{i:02d}" for i in range(1, 8))
 OPTIONS = dict(classes=[0], conf=.30, iou=.50, imgsz=960, max_det=300,
                device="0", quantize=16, verbose=False, rect=True)
@@ -59,6 +61,8 @@ def frames(path, spans):
 
 
 def weights(name):
+    if name == "yolo26n_v7":
+        return V7_RUN / "fine_tune/weights/best.pt"
     path = Path("artifacts/models") / (name + ".pt")
     if not path.is_file():
         raise FileNotFoundError(path)
@@ -125,6 +129,6 @@ def run(directory, models):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=OUT)
-    parser.add_argument("--models", choices=MODELS, nargs="+", default=MODELS)
+    parser.add_argument("--models", choices=(*MODELS, "yolo26n_v7"), nargs="+", default=MODELS)
     args = parser.parse_args()
     run(args.out, args.models)

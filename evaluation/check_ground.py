@@ -42,14 +42,19 @@ def location(position):
     return -3 + position % 480 * .025, -9 + position // 480 * .025
 
 
-def match_points(actual, truth, radius):
+def match_pairs(actual, truth, radius):
     """Maximise matches within radius, then minimise total distance."""
     if not len(actual) or not len(truth):
         return []
     distances = cdist(actual, truth)
     cost = np.where(distances <= radius, distances, (1+min(distances.shape))*radius)
     i, j = linear_sum_assignment(cost)
-    return [float(d) for d in distances[i, j] if d <= radius]
+    return [(int(a), int(b), float(distances[a, b])) for a, b in zip(i, j)
+            if distances[a, b] <= radius]
+
+
+def match_points(actual, truth, radius):
+    return [distance for _, _, distance in match_pairs(actual, truth, radius)]
 
 
 def compare(tracks, truth, ticks, radius, offset=0):

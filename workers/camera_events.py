@@ -40,7 +40,9 @@ class CameraEvents:
             raise ValueError("Invalid window length")
         # Keep the stable side until ByteTrack can no longer reactivate the ID.
         # This does not extend the much shorter gap allowed for a crossing.
-        self.keep = max(track_buffer, floor(max(cfg.max_gap_seconds, cfg.cooldown_seconds) * cfg.fps + 1e-9))
+        # ByteTrack may still re-associate an ID after buffer+1 missing ticks
+        # (CAM07, source frames 3991 to 4023). Retain its side, never bridge that gap.
+        self.keep = max(track_buffer + 1, floor(max(cfg.max_gap_seconds, cfg.cooldown_seconds) * cfg.fps + 1e-9))
         self.states = {}
         self.windows = {}
         self.counts = []
@@ -95,13 +97,14 @@ class CameraEvents:
 
         for track in tracks:
             tid = track["track_id"]
+            box = track.get("bbox_xyxy")
             for line in self.lines:
                 key = (line.line_id, tid)
                 if key not in self.states:
                     self.states[key] = CrossingTracker(line, self.cfg)
                 # Elapsed time is measured in synchronized ticks. Keep the original frame on the wire.
                 event = self.states[key].update(tick, *track["bottom_center_xy"], row["timestamp"],
-                                                self.site, self.session, tid)
+                                                self.site, self.session, tid, top=box[1] if box is not None else None)
                 if event is None:
                     continue
                 if event.line_type == "boundary":

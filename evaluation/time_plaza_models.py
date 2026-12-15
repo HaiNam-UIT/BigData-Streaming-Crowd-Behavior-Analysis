@@ -61,7 +61,7 @@ def time_one(name, precision, inputs, round_id):
     return records
 
 
-def run(directory):
+def run(directory, models=MODELS):
     import torch
     torch.set_num_threads(3)
     torch.backends.cudnn.allow_tf32 = False
@@ -71,7 +71,7 @@ def run(directory):
     rows = []
     for i in range(3):
         for precision in (16, 32):
-            for name in MODELS[i:] + MODELS[:i]:
+            for name in models[i:] + models[:i]:
                 rows.extend(time_one(name, precision, inputs, i+1))
                 pd.DataFrame(rows).to_csv(directory/"timings.csv", index=False)
 

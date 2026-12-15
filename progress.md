@@ -1,8 +1,21 @@
 # SE363 · Bàn giao đồ án phân tích đám đông đa camera
 
-Cập nhật ngày 14/12/2026 · Nhánh `gd4-2/ground-overlap` · Tách từ GD4.1 `d66faf7`.
+Cập nhật ngày 15/12/2026 · Nhánh `data/yolo26n-crowd-occlusion`.
+
+**Bản demo hiện dùng [YOLO26n V7](docs/plaza-v7.md).** Tải trọng số riêng. Đã kiểm tra CUDA và đo đầy đủ GD3 hai lần với 1, 3, 7 camera. Với 7 camera, 24 giây video mất 64,6–70,4 giây đến khi lưu xong. Giữ [621 nhãn gốc và 628 đề xuất](docs/plaza-review11.md) tách riêng đến khi nhóm kiểm tra độc lập đủ 21 clip. [GD4.3](docs/gd4-3.md) đã kiểm tra ngoại tuyến. Trước GD4.4 cần rà vùng giáp ranh và các ca bỏ sót khi camera phụ trách bị che.
+
+## Mốc trước khi chọn V7 ngày 14/12/2026
 
 **GD1 đã chốt phần ảnh. GD3.6 đã hoàn thành.** Đã phân xử 60 bất đồng trên 210 ảnh, điều chỉnh 17 nhãn so với lượt AI đầu và chấm lại trên 7 camera. [MAE 0,217 và RMSE 0,519 người trên 115 ảnh kiểm thử](docs/danh-gia-plaza.md#chot-anh). Còn 21 clip cần kiểm chứng độc lập. Đã tính Homography cho 7 camera. Đã chiếu điểm chân và đo vùng giao. Tiếp theo là **GD4.3**.
+
+## Thử nghiệm huấn luyện ngày 13/12/2026
+
+Đã chạy riêng YOLO11n fine-tune, CNN đếm người, GRU và Autoencoder bằng CPU.
+Xem [dữ liệu, lệnh chạy và chỉ số](docs/huan-luyen.md) cùng [notebook Kaggle](notebooks/SE363_train.ipynb).
+Trọng số và kết quả nằm ở `artifacts/runs/train_v1/` trên máy huấn luyện.
+Giữ YOLO11n gốc cho Plaza vì sai số đếm vùng tăng sau fine-tune MOT20.
+Chuỗi dự báo lấy từ tracking tự động. Cần thêm phiên mới, kiểm tra nhãn độc lập
+và rà CAM03, CAM06 ở 34:10–34:20. Chờ nhãn Global ID để huấn luyện Re-ID.
 
 ## Bắt đầu trên máy khác
 

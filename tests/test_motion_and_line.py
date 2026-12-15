@@ -161,6 +161,27 @@ def test_crossing_same_side_returns_none() -> None:
     assert line.crosses((50, 50), (50, 60)) is None
 
 
+def test_occlusion_resize_and_recovery_not_counted_but_motion_preserved():
+    cfg = LineCountingConfig(fps=10, occlusion_ratio=.2, min_dwell_seconds=.3)
+    line = VirtualLine("L", "CAM01", 0, 100, 100, 100)
+    heights = [130]*4 + [80]*6 + [130]*6 + [80]*6
+    tracks = _track_df([(i, 50, y) for i, y in enumerate(heights)])
+    tracks["bbox_y1"] = [60]*16 + [10]*6
+    event, = count_crossings(tracks, [line], "P", "S", cfg)
+    assert (event.frame_id, event.direction) == (16, "OUT")
+    assert len(count_crossings(tracks.drop(columns="bbox_y1"), [line], "P", "S", cfg)) == 3
+    assert len(count_crossings(tracks, [line], "P", "S")) == 3
+
+
+def test_resize_does_not_block_sideways_crossing():
+    cfg = LineCountingConfig(fps=10, occlusion_ratio=.2)
+    line = VirtualLine("F", "CAM01", 50, 0, 50, 200, line_type="flow")
+    tracks = _track_df([(0, 56, 130), (1, 49, 80), (2, 46, 80), (3, 45, 80)])
+    tracks["bbox_y1"] = 50
+    event, = count_crossings(tracks, [line], "P", "S", cfg)
+    assert (event.frame_id, event.direction) == (1, "FORWARD")
+
+
 def test_count_crossings_basic() -> None:
     """1 người đi xuống qua line y=100 -> 1 event IN."""
     df = _track_df([(i, 50, 80 + i * 10) for i in range(10)])  # 80..170 -> cắt 100

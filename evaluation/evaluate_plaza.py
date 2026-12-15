@@ -109,10 +109,11 @@ def predict(folder, geo, cam, photos, clips, *, full_session=False):
             or any(set(clips[k + "_id"]) != {l.line_id for l in lines if l.line_type == k}
                    for k in DIRECTIONS)):
         raise ValueError(f"{cam} sai vùng hoặc vạch")
-    tracks = pd.read_csv(folder / "tracking_results.csv", usecols=[
+    columns = {
         "camera_id", "frame_id", "track_id", "bottom_center_x", "bottom_center_y",
-        "frame_width", "frame_height", "timestamp",
-    ])
+        "frame_width", "frame_height", "timestamp", "bbox_y1",
+    }
+    tracks = pd.read_csv(folder / "tracking_results.csv", usecols=columns.__contains__)
     if (len(tracks) != meta["stats"]["detections"] or not tracks.camera_id.eq(cam).all()
             or not tracks.frame_width.eq(960).all() or not tracks.frame_height.eq(540).all()):
         raise ValueError(f"{cam} thiếu dữ liệu hoặc sai hệ tọa độ")

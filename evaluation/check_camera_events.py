@@ -76,7 +76,8 @@ def reference(rows, zone, geometry, camera_seconds):
         for t in row["tracks"]:
             x, y = t["bottom_center_xy"]
             points.append(dict(frame_id=row["tick"], timestamp=row["timestamp"], track_id=t["track_id"],
-                               bottom_center_x=x, bottom_center_y=y))
+                               bottom_center_x=x, bottom_center_y=y,
+                               bbox_y1=t["bbox_xyxy"][1] if "bbox_xyxy" in t else None))
     lines = [line for line in load_lines_from_dict(geometry) if line.camera_id == camera]
     events = count_crossings(pd.DataFrame(points), lines, **identity,
                              cfg=LineCountingConfig(fps=fps, **geometry["line_counting"]))

@@ -11,7 +11,7 @@ import yaml
 
 from ai_service.virtual_line import (CrossingTracker, LineCountingConfig,
                                      load_lines_from_dict, load_zones_from_dict)
-from evaluation.benchmark_plaza_models import CAMERAS, GT, MODELS, OPTIONS, OUT, ranges, weights
+from evaluation.benchmark_plaza_models import CAMERAS, GT, MODELS, OPTIONS, OUT, V7_MODELS, ranges, weights
 from evaluation.evaluate_plaza import compare_clip, load_geometry, read_labels, summarize
 
 
@@ -56,7 +56,8 @@ def replay(path, name, photos, clips, geo, tracker_config, *, confidence=None, s
             if tid not in states:
                 states[tid] = [CrossingTracker(line, cfg) for line in lines]
             for state in states[tid]:
-                event = state.update(frame, *foot, str(frame/10), geo["site_id"], geo["session_id"], int(tid))
+                event = state.update(frame, *foot, str(frame/10), geo["site_id"], geo["session_id"], int(tid),
+                                     top=max(0., y))
                 if event is not None:
                     events.append(event)
         if frame in targets:
@@ -65,11 +66,13 @@ def replay(path, name, photos, clips, geo, tracker_config, *, confidence=None, s
     return predictions, events, digest, len(expected)
 
 
-def score(directory, models):
+def score(directory, models, *, legacy_counter=False):
     from ultralytics.utils.checks import check_yaml
     tracker_path = Path(check_yaml("bytetrack.yaml"))
     tracker_cfg = SimpleNamespace(**yaml.safe_load(tracker_path.read_text(encoding="utf8")))
     geo = load_geometry(GT/"geometry.yaml", Path("configs/geometry.yaml"))
+    if legacy_counter:
+        geo["line_counting"]["occlusion_ratio"] = 0.0
     source, clips, labels = read_labels(GT, 10000, final_photos=True)
     review = pd.read_csv(GT/"independent_review/zone_occupancy_gt.csv")
     source["review"] = source.file.map(review.set_index("file").ground_truth_occupancy)
@@ -107,13 +110,14 @@ def score(directory, models):
             table.to_csv(sub/f"{filename}.csv", index=False)
         print(occ[occ.camera_id == "ALL"].to_string(index=False))
         print(cross[cross.camera_id == "ALL"].to_string(index=False), flush=True)
-    if set(models) == set(MODELS):
+    if set(models) in (set(MODELS), set(V7_MODELS)):
         (directory/"checks.json").write_text(json.dumps(checks, indent=2), encoding="utf8")
+    return checks
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=OUT)
-    parser.add_argument("--models", choices=MODELS, nargs="+", default=MODELS)
+    parser.add_argument("--models", choices=(*MODELS, "yolo26n_v7"), nargs="+", default=MODELS)
     args = parser.parse_args()
     score(args.out, args.models)
