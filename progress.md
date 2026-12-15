@@ -1,6 +1,8 @@
 # SE363 · Bàn giao đồ án phân tích đám đông đa camera
 
-Cập nhật ngày 15/12/2026 · Nhánh `gd5-3/crowd-alerts` từ `21ef704` trên `gd5-2/forecast-baselines`.
+Cập nhật ngày 16/12/2026 · Nhánh `gd5-3/crowd-alerts` từ `21ef704` trên `gd5-2/forecast-baselines`.
+
+**[GD5.3 sau sửa](docs/gd5-3-fixed.md)** đã chạy lại toàn phiên 7 camera. Có 62 cảnh báo gồm 31 tăng mật độ, 4 nghi tụ tập và 27 đổi hướng. Đã loại báo lại CAM07 lúc 14:20 và ghi nhận cả 8 mốc ưu tiên, chờ rà độc lập. Dùng `artifacts/runs/gd53_fixed` cho kết quả hiện tại. Giữ `artifacts/runs/gd53` làm mốc so sánh.
 
 **[Rà video GD5.3](docs/gd5-3-review.md)** đã kiểm tra 56 cảnh báo trên 7 camera bằng ảnh mẫu và dữ liệu từng tick. Ưu tiên đối chiếu 8 mốc X07, X08, X24, X28 và G2–G5. CAM07 có khả năng báo lại cùng đợt sau mất hình và gộp nhóm thứ hai vào cảnh báo đang hoạt động. Bảng ảnh cục bộ ở `artifacts/runs/gd53_review/review.html`. Không dùng bản rà này làm nhãn độc lập.
 
@@ -114,4 +116,4 @@ Mục tiêu SE363 là một hệ thống AI xử lý luồng gần thời gian t
 
 ## Gợi ý gửi Codex khi nhận việc
 
-> Đọc docs/gd5-3.md và kiểm tra trạng thái rà video độc lập. Dùng bản sao review_template.csv và events_template.csv cho từng người, giữ riêng dự đoán và nhãn. Chốt quy ước ghép sự kiện và nhãn trước khi đánh giá GD5.4. Không đổi 621 nhãn GD1.
+> Đọc docs/gd5-3-fixed.md và kiểm tra trạng thái rà video độc lập. Dùng bản sao review_template.csv và events_template.csv trong artifacts/runs/gd53_fixed cho từng người, giữ riêng dự đoán và nhãn. Chốt quy ước ghép sự kiện và nhãn trước khi đánh giá GD5.4. Không đổi 621 nhãn GD1.

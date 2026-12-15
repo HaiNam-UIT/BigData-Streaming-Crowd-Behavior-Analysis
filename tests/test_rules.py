@@ -8,7 +8,7 @@ import pytest
 
 from ai_service.config import load_yaml
 from ai_service.preprocessing import ReplayTimeline
-from evaluation.replay_alerts import RULES, local_counts, review_rows
+from evaluation.replay_alerts import RULES, event_counts, local_counts, review_rows
 from spatial.plaza import ROOT
 from streaming.contracts import encode_event
 from streaming.rules import RuleState, Window, cluster_ticks
@@ -105,3 +105,66 @@ def test_cam07_review_frames_skip_gap_and_cover_each_valid_bin_once():
     assert first["context_frame"] == first["start_frame"] == 8411
     assert first["stop_frame"] == 8711
     assert all(not r["reviewer"] and not r["gathering"] for r in tasks)
+
+
+def test_event_time_watermark_and_incomplete_tail():
+    clock = SimpleNamespace(ticks=250, source_frame=lambda t: t)
+    events = pd.DataFrame([(99, 102), (96, 119), (97, 120), (100, 101), (201, 205)],
+                          columns=["tick", "confirmed_tick"])
+    events = events.assign(camera_id="cam", direction="REVERSE", track_id=events.index)
+    counts, audit = event_counts(events, {"cam": clock}, 20)
+    assert counts == {("cam", 0, "REVERSE"): 2, ("cam", 100, "REVERSE"): 1}
+    assert audit.status.value_counts().to_dict() == {"accepted": 3, "late": 1, "unfinished": 1}
+
+
+def test_spatial_and_local_flow_histories_are_independent():
+    a, b = state(), state()
+    for i in range(6):
+        t = i*100
+        a.update(t, Window(t, 1, 1, 0, {}, valid_ticks=70 if i == 2 else 100))
+        b.update(t, Window(t, 1, 1, 0, {}, line_ticks=0 if i == 2 else 100))
+    flow, = step(a, 6, n=6, r=2)
+    density, = step(b, 6, n=6, r=2)
+    assert flow["alert_type"] == "POSSIBLE_COUNTERFLOW"
+    assert flow["evidence"]["window_end_tick"] == 700
+    assert flow["evidence"]["emitted_tick"] == 720
+    assert density["alert_type"] == "DENSITY_SPIKE"
+    assert density["evidence"]["emitted_tick"] == 700
+
+
+def test_no_repeat_when_a_single_frame_or_one_window_is_lost():
+    s = state()
+    c = {(4, 4): 90}
+    assert not step(s, 0, clusters=c)
+    original, = step(s, 1, clusters=c)
+    assert not s.update(200, Window(200, 4, 0, 0, c, valid_ticks=99, line_ticks=99))
+    assert not s.update(300, None)
+    assert not step(s, 4, clusters=c)
+    assert not step(s, 5, clusters=c)
+    assert original["evidence"]["group_id"] in s.groups
+    s.update(600, None)
+    s.update(700, None)
+    assert not step(s, 8, clusters=c)
+    new, = step(s, 9, clusters=c)
+    assert new["alert_id"] != original["alert_id"]
+
+
+def test_separate_groups_can_start_together_and_change_grid_peak():
+    s = state()
+    c = {(3, 4): 95, (4, 4): 100, (4, 7): 90, (5, 4): 83}
+    step(s, 0, clusters=c)
+    alerts = step(s, 1, clusters=c)
+    assert len({a["alert_id"] for a in alerts}) == 2
+    assert not step(s, 2, clusters={(4, 4): 99, (5, 4): 100, (4, 7): 96})
+    assert len(s.groups) == 2
+
+
+def test_new_group_while_first_active_needs_own_persistence():
+    s = state()
+    first = {(1, 3): 98, (1, 4): 82}
+    both = {**first, (5, 4): 90}
+    step(s, 0, clusters=first)
+    assert len(step(s, 1, clusters=first)) == 1
+    assert not step(s, 2, clusters=both)
+    new, = step(s, 3, clusters=both)
+    assert new["evidence"]["center_m"] == [5, 4]

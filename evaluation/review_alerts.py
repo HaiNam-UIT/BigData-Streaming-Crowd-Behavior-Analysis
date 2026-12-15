@@ -31,6 +31,7 @@ def alternate(cfg, clocks, geo, out):
 def evaluate(series, events, cfg, clocks, geo, offset=0, event_time=False):
     areas = json.loads((ROOT / "docs/gd4-4.json").read_bytes())["exclusive_area_m2"]
     rules = load_yaml(RULES)
+    rules.pop("replay", None)  # Reproduce the original 56-alert audit.
     ticks = pd.read_parquet(series / "ticks.parquet")
     valid = coverage(ticks, clocks)
     pts = pd.read_parquet(series / "points.parquet")

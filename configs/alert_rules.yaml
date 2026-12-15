@@ -1,5 +1,10 @@
 # Plaza GD5.3. Experimental review triggers, not safety limits.
 history_bins: 6
+replay:
+  max_missing_ticks: 1
+  allowed_lateness_ticks: 20
+  group_match_m: 1.5
+  group_grace_bins: 1
 density_spike:
   min_gain_per_m2: 0.04
   min_gain_people: 1.0

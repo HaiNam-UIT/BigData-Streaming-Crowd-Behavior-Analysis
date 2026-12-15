@@ -19,6 +19,7 @@ from training.confirm_crossings import OUTPUT, SERIES, RUNS
 TYPES = ("DENSITY_SPIKE", "POSSIBLE_GATHERING", "POSSIBLE_COUNTERFLOW")
 RULES = ROOT / "configs/alert_rules.yaml"
 OUT = RUNS / "gd53"
+UPDATED = RUNS / "gd53_fixed"
 
 
 def load_data(series, confirmations, cfg, zones):
@@ -86,9 +87,35 @@ def review_rows(cam, zone, path, clock, valid, context):
                    density_spike="", gathering="", counterflow="", reviewer="", notes="")
 
 
-def replay(series, confirmations, rules, out):
+def event_counts(yellow, clocks, lateness):
+    """Finalize [start, end) at end + lateness. The tick at the deadline is not available yet."""
+    counts, audit = Counter(), []
+    for e in yellow.sort_values("confirmed_tick").itertuples():
+        clock = clocks[e.camera_id]
+        start = e.tick//100*100
+        deadline = start+100+lateness
+        if not (0 <= e.tick <= e.confirmed_tick < clock.ticks):
+            raise ValueError("Invalid event clock")
+        if clock.source_frame(e.tick) is None or clock.source_frame(e.confirmed_tick) is None:
+            raise ValueError("Missing local frame for crossing")
+        if deadline > clock.ticks:
+            status = "unfinished"
+        elif e.confirmed_tick >= deadline:
+            status = "late"
+        else:
+            status = "accepted"
+            counts[e.camera_id, start, e.direction] += 1
+        audit.append(dict(camera_id=e.camera_id, track_id=e.track_id, direction=e.direction,
+                          tick=e.tick, confirmed_tick=e.confirmed_tick, deadline=deadline, status=status))
+    return counts, pd.DataFrame(audit)
+
+
+def replay(series, confirmations, rules, out, baseline=False):
     cfg = load_yaml(ROOT / "producer/video_sources.yaml")
     config = load_yaml(rules)
+    if baseline:
+        config.pop("replay", None)
+    policy = config.get("replay")
     geometry = load_yaml(ROOT / "configs/geometry.yaml")
     areas = json.loads((ROOT / "docs/gd4-4.json").read_bytes())["exclusive_area_m2"]
     cameras = {c["camera_id"]: c for c in cfg["cameras"]}
@@ -100,7 +127,11 @@ def replay(series, confirmations, rules, out):
     yellow = events[events.direction.isin(["FORWARD", "REVERSE"])]
     require(yellow.camera_id.map(lines).eq(yellow.line_id).all(), "Incorrect flow line")
     valid = coverage(ticks, clocks)
-    counts = local_counts(events, valid)
+    if policy:
+        counts, audit = event_counts(yellow, clocks, policy["allowed_lateness_ticks"])
+    else:
+        counts = local_counts(events, valid)
+    observed = ticks.groupby(ticks.tick//100).complete.sum()
     groups = points.groupby(["zone_id", points.tick//100]).indices
     xy = points[["x_m", "y_m"]].to_numpy()
     times = points.tick.to_numpy()
@@ -109,18 +140,32 @@ def replay(series, confirmations, rules, out):
         clock = clocks[cam]
         state = RuleState(config, clock, cfg["site_id"], cfg["session_id"], cam, zone, lines[cam], areas[zone])
         context = max(config["history_bins"], config["gathering"]["consecutive_bins"]-1)*100
-        tasks.extend(review_rows(cam, zone, cameras[cam]["file"], clock, valid, context))
+        local_ok = {i: sum(clock.source_frame(t) is not None for t in range(i, i+100)) for i in valid}
+        review_valid = {i: n == 100 for i, n in local_ok.items()} if policy else valid
+        tasks.extend(review_rows(cam, zone, cameras[cam]["file"], clock, review_valid, context))
         for start, ok in valid.items():
             row = dict(camera_id=cam, zone_id=zone, start_tick=start, complete=ok)
             window = None
-            if ok:
+            n = int(observed.loc[start//100])
+            line_ticks = local_ok[start]
+            if policy:
+                if start+100+policy["allowed_lateness_ticks"] > clock.ticks:
+                    line_ticks = 0
+                row.update(valid_ticks=n, line_ticks=line_ticks)
+            if ok or (policy and start+100 <= clock.ticks):
                 idx = groups.get((zone, start//100), np.array([], dtype=int))
                 clusters = cluster_ticks(times[idx], xy[idx], config["gathering"])
-                window = Window(start, len(idx)/100, counts[cam, start, "FORWARD"],
-                                counts[cam, start, "REVERSE"], clusters)
+                window = Window(start, len(idx)/n if n else 0, counts[cam, start, "FORWARD"],
+                                counts[cam, start, "REVERSE"], clusters, n, line_ticks)
                 row.update(occupancy=window.occupancy, forward=window.forward, reverse=window.reverse,
                            cluster_centers=len(clusters))
+                if policy and n < 100-policy["max_missing_ticks"]:
+                    row["occupancy"] = None
+                if policy and line_ticks < 100-policy["max_missing_ticks"]:
+                    row.update(forward=None, reverse=None)
             emitted = state.update(start, window)
+            if policy:
+                row["groups"] = "|".join(sorted(k for k, (_, s) in state.groups.items() if s == start))
             row["active"] = "|".join(sorted(state.active))
             row["emitted"] = "|".join(a["alert_type"] for a in emitted)
             rows.append(row)
@@ -141,9 +186,19 @@ def replay(series, confirmations, rules, out):
         for kind in TYPES:
             report["totals"][kind] += hits[kind]
     out.mkdir(parents=True, exist_ok=True)
+    if policy:
+        report["confirmation_status"] = audit.status.value_counts().to_dict()
+        report["partial_windows"] = [r["camera_id"] + "/" + str(r["start_tick"]) for r in rows
+                                     if not r["complete"] and r.get("occupancy") is not None]
+        report["excluded"] = [start for start in valid if start+100 > len(ticks)
+                              or observed.loc[start//100] < 100-policy["max_missing_ticks"]]
+        report["eligible_zone_windows"] = len(valid)-len(report["excluded"])
+        audit.to_csv(out / "event_time.csv", index=False)
     (out / "alerts.jsonl").write_text("".join(line+"\n" for line in encoded), encoding="utf8")
     columns = ["alert_id", "camera_id", "zone_id", "alert_type", "context_start_tick",
                "emitted_tick", "emitted_seconds", "metric", "value", "threshold"]
+    if policy:
+        columns.extend(["window_end_tick", "group_id", "center_m"])
     table = [dict(a["evidence"], alert_id=a["alert_id"], zone_id=a["zone_id"],
                   alert_type=a["alert_type"], emitted_seconds=a["evidence"]["emitted_tick"]/10)
              for a in alerts]
@@ -163,5 +218,9 @@ if __name__ == "__main__":
     parser.add_argument("--series", type=Path, default=SERIES)
     parser.add_argument("--confirmations", type=Path, default=OUTPUT / "confirmations.csv")
     parser.add_argument("--rules", type=Path, default=RULES)
-    parser.add_argument("--out", type=Path, default=OUT)
-    replay(**vars(parser.parse_args()))
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--baseline", action="store_true", help="Reproduce original GD5.3 confirmation-time rules")
+    args = parser.parse_args()
+    if args.out is None:
+        args.out = OUT if args.baseline else UPDATED
+    replay(**vars(args))
