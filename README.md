@@ -292,7 +292,9 @@ Kết quả GRU này thuộc thử nghiệm trước GD5.1. Cần đo lại trê
   - [x] [Sửa 4 vấn đề sau khi rà video](docs/gd5-3-fixed.md). Bản mới ghi 62 cảnh báo, gồm cả 8 mốc ưu tiên. Đã loại báo lại lúc 14:20 ở CAM07.
   - [x] [Rà 32 mốc và hai cụm CAM07 lúc 03:20](docs/gd5-3-final.md). Chốt bộ luật V7 với 62 cảnh báo để so sánh ở GD5.4.
   - [ ] Gán nhãn sự kiện độc lập và phân xử bất đồng trước khi báo precision/recall cho GD5.4.
-- [ ] **GD5.4** Khi đủ dữ liệu, thử Embedded AI trong Spark. So sánh với luật bằng precision, recall và độ trễ.
+- [ ] **GD5.4** [Isolation Forest trong Spark và so sánh với luật](docs/gd5-4.md).
+  - [x] Chạy toàn phiên V7 trên 7 camera. Đối chiếu 1.421 điểm số, 68 đợt AI và 62 cảnh báo theo luật. Đo thời gian chấm điểm và xử lý lô.
+  - [ ] Chấm precision, recall và F1 trên nhãn sự kiện đã phân xử. Giữ luật làm nguồn cảnh báo trong lúc chờ.
 - [ ] **GD5.5 · Ngoài MVP** Thử Person Re-ID và Global ID khi có nhãn liên kết xuyên camera.
 
 <a id="gd6"></a>

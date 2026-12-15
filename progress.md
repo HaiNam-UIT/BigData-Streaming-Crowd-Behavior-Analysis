@@ -1,6 +1,8 @@
 # SE363 · Bàn giao đồ án phân tích đám đông đa camera
 
-Cập nhật ngày 16/12/2026 · Nhánh `gd5-3/crowd-alerts` từ `21ef704` trên `gd5-2/forecast-baselines`.
+Cập nhật ngày 16/12/2026 · Nhánh `gd5-4/embedded-anomaly` từ `866ccc8` trên `gd5-3/crowd-alerts`.
+
+**[GD5.4 · Isolation Forest trên Spark](docs/gd5-4.md)** đã chấm 1.421 cửa sổ của 7 camera trên dữ liệu V7 có sẵn, khớp Python toàn bộ. Mô hình đánh dấu 193 cửa sổ, gộp thành 68 đợt. Chỉ 6/27 lần luật báo đổi hướng được AI đánh dấu cùng cửa sổ. Giữ luật, dùng AI để ưu tiên rà video. Dữ liệu cục bộ nằm trong `artifacts/runs/gd54`. Chờ nhãn độc lập cho 490 đoạn để chấm chất lượng. Chưa chạy liền mạch từ video qua Kafka tới AI trong Spark.
 
 **[Chốt kỹ thuật GD5.3](docs/gd5-3-final.md)** tại `599b98a`. Rà đủ 32 mốc, đề xuất gộp ba trường hợp, còn 29 trường hợp cần đối chiếu độc lập. CAM07 lúc 03:20 có hai cụm theo bán kính 1,5 m và chỉ phát một cảnh báo mới. Giữ 62 cảnh báo. Xem `artifacts/runs/gd53_final/index.html` trên máy có video. Có thể chuẩn bị GD5.4 trên Spark, chờ nhãn độc lập để chấm chất lượng.
 
@@ -118,4 +120,4 @@ Mục tiêu SE363 là một hệ thống AI xử lý luồng gần thời gian t
 
 ## Gợi ý gửi Codex khi nhận việc
 
-> Đọc docs/gd5-3-fixed.md và kiểm tra trạng thái rà video độc lập. Dùng bản sao review_template.csv và events_template.csv trong artifacts/runs/gd53_fixed cho từng người, giữ riêng dự đoán và nhãn. Chốt quy ước ghép sự kiện và nhãn trước khi đánh giá GD5.4. Không đổi 621 nhãn GD1.
+> Đọc docs/gd5-4.md và kiểm tra trạng thái rà video độc lập. Dùng bản sao review_template.csv và events_template.csv trong artifacts/runs/gd53_fixed cho từng người, giữ riêng dự đoán và nhãn. Sau phân xử chạy evaluation.score_gd54 để chấm theo cửa sổ. Không đổi 621 nhãn GD1.

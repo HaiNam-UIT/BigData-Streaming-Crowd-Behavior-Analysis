@@ -1,0 +1,209 @@
+{
+  "model": {
+    "seed": 363,
+    "features": [
+      "occupancy",
+      "density",
+      "delta",
+      "relative_delta",
+      "flow",
+      "flow_delta",
+      "net",
+      "opposition",
+      "concentration",
+      "persistence"
+    ],
+    "threshold": 0.5124898661686089,
+    "quantile": 0.95,
+    "trees": 200,
+    "max_samples": 256,
+    "sklearn": "1.9.1",
+    "windows_sha256": "6614c0b8ce8b49ee074a88d8a3547b596e76836e7ff21759c42807b42a332ac6",
+    "model_sha256": "c0ecf2667fcf28be280dc9868c170f5c73bb148e358e8041d0339fffb1a7a503",
+    "ranges": {
+      "train": [
+        0,
+        12600
+      ],
+      "val": [
+        12600,
+        16800
+      ],
+      "test": [
+        16800,
+        21000
+      ]
+    },
+    "isolated": {
+      "train": 833,
+      "val": 245,
+      "test": 245
+    },
+    "status": {
+      "scored": 1421,
+      "warmup": 42,
+      "partial": 7
+    }
+  },
+  "spark": "3.5.8",
+  "rows": 1470,
+  "verified_scores": 1421,
+  "full": {
+    "rows": 1470,
+    "scored": 1421,
+    "flags": 193,
+    "ai_starts": 68,
+    "rule_starts": 62,
+    "common_starts": 26,
+    "rule_active": 152,
+    "both_active": 122,
+    "flagged_rule_starts": 36
+  },
+  "cameras": {
+    "CAM01": {
+      "rows": 210,
+      "scored": 203,
+      "flags": 25,
+      "ai_starts": 11,
+      "rule_starts": 10,
+      "common_starts": 4,
+      "rule_active": 15,
+      "both_active": 11,
+      "flagged_rule_starts": 6
+    },
+    "CAM02": {
+      "rows": 210,
+      "scored": 203,
+      "flags": 31,
+      "ai_starts": 20,
+      "rule_starts": 19,
+      "common_starts": 12,
+      "rule_active": 20,
+      "both_active": 13,
+      "flagged_rule_starts": 12
+    },
+    "CAM03": {
+      "rows": 210,
+      "scored": 203,
+      "flags": 5,
+      "ai_starts": 4,
+      "rule_starts": 6,
+      "common_starts": 1,
+      "rule_active": 6,
+      "both_active": 1,
+      "flagged_rule_starts": 1
+    },
+    "CAM04": {
+      "rows": 210,
+      "scored": 203,
+      "flags": 8,
+      "ai_starts": 7,
+      "rule_starts": 8,
+      "common_starts": 4,
+      "rule_active": 9,
+      "both_active": 4,
+      "flagged_rule_starts": 4
+    },
+    "CAM05": {
+      "rows": 210,
+      "scored": 203,
+      "flags": 9,
+      "ai_starts": 7,
+      "rule_starts": 6,
+      "common_starts": 0,
+      "rule_active": 6,
+      "both_active": 0,
+      "flagged_rule_starts": 0
+    },
+    "CAM06": {
+      "rows": 210,
+      "scored": 203,
+      "flags": 14,
+      "ai_starts": 8,
+      "rule_starts": 3,
+      "common_starts": 3,
+      "rule_active": 4,
+      "both_active": 4,
+      "flagged_rule_starts": 3
+    },
+    "CAM07": {
+      "rows": 210,
+      "scored": 203,
+      "flags": 101,
+      "ai_starts": 11,
+      "rule_starts": 10,
+      "common_starts": 2,
+      "rule_active": 92,
+      "both_active": 89,
+      "flagged_rule_starts": 10
+    }
+  },
+  "splits": {
+    "test": {
+      "rows": 245,
+      "scored": 245,
+      "flags": 12,
+      "ai_starts": 8,
+      "rule_starts": 8,
+      "common_starts": 4,
+      "rule_active": 8,
+      "both_active": 4,
+      "flagged_rule_starts": 4
+    },
+    "train": {
+      "rows": 833,
+      "scored": 833,
+      "flags": 165,
+      "ai_starts": 45,
+      "rule_starts": 48,
+      "common_starts": 19,
+      "rule_active": 137,
+      "both_active": 114,
+      "flagged_rule_starts": 29
+    },
+    "val": {
+      "rows": 245,
+      "scored": 245,
+      "flags": 13,
+      "ai_starts": 12,
+      "rule_starts": 5,
+      "common_starts": 2,
+      "rule_active": 6,
+      "both_active": 3,
+      "flagged_rule_starts": 2
+    }
+  },
+  "by_rule": {
+    "DENSITY_SPIKE": {
+      "starts": 31,
+      "flagged": 26
+    },
+    "POSSIBLE_COUNTERFLOW": {
+      "starts": 27,
+      "flagged": 6
+    },
+    "POSSIBLE_GATHERING": {
+      "starts": 4,
+      "flagged": 4
+    }
+  },
+  "cpu": {
+    "groups": 203,
+    "rules_ms": {
+      "p50": 0.127,
+      "p95": 0.186
+    },
+    "forest_ms": {
+      "p50": 11.533,
+      "p95": 15.185
+    }
+  },
+  "batches": 21,
+  "first_batch_ms": 6468,
+  "later_batches_ms": {
+    "p50": 4305.0,
+    "p95": 5715.55
+  },
+  "restart_rows": 0,
+  "labels_available": false
+}
