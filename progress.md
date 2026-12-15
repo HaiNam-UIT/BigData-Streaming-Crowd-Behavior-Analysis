@@ -1,6 +1,8 @@
 # SE363 · Bàn giao đồ án phân tích đám đông đa camera
 
-Cập nhật ngày 15/12/2026 · Nhánh `gd5-2/forecast-baselines` từ `ef01c4c` trên `gd5-1/temporal-features`.
+Cập nhật ngày 15/12/2026 · Nhánh `gd5-3/crowd-alerts` từ `21ef704` trên `gd5-2/forecast-baselines`.
+
+**[GD5.3 trên toàn phiên V7](docs/gd5-3.md)** đã phát lại 7 camera, 208/210 cửa sổ đủ dữ liệu. Có 29 cảnh báo tăng mật độ, 3 cảnh báo nghi tụ tập và 24 cảnh báo đổi hướng so với luồng trước đó. Hai cảnh báo tụ tập CAM07 có thể cùng một đợt bị ngắt do mất hình. Đã chuẩn bị 490 đoạn để rà độc lập, chưa có nhãn sự kiện được chốt. Chưa đo precision/recall hay độ trễ khi chạy Spark.
 
 **[GD5.2 trên 7 camera](docs/gd5-2.md)** đã so sánh giá trị 10 giây cuối, trung bình 60 giây và EWMA ở khoảng dự báo 1, 3, 5 phút. Tập xác thực chọn trung bình 60 giây cho cả số người theo vùng và tổng lượt qua vạch vàng. Với 1 phút, MAE kiểm thử lần lượt là 0,304 người và 3,457 lượt. Các giá trị đích do V7 tạo ra. Xem từng dự báo trong `artifacts/runs/gd52/forecasts.csv`. Bước tiếp theo là GD5.3.
 
@@ -110,4 +112,4 @@ Mục tiêu SE363 là một hệ thống AI xử lý luồng gần thời gian t
 
 ## Gợi ý gửi Codex khi nhận việc
 
-> Đọc docs/gd5-1.md và docs/gd5-2.md. Bắt đầu GD5.3 với luật cảnh báo tăng mật độ, tụ tập và đi ngược luồng. Dùng lịch sử đã xác nhận, giữ riêng từng chiều vạch vàng, tôn trọng khoảng thiếu hình. Chuẩn bị nhãn sự kiện để kiểm chứng độc lập. Giữ nguyên 621 nhãn video GD1.
+> Đọc docs/gd5-3.md và kiểm tra trạng thái rà video độc lập. Dùng bản sao review_template.csv và events_template.csv cho từng người, giữ riêng dự đoán và nhãn. Chốt quy ước ghép sự kiện và nhãn trước khi đánh giá GD5.4. Không đổi 621 nhãn GD1.
