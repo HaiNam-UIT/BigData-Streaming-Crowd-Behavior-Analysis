@@ -39,7 +39,7 @@ So theo camera, loại và cuối cửa sổ, có 51 mốc giữ nguyên, 11 m�
 
 Ngoài 8 mốc này, CAM05 đổi từ 07:40 sang 07:30 vì hai lượt thực sự cắt trước 07:30. Ba cảnh báo cũ số 30, 41 và 50 không còn đạt điều kiện khi tính theo lúc cắt. CAM07 bỏ báo lại số 34 lúc 14:20, giữ mã nhóm chính từ 01:30. Hai cụm bổ sung phát lúc 03:20 và 12:40. Ở mốc 03:20, hai cụm gần nhau có thể thuộc cùng một nhóm xã hội. Cần rà riêng tình huống này. Ở mốc 12:40 có nhóm phía sau bên trái tách khỏi nhóm chính.
 
-Còn 32 mốc thử dịch cửa sổ hoặc đổi mô hình trong [danh sách rà](gd5-3-candidates.csv). Giữ bước 10 giây và detector V7 để so sánh nhất quán. Chưa xác nhận chúng là sự kiện bỏ sót.
+Đã [rà tiếp 32 mốc và hai cụm CAM07](gd5-3-final.md). Giữ bước 10 giây và detector V7 để so sánh nhất quán. Chưa xác nhận các mốc này là sự kiện bỏ sót.
 
 ## Chạy lại
 

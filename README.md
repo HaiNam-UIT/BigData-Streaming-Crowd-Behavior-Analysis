@@ -290,7 +290,8 @@ Kết quả GRU này thuộc thử nghiệm trước GD5.1. Cần đo lại trê
 - [x] **GD5.2** [So sánh 3 phương pháp dự báo trên 7 camera](docs/gd5-2.md). Trung bình trượt 60 giây đạt MAE 0,304 người/vùng và 3,457 lượt/vạch khi dự báo 1 phút trên tập kiểm thử V7.
 - [x] **GD5.3** [Chạy 3 luật trên toàn phiên V7 của 7 camera](docs/gd5-3.md). Ghi nhận 56 cảnh báo cần xác minh và tạo 490 đoạn rà soát độc lập.
   - [x] [Sửa 4 vấn đề sau khi rà video](docs/gd5-3-fixed.md). Bản mới ghi 62 cảnh báo, gồm cả 8 mốc ưu tiên. Đã loại báo lại lúc 14:20 ở CAM07.
-  - [ ] Rà video và phân xử nhãn sự kiện trước khi báo precision/recall cho GD5.4.
+  - [x] [Rà 32 mốc và hai cụm CAM07 lúc 03:20](docs/gd5-3-final.md). Chốt bộ luật V7 với 62 cảnh báo để so sánh ở GD5.4.
+  - [ ] Gán nhãn sự kiện độc lập và phân xử bất đồng trước khi báo precision/recall cho GD5.4.
 - [ ] **GD5.4** Khi đủ dữ liệu, thử Embedded AI trong Spark. So sánh với luật bằng precision, recall và độ trễ.
 - [ ] **GD5.5 · Ngoài MVP** Thử Person Re-ID và Global ID khi có nhãn liên kết xuyên camera.
 

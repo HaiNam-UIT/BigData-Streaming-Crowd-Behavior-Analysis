@@ -2,6 +2,8 @@
 
 Cập nhật ngày 16/12/2026 · Nhánh `gd5-3/crowd-alerts` từ `21ef704` trên `gd5-2/forecast-baselines`.
 
+**[Chốt kỹ thuật GD5.3](docs/gd5-3-final.md)** tại `599b98a`. Rà đủ 32 mốc, đề xuất gộp ba trường hợp, còn 29 trường hợp cần đối chiếu độc lập. CAM07 lúc 03:20 có hai cụm theo bán kính 1,5 m và chỉ phát một cảnh báo mới. Giữ 62 cảnh báo. Xem `artifacts/runs/gd53_final/index.html` trên máy có video. Có thể chuẩn bị GD5.4 trên Spark, chờ nhãn độc lập để chấm chất lượng.
+
 **[GD5.3 sau sửa](docs/gd5-3-fixed.md)** đã chạy lại toàn phiên 7 camera. Có 62 cảnh báo gồm 31 tăng mật độ, 4 nghi tụ tập và 27 đổi hướng. Đã loại báo lại CAM07 lúc 14:20 và ghi nhận cả 8 mốc ưu tiên, chờ rà độc lập. Dùng `artifacts/runs/gd53_fixed` cho kết quả hiện tại. Giữ `artifacts/runs/gd53` làm mốc so sánh.
 
 **[Rà video GD5.3](docs/gd5-3-review.md)** đã kiểm tra 56 cảnh báo trên 7 camera bằng ảnh mẫu và dữ liệu từng tick. Ưu tiên đối chiếu 8 mốc X07, X08, X24, X28 và G2–G5. CAM07 có khả năng báo lại cùng đợt sau mất hình và gộp nhóm thứ hai vào cảnh báo đang hoạt động. Bảng ảnh cục bộ ở `artifacts/runs/gd53_review/review.html`. Không dùng bản rà này làm nhãn độc lập.
