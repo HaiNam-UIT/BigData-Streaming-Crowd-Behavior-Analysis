@@ -14,7 +14,6 @@ import numpy as np
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile, WebSocket
 from fastapi.staticfiles import StaticFiles
 
-from producer.inference import YoloDetector
 from server.live import LatestPair, relay_pairs, stream_pairs
 
 
@@ -25,12 +24,16 @@ MAX_IMAGE_BYTES = 2 * 1024 * 1024
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    cv2.setNumThreads(1)
-    app.state.detector = YoloDetector(
-        Path(os.getenv("EDGE_MODEL_PATH", str(ROOT / "artifacts/models/yolo11n.pt"))),
-        os.getenv("EDGE_DEVICE", "cpu"),
-        int(os.getenv("EDGE_IMGSZ", "512")),
-    )
+    app.state.detector = None
+    if os.getenv("EDGE_INFERENCE_ENABLED", "true").lower() == "true":
+        from producer.inference import YoloDetector
+
+        cv2.setNumThreads(1)
+        app.state.detector = YoloDetector(
+            Path(os.getenv("EDGE_MODEL_PATH", str(ROOT / "artifacts/models/yolo11n.pt"))),
+            os.getenv("EDGE_DEVICE", "cpu"),
+            int(os.getenv("EDGE_IMGSZ", "512")),
+        )
     app.state.latest = LatestPair()
     app.state.bounds = json.loads((ROOT / "configs/wildtrack_ground.json").read_text())
     stop = Event()
@@ -48,9 +51,16 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Plaza camera service", lifespan=lifespan)
 
 
+def active_detector(request: Request):
+    detector = request.app.state.detector
+    if detector is None:
+        raise HTTPException(503, "Inference is disabled for this service.")
+    return detector
+
+
 @app.get("/api/model")
 def model_info(request: Request):
-    detector = request.app.state.detector
+    detector = active_detector(request)
     return {
         "name": detector.name, "device": detector.device,
         "image_size": detector.image_size, "classes": detector.model.names,
@@ -66,6 +76,7 @@ def ground_bounds(request: Request):
 def infer(request: Request, frames: Annotated[list[UploadFile], File(min_length=1, max_length=2)]):
     if not same_origin(request):
         raise HTTPException(403, "Use the model service from its own origin.")
+    detector = active_detector(request)
     images = []
     for frame in frames:
         data = frame.file.read(MAX_IMAGE_BYTES + 1)
@@ -80,7 +91,7 @@ def infer(request: Request, frames: Annotated[list[UploadFile], File(min_length=
         if max(image.shape[:2]) > 1920:
             raise HTTPException(422, "Resize each frame to at most 1920 pixels on its longest edge.")
         images.append(image)
-    results = request.app.state.detector.predict(images)
+    results = detector.predict(images)
     return {"results": [
         {"boxes": result.boxes.data.cpu().tolist(), "inference_ms": result.speed["inference"]}
         for result in results

@@ -43,6 +43,25 @@ def encode_pair(pair: dict) -> str:
     return json.dumps(pair, separators=(",", ":"))
 
 
+def kafka_properties() -> dict[str, str]:
+    protocol = os.getenv("KAFKA_SECURITY_PROTOCOL", "PLAINTEXT")
+    properties = {"security.protocol": protocol}
+    if protocol == "SASL_SSL":
+        username = json.dumps(os.getenv("KAFKA_SASL_USERNAME", "$ConnectionString"))
+        password = json.dumps(os.environ["KAFKA_SASL_PASSWORD"])
+        properties.update({
+            "sasl.mechanism": os.getenv("KAFKA_SASL_MECHANISM", "PLAIN"),
+            "sasl.jaas.config": (
+                "org.apache.kafka.common.security.plain.PlainLoginModule required "
+                f"username={username} password={password};"
+            ),
+            "connections.max.idle.ms": "180000",
+            "metadata.max.age.ms": "180000",
+            "request.timeout.ms": "60000",
+        })
+    return properties
+
+
 class PairAndFuse(KeyedProcessFunction):
     def __init__(self, bounds: dict[str, list[float]]) -> None:
         self.bounds = bounds
@@ -122,6 +141,7 @@ class PairAndFuse(KeyedProcessFunction):
 
 def main() -> None:
     brokers = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "kafka:29092")
+    kafka = kafka_properties()
     bounds_file = Path(__file__).resolve().parents[1] / "configs" / "wildtrack_ground.json"
     bounds = json.loads(bounds_file.read_text())
     config = Configuration()
@@ -139,7 +159,8 @@ def main() -> None:
     source = (
         KafkaSource.builder()
         .set_bootstrap_servers(brokers)
-        .set_topics(FRAME_TOPIC)
+        .set_properties(kafka)
+        .set_topics(os.getenv("KAFKA_DETECTIONS_TOPIC", FRAME_TOPIC))
         .set_group_id("camera-demo-pyflink")
         .set_starting_offsets(KafkaOffsetsInitializer.earliest())
         .set_value_only_deserializer(SimpleStringSchema())
@@ -147,12 +168,16 @@ def main() -> None:
     )
     watermarks = WatermarkStrategy.for_bounded_out_of_orderness(Duration.of_millis(200))
     watermarks = watermarks.with_idleness(Duration.of_seconds(2))
+    sink_builder = KafkaSink.builder().set_bootstrap_servers(brokers)
+    for key, value in kafka.items():
+        sink_builder.set_property(key, value)
+    if kafka["security.protocol"] == "SASL_SSL":
+        sink_builder.set_property("max.request.size", "1000000")
     sink = (
-        KafkaSink.builder()
-        .set_bootstrap_servers(brokers)
+        sink_builder
         .set_record_serializer(
             KafkaRecordSerializationSchema.builder()
-            .set_topic(PAIR_TOPIC)
+            .set_topic(os.getenv("KAFKA_RESULTS_TOPIC", PAIR_TOPIC))
             .set_value_serialization_schema(SimpleStringSchema())
             .build()
         )

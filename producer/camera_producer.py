@@ -26,9 +26,11 @@ from ultralytics.engine.results import Results
 if __package__:
     from .ground_plane import GroundPlaneProjector, GroundRegion, InferenceRegion
     from .inference import RemoteDetector, YoloDetector
+    from .kafka_config import kafka_connection
 else:
     from ground_plane import GroundPlaneProjector, GroundRegion, InferenceRegion
     from inference import RemoteDetector, YoloDetector
+    from kafka_config import kafka_connection
 
 
 CAMERAS = ("CAM01", "CAM03")
@@ -182,11 +184,21 @@ def main() -> None:
             for camera, path, offset in zip(CAMERAS, paths, offsets)
         ]
 
-    producer = Producer({
-        "bootstrap.servers": os.getenv("KAFKA_BOOTSTRAP_SERVERS", "127.0.0.1:9092"),
+    topic = os.getenv("KAFKA_DETECTIONS_TOPIC", INPUT_TOPIC)
+    kafka = kafka_connection(os.getenv("KAFKA_BOOTSTRAP_SERVERS", "127.0.0.1:9092"))
+    delivery_timeout_seconds = 10
+    producer_settings = {
+        **kafka,
         "enable.idempotence": True,
-        "message.timeout.ms": 10000,
-    })
+    }
+    if kafka["security.protocol"] == "SASL_SSL":
+        delivery_timeout_seconds = 120
+        producer_settings.update({
+            "request.timeout.ms": 60_000,
+            "message.max.bytes": 1_000_000,
+        })
+    producer_settings["message.timeout.ms"] = delivery_timeout_seconds * 1000
+    producer = Producer(producer_settings)
     site_id = os.getenv("SITE_ID", "PLAZA_01")
     session_id = uuid4().hex[:12]
     origin_ms = time.time_ns() // (SLOT_MS * 1_000_000) * SLOT_MS
@@ -234,7 +246,7 @@ def main() -> None:
                 raise RuntimeError(f"JPEG encoding failed for {frame.camera_id} frame {frame.frame_id}")
             jpeg = base64.b64encode(encoded).decode("ascii")
         producer.produce(
-            INPUT_TOPIC,
+            topic,
             key=f"{site_id}/{session_id}/{frame.camera_id}",
             partition=CAMERAS.index(frame.camera_id),
             timestamp=capture_ms,
@@ -278,7 +290,7 @@ def main() -> None:
             detector.close()
         for source in sources:
             source.close()
-        if producer.flush(10):
+        if producer.flush(delivery_timeout_seconds):
             raise RuntimeError("Kafka did not acknowledge every queued frame")
 
 

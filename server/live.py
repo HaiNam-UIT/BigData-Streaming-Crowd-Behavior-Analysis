@@ -3,10 +3,13 @@
 import asyncio
 import json
 import logging
+import os
 from threading import Event
 
 from confluent_kafka import Consumer, KafkaException, TopicPartition
 from fastapi import WebSocket, WebSocketDisconnect
+
+from producer.kafka_config import kafka_connection
 
 
 TOPIC = "camera-demo-01-03-pairs"
@@ -33,18 +36,30 @@ class LatestPair:
 
 
 def relay_pairs(brokers: str, latest: LatestPair, loop: asyncio.AbstractEventLoop, stopped: Event) -> None:
+    topic = os.getenv("KAFKA_RESULTS_TOPIC", TOPIC)
+    connection = kafka_connection(brokers)
     while not stopped.is_set():
         consumer = Consumer({
-            "bootstrap.servers": brokers,
+            **connection,
             "group.id": "plaza-fastapi-live",
             "enable.auto.commit": False,
             "auto.offset.reset": "latest",
         })
         try:
-            partition = TopicPartition(TOPIC, 0)
-            low, high = consumer.get_watermark_offsets(partition, timeout=3)
-            partition.offset = max(low, high - 1)
-            consumer.assign([partition])
+            metadata = consumer.list_topics(topic, timeout=3).topics.get(topic)
+            if metadata is None:
+                raise KafkaException(f"No metadata for {topic}")
+            if metadata.error is not None:
+                raise KafkaException(metadata.error)
+            partitions = []
+            for partition_id in metadata.partitions:
+                partition = TopicPartition(topic, partition_id)
+                low, high = consumer.get_watermark_offsets(partition, timeout=3)
+                partition.offset = max(low, high - 1)
+                partitions.append(partition)
+            if not partitions:
+                raise KafkaException(f"No partitions for {topic}")
+            consumer.assign(partitions)
             while not stopped.is_set():
                 record = consumer.poll(0.25)
                 if record is None:

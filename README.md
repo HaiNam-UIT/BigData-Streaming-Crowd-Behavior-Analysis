@@ -5,6 +5,8 @@ tổng hợp bằng Kafka + Flink và dự báo occupancy/flow.
 
 Thiết kế đầy đủ: [PROJECT_DESIGN_AND_DATA.md](PROJECT_DESIGN_AND_DATA.md).
 
+Xem [hướng dẫn Terraform](infra/azure/README.md) để triển khai hạ tầng demo trên Azure.
+
 ## Trạng thái hiện tại (cập nhật 12/2026)
 
 | Phase | Nội dung | Trạng thái |
