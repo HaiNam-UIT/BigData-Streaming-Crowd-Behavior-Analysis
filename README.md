@@ -25,7 +25,7 @@ Thiết kế đầy đủ: [PROJECT_DESIGN_AND_DATA.md](PROJECT_DESIGN_AND_DATA.
 | P6 | Spark Structured Streaming | ✅ [49/49 cửa sổ khớp trên 7 camera](docs/gd3-5.md) · GD3.5 |
 | P6 | PostgreSQL + Parquet | ✅ [542 sự kiện và 63 cửa sổ khớp trên 7 camera](docs/gd3-6.md) · GD3.6 |
 | P7 | Forecasting | 🔶 [Thử nghiệm GRU và Autoencoder trên 7 camera](docs/huan-luyen.md), chưa tích hợp luồng |
-| P8 | Dashboard | 🔶 [Phát lại V7 trên 7 camera](docs/gd6-1.md) và demo Flink hai camera |
+| P8 | Dashboard | [Luồng Kafka và Spark](docs/gd6-2.md) · [Phát lại V7 trên 7 camera](docs/gd6-1.md) · Demo Flink hai camera |
 | P9 | Evaluation tổng hợp | 🔶 Script đánh giá tracker đã có |
 
 ## Dữ liệu hiện có
@@ -305,8 +305,8 @@ Kết quả GRU này thuộc thử nghiệm trước GD5.1. Cần đo lại trê
 ### GD6 · Dashboard, benchmark và báo cáo SE363
 
 - [x] **GD6.1 · Phát lại** [Mở dashboard Streamlit cho 7 camera](docs/gd6-1.md). Xem tình trạng nguồn, bản đồ mật độ, lưu lượng, dự báo, lịch sử và cảnh báo trên 210 mốc của phiên V7. Chọn một cảnh báo để xem ảnh đồng bộ và hướng qua vạch.
-- [ ] **GD6.1 · Dữ liệu trực tiếp** Nối dashboard với đầu ra cập nhật liên tục của pipeline Kafka và Spark, ghi thời điểm hiển thị để đo GD6.2.
-- [ ] **GD6.2** Đo độ trễ đầu cuối, throughput, Kafka lag, thời gian xử lý Spark và CPU/GPU với 1, 3 và 7 camera. [Đã đo đến lưu trữ GD3](docs/benchmark-gd3.md), cần đo lại khi có dashboard và cảnh báo.
+- [x] **GD6.1 · Dữ liệu trực tiếp** [Theo dõi phiên Kafka và Spark](docs/gd6-2.md). Hiển thị dữ liệu từ worker GD4–GD5 sau khi đối chiếu với PostgreSQL và ghi nhận mốc trình duyệt cập nhật.
+- [x] **GD6.2** [Benchmark từ Kafka đến trình duyệt với 1, 3 và 7 camera](docs/gd6-2.md). Trên cùng 82 giây, worker đạt 10,01 / 24,25 / 28,10 ảnh/s. Độ trễ hiển thị p95 lần lượt 8,21 / 26,83 / 120,04 giây. Đã đo hàng đợi, Spark và CPU/GPU. Chọn 1 camera cho demo trực tiếp ở 10 FPS.
 - [ ] **GD6.3** Thử mất nguồn và khôi phục dịch vụ. Ghi số sự kiện thiếu hoặc trùng.
 - [ ] **GD6.4** Phân tích điểm nghẽn và đề xuất mở rộng đến 100–1.000 camera. Tách số đo thực khỏi dự tính.
 - [ ] **GD6.5** Tổng hợp kết quả AI và hệ thống, hoàn thiện báo cáo và chạy lại demo từ tài liệu cài đặt.

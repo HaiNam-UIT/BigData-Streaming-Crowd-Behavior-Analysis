@@ -15,9 +15,13 @@ RUNS = ROOT / "artifacts/runs"
 KEY = ["camera_id", "start_tick"]
 
 
-def geometry(runs):
-    with np.load(runs / "gd44_v7/projections/masks.npz") as m:
-        world = SimpleNamespace(step=m["step_m"].item(), zones=m["zones"])
+def geometry(runs=None):
+    if runs is None:
+        from spatial.overlap import PlazaMap
+        world = PlazaMap()
+    else:
+        with np.load(runs / "gd44_v7/projections/masks.npz") as m:
+            world = SimpleNamespace(step=m["step_m"].item(), zones=m["zones"])
     order = json.loads((ROOT / "docs/gd4-3-residual.json").read_bytes())["priority"]
     owner = Ownership(world, order)
     config = load_config()

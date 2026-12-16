@@ -1,8 +1,9 @@
 "use strict";
 const $ = id => document.getElementById(id);
-const data = JSON.parse($("session").textContent), cams = data.cameras, events = data.events;
+let data = JSON.parse($("session").textContent), cams = data?.cameras, events = data?.events;
+const live = !data;
 let idx = 19, selected = 6, page = "home", horizon = 1, timer;
-const last = cams[0].rows.length-1;
+let last = live ? -1 : cams[0].rows.length-1;
 const paths = {
  people:"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 3a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-3-4",
  flow:"M3 7h18l-4-4M21 17H3l4 4",
@@ -26,7 +27,7 @@ const pad = n=>String(n).padStart(2,"0");
 const time = tick => pad(Math.floor(tick/600))+":"+pad(Math.floor(tick%600/10))+(tick%10?","+tick%10:"");
 const row = i=>cams[i].rows[idx], now=()=>row(0).last+1;
 const names = x => (x||"").split("|").filter(Boolean).map(k=>kinds[k][0]).join(" · ");
-const src=(i,r)=>"/app/static/plaza/"+cams[i].name+"/"+r.last+".jpg";
+const src=(i,r)=>live?"/image/"+data.session+"/"+cams[i].name+"/"+r.last:"/app/static/plaza/"+cams[i].name+"/"+r.last+".jpg";
 const selectedCam = () => cams[selected];
 const muted = t=>'<div class="muted">'+t+'</div>';
 const opt = (v,t)=>'<option value="'+v+'">'+t+'</option>';
@@ -38,18 +39,17 @@ function summary(){
  const rows=cams.map((_,i)=>row(i)), ok=rows.filter(r=>r.source_ticks===100).length;
  const total=sum(rows,"occupancy"), flow=sum(rows,"flow"), warn=rows.filter(r=>r.display_active).length;
  const cards=[
-  ["people","blue","Tổng số người",num(total,2),"người","Trung bình 10 giây · 7 vùng"],
+  ["people","blue","Tổng số người",num(total,2),"người","Trung bình 10 giây · "+cams.length+" vùng"],
   ["flow","green","Lưu lượng",num(flow),"lượt","Qua vạch vàng · 10 giây"],
-  ["video","violet","Nguồn đủ dữ liệu",ok,"/ 7","Camera đủ 100 khung hình"],
+  ["video","violet","Nguồn đủ dữ liệu",ok,"/ "+cams.length,"Camera đủ 100 khung hình"],
   ["bell","orange","Vùng có cảnh báo",warn,"vùng",rows.filter(r=>r.flag).length+" vùng được AI đánh dấu"]
  ];
  $("kpis").innerHTML=cards.map(([k,h,t,v,u,s])=>'<div class="card"><div class="key">'+t+tile(k,h)+'</div><div class="num">'+v+'<small>'+u+'</small></div>'+muted(s)+'</div>').join("");
 }
 const colors=["#c7e5f9","#83c7ea","#43b9b1","#ffc372","#f38456"];
-const labelXY=cams.map(c=>c.anchor);
 const zonePath=cam=>cam.paths.map(p=>"M"+p.map(x=>x.join(" ")).join("L")+"Z").join("");
-const shapes=cams.map(zonePath);
 function drawMap(){
+ const shapes=cams.map(zonePath),labelXY=cams.map(c=>c.anchor);
  let layer="",badges="",pins="";
  cams.forEach((cam,i)=>{
   const r=row(i),d=r.density_m2,[x,y]=labelXY[i],active=i===selected;
@@ -84,6 +84,7 @@ function monitor(){
  const r=row(selected),cam=selectedCam();
  $("camera").value=selected;
  $("photo").innerHTML=photo(selected);
+ if(live)$("sql").textContent="Spark · Trung bình toàn ảnh "+cam.name+" trong 10 giây  "+num(r.camera_avg,2)+" người";
  $("cameraInfo").innerHTML='<div class="stat">'+datum("Vùng "+cam.zone,num(r.occupancy,2)+" người")+datum("Người/m²",num(r.density_m2,3))+datum("Lượt thuận / ngược",num(r.FORWARD)+" / "+num(r.REVERSE))+'</div>';
 }
 function chart(){
@@ -161,7 +162,7 @@ function render(){
  $("time").textContent=time(now());
  $("seek").value=idx;
  $("seek").title=time(r.start_tick)+" – "+time(now());
- $("notice").textContent=r.status!=="NO_DATA"?"":idx===last?"Cuối phiên chỉ có 8,3 giây. Không đủ dữ liệu để tổng hợp.":"CAM07 thiếu khung tại 13:57,8. Không đủ dữ liệu hợp nhất. Giữ cảnh báo đang mở.";
+ $("notice").textContent=r.status!=="NO_DATA"?"":live?"Thiếu khung hình. Tạm ngừng tổng hợp vùng.":idx===last?"Cuối phiên chỉ có 8,3 giây. Không đủ dữ liệu để tổng hợp.":"CAM07 thiếu khung tại 13:57,8. Không đủ dữ liệu hợp nhất. Giữ cảnh báo đang mở.";
  document.querySelectorAll("[data-step]").forEach(b=>b.disabled=idx+Number(b.dataset.step)<0||idx+Number(b.dataset.step)>last);
  if(page==="home"){
   summary();drawMap();monitor();chart();detail();
@@ -170,7 +171,7 @@ function render(){
 }
 function show(name){
  page=name;
- for(const [id,title] of Object.entries({home:"Tổng quan quảng trường",cams:"7 camera đồng bộ",log:"Nhật ký cảnh báo"})){
+ for(const [id,title] of Object.entries({home:"Tổng quan quảng trường",cams:cams.length+" camera đồng bộ",log:"Nhật ký cảnh báo"})){
   $(id).hidden=id!==name;
   if(id===name)$("heading").textContent=title;
  }
@@ -208,8 +209,10 @@ $("help").onclick=()=>openDialog('<h2>Đọc dữ liệu Plaza 01</h2><p>Phiên 
 $("dialog").onclick=e=>{if(e.target===$("dialog"))$("dialog").close()};
 $("close").onclick=()=>$("dialog").close();
 $("export").onclick=download;
-$("camera").innerHTML=cams.map((c,i)=>opt(i,c.name+" · "+c.zone)).join("");
+function menus(){
+ $("camera").innerHTML=cams.map((c,i)=>opt(i,c.name+" · "+c.zone)).join("");
 $("filterCam").innerHTML=opt("","Tất cả camera")+cams.map(c=>opt(c.name,c.name)).join("");
+}
 $("filterType").innerHTML=opt("","Tất cả loại")+Object.entries(kinds).map(([k,v])=>opt(k,v[0])).join("");
 $("filterCam").onchange=$("filterType").onchange=log;
 $("camera").onchange=e=>{selected=Number(e.target.value);render()};
@@ -236,7 +239,7 @@ document.addEventListener("click",e=>{
  if(d.min){horizon=Number(d.min);chart()}
  if(d.bin!=null)jump(Number(d.bin));
  if(d.cam!=null){selected=Number(d.cam);show("home");$("photo").scrollIntoView({block:"nearest"})}
- if(d.event!=null){const event=events[Number(d.event)];stop();idx=event.tick/100-1;selected=cams.findIndex(c=>c.name===event.cam);show("home");$("heading").scrollIntoView()}
+ if(d.event!=null){const event=events[Number(d.event)];stop();idx=cams[0].rows.findIndex(r=>r.last+1===event.tick);selected=cams.findIndex(c=>c.name===event.cam);show("home");$("heading").scrollIntoView()}
  if(d.zoom!=null){
   const i=Number(d.zoom),r=row(i);
   openDialog('<h2>'+cams[i].name+' · '+time(r.last)+'</h2><div class="large"><img alt="Ảnh đồng bộ" src="'+src(i,r)+'">'+overlay(i)+'</div><p>Khung nguồn '+r.frame+' · '+state(r)+' · Điểm AI '+num(r.score,3)+'</p>'+($("lines").checked?muted("Mũi tên đỏ chỉ hướng vào, mũi tên vàng chỉ hướng thuận."):"")+muted(names(r.display_active)||"Không có cảnh báo theo luật"));
@@ -250,5 +253,49 @@ document.addEventListener("keydown",e=>{
   e.preventDefault();selected=Number(e.target.dataset.cam);render()
  }
 });
-window.addEventListener("resize",()=>{if(page==="home")chart()});
-stop();show("home");
+window.addEventListener("resize",()=>{if(last>=0&&page==="home")chart()});
+const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+async function refresh(){
+ const source=document.querySelector(".source");
+ try{
+  const res=await fetch("/live",{cache:"no-store"});
+  if(!res.ok)throw Error(res.status===404?"Đang chờ phiên GD6.2":"Mất kết nối dữ liệu");
+  const next=await res.json(), reset=next.session!==data?.session;
+  if(reset){
+   stop();last=-1;selected=next.cameras.length-1;idx=0;page="home";$("dialog").close();
+   data=next;cams=data.cameras;events=data.events;menus();
+   document.querySelector(".heading .muted").textContent=next.session+" · YOLO26n V7 · "+cams.length+" vùng phụ trách";
+   document.querySelector(".breakdown h2").textContent="Chi tiết "+cams.length+" vùng";
+   document.querySelector(".end").textContent=time(data.ticks);
+   $("heading").textContent="Đang chờ cửa sổ đầu tiên";
+   document.querySelectorAll("#home,#cams,#log,.player,nav,.actions").forEach(x=>x.style.display="none");
+  }
+  source.textContent=next.phase==="failed"?"Phiên bị gián đoạn":next.done?"Phiên đã kết thúc":
+   next.phase==="done"?"Đang đối chiếu kết quả":"Đang nhận · Kafka và Spark";
+  if(!next.cameras[0].rows.length)return;
+  if(!reset&&next.end===data.end&&last>=0)return;
+  document.querySelectorAll("#home,#cams,#log,.player,nav,.actions").forEach(x=>x.style.display="");
+  const follow=last<0||idx===last;
+  data=next;cams=data.cameras;events=data.events;
+  last=cams[0].rows.length-1;$("seek").max=last;
+  if(follow)idx=last;
+  show(page);
+  if(page==="home"&&follow){
+   const img=$("photo").querySelector("img");
+   if(img&&row(selected).frame!=null)await img.decode();
+   await frame();await frame();
+   if(idx===last&&page==="home"&&document.visibilityState==="visible"&&!$("dialog").open)
+    await fetch("/paint/"+data.session+"/"+now()+"?painted="+Date.now(),{method:"POST"});
+  }
+ }catch(e){source.textContent=e.message;console.error(e)}
+ finally{setTimeout(refresh,data?.done||data?.phase==="failed"?3000:500)}
+}
+if(live){
+ document.querySelectorAll("#home,#cams,#log,.player,nav,.actions").forEach(x=>x.style.display="none");
+ document.querySelector(".heading .muted").textContent="Plaza 01 · Kafka → YOLO26n V7 → Spark → PostgreSQL";
+ $("heading").textContent="Theo dõi luồng camera";
+ document.querySelector("footer").textContent="SE363 · Chỉ tính các vùng có nguồn trong phiên. Cửa sổ 10 giây, chờ thêm 2 giây xác nhận qua vạch.";
+ $("cameraInfo").insertAdjacentHTML("afterend",'<p class="muted" style="margin-top:12px" id="sql"></p>');
+ $("help").onclick=()=>openDialog("<h2>Luồng trực tiếp</h2><p>Camera phát video đã ghi qua Kafka. Mỗi 10 giây, dashboard nhận một ảnh cuối kỳ cùng số liệu đã đối chiếu với Spark và PostgreSQL. Với ít hơn 7 nguồn, chỉ hiển thị vùng phụ trách của các camera đang chạy. Phục hồi vùng giao chỉ bật khi có đủ 7 góc nhìn.</p><p>Mũi tên đỏ chỉ hướng vào và mũi tên vàng chỉ hướng thuận. Cần 60 giây lịch sử để dự báo và 70 giây để có điểm AI đầu tiên. Tua tới cuối để theo dõi cập nhật mới.</p>");
+ refresh();
+}else{menus();stop();show("home")}

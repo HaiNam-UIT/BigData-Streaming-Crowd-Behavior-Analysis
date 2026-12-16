@@ -59,7 +59,8 @@ class Camera:
         ok, data = cv2.imencode("." + codec, resized, params)
         if not ok:
             raise OSError("Cannot encode frame")
-        return data.tobytes()
+        self.latest = data.tobytes()
+        return self.latest
 
     def update(self, event, result):
         missing = event["frame_status"] == "missing"
@@ -111,7 +112,7 @@ def infer(client, cameras, events, pool, codec, timing=None):
     return mapped
 
 
-def run(report, directory, url, codec, timeout, publish_events=False, trace=False):
+def run(report, directory, url, codec, timeout, publish_events=False, trace=False, dashboard=False):
     cfg = load_yaml(SOURCES)
     sources = load_sources(cfg, report.get("cameras"))
     if report["site_id"] != cfg["site_id"] or len(sources) > MAX_BATCH:
@@ -122,6 +123,12 @@ def run(report, directory, url, codec, timeout, publish_events=False, trace=Fals
     with ExitStack() as stack:
         client = stack.enter_context(httpx.Client(base_url=url, trust_env=False, timeout=30))
         health = client.get("/health").raise_for_status().json()
+        live = None
+        if dashboard:
+            from streaming.live import LiveWindows
+            if not publish_events or codec != "jpg" or health["model"] != "plaza-yolo26n-v7.pt":
+                raise ValueError("Live dashboard requires GD3.4 events, JPEG and Plaza V7")
+            live = LiveWindows(report, sources, directory)
         cameras = {}
         for name, src in sources.items():
             cameras[name] = Camera(src, width)
@@ -154,12 +161,18 @@ def run(report, directory, url, codec, timeout, publish_events=False, trace=Fals
             results = infer(client, cameras, events, pool, codec, timing)
             inferred = perf_counter()
             batches[len(results)] += 1
+            frames, records = [], []
             for event in events:
                 name = event["camera_id"]
                 frame = cameras[name].update(event, results.get(name))
                 if publisher is not None:
-                    publisher.update(frame)
+                    emitted = publisher.update(frame)
+                    if live:
+                        frames.append(frame)
+                        records.extend(emitted)
                 stream.write(json.dumps(frame, separators=(",", ":"), allow_nan=False) + "\n")
+            if live:
+                live.update(frames, records, cameras)
             stream.flush()
             durations.append(1000 * (perf_counter() - start))
             if trace:
@@ -194,6 +207,7 @@ def main():
     parser.add_argument("--codec", choices=("jpg", "png"), default="jpg")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--trace", action="store_true", help="Record per-tick processing and Kafka timings")
+    parser.add_argument("--dashboard", action="store_true", help="Compute GD4/GD5 for the live dashboard")
     parser.add_argument("--cameras", nargs="+", help="Live camera IDs, same selection as producer")
     parser.add_argument("--publish-events", action="store_true",
                         help="Send camera-metrics, zone-state and zone-crossings to Kafka")
@@ -212,7 +226,7 @@ def main():
         if args.cameras:
             report["cameras"] = args.cameras
     run(report, args.out or REPO_ROOT / "artifacts/runs/gd3_3" / uuid4().hex, args.url, args.codec, args.timeout,
-        args.publish_events, args.trace)
+        args.publish_events, args.trace, args.dashboard)
 
 
 if __name__ == "__main__":

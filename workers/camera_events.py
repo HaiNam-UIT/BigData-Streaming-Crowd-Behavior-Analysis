@@ -169,7 +169,8 @@ class EventPublisher:
 
     def update(self, row):
         self.producer.poll(0)
-        for topic, record in self.counters[row["camera_id"]].update(row):
+        records = self.counters[row["camera_id"]].update(row)
+        for topic, record in records:
             key, value = encode_event(topic, record)
             delivery = self.deliveries[topic]
             delivery.check()
@@ -181,6 +182,7 @@ class EventPublisher:
                     self.producer.poll(0.1)
                     delivery.check()
             self.sent[topic] += 1
+        return records
 
     def finish(self):
         if self.producer.flush(35):

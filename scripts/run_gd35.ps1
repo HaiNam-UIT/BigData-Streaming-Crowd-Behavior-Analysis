@@ -10,6 +10,7 @@ param(
     [int]$Trigger = 5,
     [switch]$Live,
     [switch]$Store,
+    [switch]$Dashboard,
     [int]$LiveSeconds = 0
 )
 $ErrorActionPreference = 'Stop'
@@ -43,6 +44,7 @@ if ($Benchmark) {
     if (!$PSBoundParameters.ContainsKey('Out')) { throw 'Specify an output directory for the benchmark.' }
     $params = @('evaluation/benchmark_gd3.py', '--out', $Out, '--mode', $Benchmark,
                 '--start', $StartTick, '--ticks', $Ticks, '--counts') + $Counts
+    if ($Dashboard) { $params += '--dashboard' }
 } elseif (!$Session) {
     throw 'Specify -Session or -Benchmark'
 }

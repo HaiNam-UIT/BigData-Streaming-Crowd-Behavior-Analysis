@@ -26,7 +26,7 @@ def stop(proc):
         proc.wait(timeout=15)
 
 
-def trial(root, count, mode, start, ticks, spark=None):
+def trial(root, count, mode, start, ticks, spark=None, dashboard=False):
     session = f"gd3bench-{mode}-{count}-{uuid4().hex[:10]}"
     directory = root / session
     worker = directory / "worker"
@@ -35,6 +35,12 @@ def trial(root, count, mode, start, ticks, spark=None):
     common += [f"CAM{i:02d}" for i in range(1, count + 1)]
     info = dict(session=session, mode=mode, cameras=count, start=start, ticks=ticks, saved_ms={}, resources=[])
     print("Trial", session, flush=True)
+    if dashboard:
+        from dashboard.live import announce
+        if mode != "full" or start % 100 or ticks < 120:
+            raise ValueError("Use full pipeline and at least 120 ticks starting on a 10 s boundary")
+        info["dashboard"] = True
+        announce(directory, info, "running")
 
     def saved(batch):
         info["saved_ms"][batch] = millis()
@@ -48,7 +54,8 @@ def trial(root, count, mode, start, ticks, spark=None):
             return proc
 
         consumer = launch("worker", [sys.executable, "-u", "-m", "workers.inference_worker",
-                                     "--live", session, "--out", str(worker), "--trace", "--publish-events", *common])
+                                     "--live", session, "--out", str(worker), "--trace", "--publish-events",
+                                     *(["--dashboard"] if dashboard else []), *common])
 
         def stream():
             deadline = time.monotonic() + 120
@@ -78,6 +85,16 @@ def trial(root, count, mode, start, ticks, spark=None):
             run(spark, session, directory / "spark", broker(), store=mode == "full",
                 available=False, trigger=5, on_ready=stream, on_saved=saved)
     (directory / "trial.json").write_text(json.dumps(info), encoding="utf8")
+    if dashboard:
+        announce(directory, info, "done")
+        deadline = time.monotonic() + 20
+        expected = start + (ticks-20)//100*100
+        while time.monotonic() < deadline:
+            if (directory / f"paint-{expected}.json").exists():
+                break
+            time.sleep(.25)
+        else:
+            print("Missing browser acknowledgement", session, flush=True)
     print("Finished", session, flush=True)
 
 
@@ -86,6 +103,7 @@ def main():
     load_dotenv(REPO_ROOT / ".env")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--dashboard", action="store_true")
     parser.add_argument("--mode", choices=["worker", "spark", "full"], required=True)
     parser.add_argument("--counts", nargs="+", type=int, choices=[1, 3, 7], required=True)
     parser.add_argument("--start", type=int, default=4670)
@@ -100,7 +118,19 @@ def main():
         spark.sparkContext.setLogLevel("WARN")
     try:
         for count in args.counts:
-            trial(args.out.resolve(), count, args.mode, args.start, args.ticks, spark)
+            try:
+                trial(args.out.resolve(), count, args.mode, args.start, args.ticks, spark, args.dashboard)
+            except BaseException:
+                if args.dashboard:
+                    from dashboard.live import current, announce
+                    try:
+                        meta, directory = current()
+                        if (directory.parent == args.out.resolve() and meta["phase"] == "running"
+                                and meta["count"] == count):
+                            announce(directory, {**meta, "cameras": count}, "failed")
+                    except Exception as exc:
+                        print("Could not update dashboard status", exc, flush=True)
+                raise
     finally:
         if spark is not None:
             spark.stop()
