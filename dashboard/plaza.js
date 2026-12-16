@@ -78,6 +78,7 @@ function overlay(i){
 }
 function photo(i){
  const r=row(i);
+ if(live&&r.frame==null)return '<div class="photo" style="display:grid;place-items:center;color:white">'+cams[i].name+' · Mất hình tại '+time(r.last)+'</div>';
  return '<button class="photo" data-zoom="'+i+'" aria-label="Phóng to '+cams[i].name+'"><img alt="Ảnh '+cams[i].name+'" src="'+src(i,r)+'">'+overlay(i)+'<b><i></i>'+cams[i].name+'</b><span class="clock">'+time(r.last)+'</span><span class="zoom">'+icons("zoom")+'</span></button>';
 }
 function monitor(){
@@ -270,7 +271,7 @@ async function refresh(){
    $("heading").textContent="Đang chờ cửa sổ đầu tiên";
    document.querySelectorAll("#home,#cams,#log,.player,nav,.actions").forEach(x=>x.style.display="none");
   }
-  source.textContent=next.phase==="failed"?"Phiên bị gián đoạn":next.done?"Phiên đã kết thúc":
+  source.textContent=next.recovery?"GD6.3 · Thử mất nguồn":next.phase==="failed"?"Phiên bị gián đoạn":next.done?"Phiên đã kết thúc":
    next.phase==="done"?"Đang đối chiếu kết quả":"Đang nhận · Kafka và Spark";
   if(!next.cameras[0].rows.length)return;
   if(!reset&&next.end===data.end&&last>=0)return;
@@ -279,8 +280,12 @@ async function refresh(){
   data=next;cams=data.cameras;events=data.events;
   last=cams[0].rows.length-1;$("seek").max=last;
   if(follow)idx=last;
+  if(next.recovery&&reset){
+   idx=Math.min(1,last);
+   document.querySelector(".heading .muted").textContent="GD6.3 · CAM07 mất hình 02:10–02:20 · Bấm tiến 10 giây để xem khi có hình trở lại";
+  }
   show(page);
-  if(page==="home"&&follow){
+  if(!next.recovery&&page==="home"&&follow){
    const img=$("photo").querySelector("img");
    if(img&&row(selected).frame!=null)await img.decode();
    await frame();await frame();
@@ -288,7 +293,7 @@ async function refresh(){
     await fetch("/paint/"+data.session+"/"+now()+"?painted="+Date.now(),{method:"POST"});
   }
  }catch(e){source.textContent=e.message;console.error(e)}
- finally{setTimeout(refresh,data?.done||data?.phase==="failed"?3000:500)}
+ finally{if(!data?.recovery)setTimeout(refresh,data?.done||data?.phase==="failed"?3000:500)}
 }
 if(live){
  document.querySelectorAll("#home,#cams,#log,.player,nav,.actions").forEach(x=>x.style.display="none");

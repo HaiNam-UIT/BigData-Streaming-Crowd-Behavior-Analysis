@@ -65,4 +65,6 @@ def test_live_warmup_and_gap(tmp_path):
         assert row["flow_confirmed_1m"] == (12 if 5 <= i < 8 else None)
         assert row["score"] == (.6 if 6 <= i < 8 else None)
         assert row["occupancy"] == (0 if n == 100 else None)
+        if n < 100:
+            assert all(row[key] is None for key in ("flow", "IN", "OUT", "FORWARD", "REVERSE"))
         assert len(block["events"]) == int(i == 6)

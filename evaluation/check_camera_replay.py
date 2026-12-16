@@ -13,7 +13,7 @@ import cv2
 from confluent_kafka import Consumer, TopicPartition
 
 from ai_service.config import REPO_ROOT, load_yaml
-from producer.plaza_replay import SOURCES, TOPIC, broker, load_sources
+from producer.plaza_replay import SOURCES, TOPIC, broker, session_sources
 from streaming.contracts import encode_event
 
 
@@ -136,7 +136,7 @@ def main():
     cfg = load_yaml(SOURCES)
     if report["site_id"] != cfg["site_id"]:
         raise ValueError("Wrong site")
-    sources = load_sources(cfg, report.get("cameras"))
+    sources = session_sources(cfg, report)
     consumer = Consumer({"bootstrap.servers": broker(), "group.id": f"check-{uuid4().hex}",
                          "enable.auto.commit": False, "auto.offset.reset": "error"})
     try:

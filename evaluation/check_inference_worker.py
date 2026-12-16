@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 from ai_service.config import DEFAULT_CONFIG_PATH, load_yaml
-from producer.plaza_replay import SOURCES, frame_event, load_sources
+from producer.plaza_replay import SOURCES, frame_event, session_sources
 
 
 def track_ids(row):
@@ -28,7 +28,7 @@ def audit(directory):
     summary = json.loads((directory / "summary.json").read_text(encoding="utf8"))
     session = summary["session"]
     cfg = load_yaml(SOURCES)
-    sources = load_sources(cfg, session.get("cameras"))
+    sources = session_sources(cfg, session)
     width = load_yaml(DEFAULT_CONFIG_PATH)["video"]["resize_width"]
     counts = {k: Counter(ticks=0, missing=0, empty=0, detections=0, tracks=0) for k in sources}
     batches = Counter()
