@@ -25,7 +25,7 @@ Thiết kế đầy đủ: [PROJECT_DESIGN_AND_DATA.md](PROJECT_DESIGN_AND_DATA.
 | P6 | Spark Structured Streaming | ✅ [49/49 cửa sổ khớp trên 7 camera](docs/gd3-5.md) · GD3.5 |
 | P6 | PostgreSQL + Parquet | ✅ [542 sự kiện và 63 cửa sổ khớp trên 7 camera](docs/gd3-6.md) · GD3.6 |
 | P7 | Forecasting | 🔶 [Thử nghiệm GRU và Autoencoder trên 7 camera](docs/huan-luyen.md), chưa tích hợp luồng |
-| P8 | Dashboard | 🔶 Streamlit hiển thị video từ Flink |
+| P8 | Dashboard | 🔶 [Phát lại V7 trên 7 camera](docs/gd6-1.md) và demo Flink hai camera |
 | P9 | Evaluation tổng hợp | 🔶 Script đánh giá tracker đã có |
 
 ## Dữ liệu hiện có
@@ -249,7 +249,7 @@ configs/
 
 schemas/            JSON Schema cho frame, detection, sự kiện, chỉ số, dự báo và cảnh báo
 storage/            schema.sql, windows.sql, bootstrap.py và repository.py cho PostgreSQL và Parquet
-dashboard/          app.py (Streamlit, phát lại hai góc nhìn)
+dashboard/          plaza.py (phiên V7, 7 camera), app.py (demo Flink hai camera)
 alerts/             notifier.py (chưa làm — P8)
 tests/              kiểm thử detector, timeline, đếm người, qua vạch và luồng dữ liệu
 ```
@@ -291,9 +291,12 @@ Kết quả GRU này thuộc thử nghiệm trước GD5.1. Cần đo lại trê
 - [x] **GD5.3** [Chạy 3 luật trên toàn phiên V7 của 7 camera](docs/gd5-3.md). Ghi nhận 56 cảnh báo cần xác minh và tạo 490 đoạn rà soát độc lập.
   - [x] [Sửa 4 vấn đề sau khi rà video](docs/gd5-3-fixed.md). Bản mới ghi 62 cảnh báo, gồm cả 8 mốc ưu tiên. Đã loại báo lại lúc 14:20 ở CAM07.
   - [x] [Rà 32 mốc và hai cụm CAM07 lúc 03:20](docs/gd5-3-final.md). Chốt bộ luật V7 với 62 cảnh báo để so sánh ở GD5.4.
+  - [x] [Thử cảnh báo nghi đếm thiếu trên 7 camera](docs/count-uncertain.md). Ghi riêng 2 mốc cần xem lại ở CAM06 và CAM01, giữ nguyên 62 cảnh báo GD5.3.
+  - [ ] Rà độc lập tình trạng che khuất và đếm thiếu trên 490 đoạn trước khi đánh giá độ chính xác của cảnh báo mới.
   - [ ] Gán nhãn sự kiện độc lập và phân xử bất đồng trước khi báo precision/recall cho GD5.4.
 - [ ] **GD5.4** [Isolation Forest trong Spark và so sánh với luật](docs/gd5-4.md).
   - [x] Chạy toàn phiên V7 trên 7 camera. Đối chiếu 1.421 điểm số, 68 đợt AI và 62 cảnh báo theo luật. Đo thời gian chấm điểm và xử lý lô.
+  - [x] [Rà 3 đoạn khó và benchmark sơ bộ trên 243/245 cửa sổ](docs/gd5-test-audit.md). Nhãn do AI rà. F1 kết hợp đạt 72,0%, còn 2 cửa sổ mật độ chưa xác định.
   - [ ] Chấm precision, recall và F1 trên nhãn sự kiện đã phân xử. Giữ luật làm nguồn cảnh báo trong lúc chờ.
 - [ ] **GD5.5 · Ngoài MVP** Thử Person Re-ID và Global ID khi có nhãn liên kết xuyên camera.
 
@@ -301,13 +304,8 @@ Kết quả GRU này thuộc thử nghiệm trước GD5.1. Cần đo lại trê
 
 ### GD6 · Dashboard, benchmark và báo cáo SE363
 
-1. Xác nhận line CAM01, CAM03, CAM05, CAM06 có hướng IN/OUT đúng thực tế
-2. Đếm occupancy ground truth → `annotations/zone_occupancy_gt.csv`
-3. Chạy full pipeline 7 camera → time-series cho F06
-4. P6: Mở rộng Kafka + Flink từ demo hai camera sang tổng hợp chỉ số
-5. P7: Forecast occupancy/flow
-6. P8: Dashboard Streamlit
-- [ ] **GD6.1** Hiển thị tình trạng nguồn, bản đồ mật độ, lưu lượng, dự báo, lịch sử và cảnh báo.
+- [x] **GD6.1 · Phát lại** [Mở dashboard Streamlit cho 7 camera](docs/gd6-1.md). Xem tình trạng nguồn, bản đồ mật độ, lưu lượng, dự báo, lịch sử và cảnh báo trên 210 mốc của phiên V7. Chọn một cảnh báo để xem ảnh đồng bộ và hướng qua vạch.
+- [ ] **GD6.1 · Dữ liệu trực tiếp** Nối dashboard với đầu ra cập nhật liên tục của pipeline Kafka và Spark, ghi thời điểm hiển thị để đo GD6.2.
 - [ ] **GD6.2** Đo độ trễ đầu cuối, throughput, Kafka lag, thời gian xử lý Spark và CPU/GPU với 1, 3 và 7 camera. [Đã đo đến lưu trữ GD3](docs/benchmark-gd3.md), cần đo lại khi có dashboard và cảnh báo.
 - [ ] **GD6.3** Thử mất nguồn và khôi phục dịch vụ. Ghi số sự kiện thiếu hoặc trùng.
 - [ ] **GD6.4** Phân tích điểm nghẽn và đề xuất mở rộng đến 100–1.000 camera. Tách số đo thực khỏi dự tính.
