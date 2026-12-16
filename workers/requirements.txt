@@ -1,0 +1,5 @@
+-r ../ai_service/requirements.txt
+-r ../storage/requirements.txt
+# BYTETracker's constructor and per-instance ID allocation are version specific.
+ultralytics==8.4.208
+psutil>=5.9,<8

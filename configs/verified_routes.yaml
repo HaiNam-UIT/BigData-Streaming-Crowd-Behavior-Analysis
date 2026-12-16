@@ -1,0 +1,6 @@
+# Chỉ thêm tuyến sau khi đối chiếu hai vùng trên mặt đất và có bằng chứng.
+# Mỗi chiều dùng đúng một vạch flow làm nguồn đếm.
+# Mỗi mục cần edge_id, from_zone, to_zone, camera_id, line_id, direction, evidence.
+site_id: PLAZA_01
+session_id: session_001
+routes: []

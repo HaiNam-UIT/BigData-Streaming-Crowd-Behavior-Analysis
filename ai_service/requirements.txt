@@ -1,6 +1,14 @@
-# AI Service - dependencies (P2 single-camera prototype)
+# AI Service - CLI and FastAPI
 # Python 3.11 (recommended for Windows + ultralytics compatibility)
 # Install: .\.venv\Scripts\python.exe -m pip install -r ai_service\requirements.txt
+
+# HTTP service and ASGI tests
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+httpx>=0.27,<1
+python-multipart>=0.0.20,<1
+pydantic>=2.7,<3
+pillow>=10
 
 # Detection + tracking
 ultralytics>=8.3.0,<9.0

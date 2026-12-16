@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plaza · Duyệt nhãn người</title>
+<link rel="stylesheet" href="/people.css">
+<link rel="icon" href="data:,">
+<script defer src="/people.js"></script>
+</head>
+<body>
+<header>
+  <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+    <path d="M4 12V4H12M24 4H32V12M4 24V32H12M24 32H32V24"/><circle cx="18" cy="13" r="3.5"/><path d="M11 26V24A7 7 0 0 1 25 24V26"/>
+  </svg>
+  <div><strong>PLAZA <span>01</span></strong><h1>Duyệt nhãn người</h1></div>
+  <div class="grow"></div>
+  <div class="progress"><div id="total">Đang tải…</div><progress id="bar" value="0" max="280"></progress></div>
+  <label>Người duyệt <input id="name" maxlength="80" placeholder="Nhập tên của bạn" autocomplete="off"></label>
+</header>
+<nav>
+  <select id="camera" aria-label="Camera"><option value="">Tất cả camera</option></select>
+  <select id="split" aria-label="Tập"><option value="">Tất cả tập</option><option>train</option><option>val</option><option>test</option></select>
+  <select id="status" aria-label="Trạng thái"><option value="">Mọi trạng thái</option></select>
+  <div class="grow"></div>
+  <button id="prev" title="Ảnh trước (A)">‹</button>
+  <select id="item" aria-label="Chọn ảnh"></select>
+  <button id="next" title="Ảnh sau (D)">›</button>
+  <button id="skip">Ảnh chưa duyệt →</button>
+</nav>
+<main>
+  <section>
+    <div class="tools">
+      <button id="pick" title="Chọn và kéo hộp (V)">↖ Chọn</button>
+      <button id="add" title="Vẽ thêm một người (B)">＋ Vẽ hộp</button>
+      <button id="del" title="Xóa hộp đã chọn (Delete)">Xóa</button>
+      <button id="undo" title="Hoàn tác (Ctrl Z)">↶</button>
+      <button id="redo" title="Làm lại (Ctrl Y)">↷</button>
+      <button id="hide" title="Bật hoặc tắt lớp hộp (H)">Ẩn hộp</button>
+      <div class="grow"></div>
+      <button id="minus" title="Thu nhỏ">−</button>
+      <button id="fit" title="Vừa ảnh (0)">100%</button>
+      <button id="plus" title="Phóng to">＋</button>
+    </div>
+    <div id="stage"><canvas id="image" tabindex="0" aria-label="Ảnh và hộp người"></canvas></div>
+    <div class="meta"><b id="filename"></b><span id="state"></span><span id="saved"></span></div>
+    <div class="hints">Cuộn để phóng to · Giữ Space và kéo để di chuyển · Kéo góc để chỉnh hộp · Nhấp đúp để soi gần · B để vẽ</div>
+    <div class="hints">Kiểm tra toàn ảnh, kể cả ngoài vùng đếm. Mỗi người một hộp ôm sát phần nhìn thấy. Chú ý người bị che và người ở xa.</div>
+  </section>
+  <aside>
+    <div class="row"><h2 id="count">Hộp người</h2><button id="reset" title="Khôi phục gợi ý ban đầu trước khi rà">Về AI lần 1</button></div>
+    <div class="row"><button id="priority">Ưu tiên</button><span class="muted">Nhấp đúp để soi</span></div>
+    <div id="list"></div>
+    <div class="legend"><span>● AI</span><span>● Ưu tiên rà</span><span>● Đã sửa</span></div>
+    <textarea id="note" maxlength="1000" rows="2" placeholder="Ghi chú nếu khó xác định…" aria-label="Ghi chú"></textarea>
+    <div class="row"><button id="draft">Lưu nháp</button><button id="flagged">Cần xem lại</button></div>
+    <button id="approved">Duyệt và tiếp tục →</button>
+  </aside>
+</main>
+<div role="status" id="message" hidden></div>
+</body>
+</html>

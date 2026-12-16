@@ -11,8 +11,8 @@ paths:
   # Thư mục gốc dữ liệu video (relative to repo root)
   video_dir: data/own_data/plaza_01
   output_dir: artifacts
-  # Model weights; YOLO sẽ tự tải khi lần đầu chạy nếu chưa có file
-  model_path: artifacts/models/yolo11n.pt
+  # Trọng số Plaza V7 cần được đặt thủ công, xem docs/plaza-v7.md.
+  model_path: artifacts/models/plaza-yolo26n-v7.pt
   runs_dir: artifacts/runs
 
 video:
@@ -25,7 +25,7 @@ video:
   skip_seconds: 0.0
 
 detection:
-  model: yolo11n.pt
+  model: plaza-yolo26n-v7.pt
   device: auto            # auto | cpu | cuda | 0
   imgsz: 960
   conf_threshold: 0.30
@@ -33,6 +33,8 @@ detection:
   # COCO class id của person (giữ lại duy nhất class này)
   person_class_id: 0
   max_detections: 300
+  # Giảm sai khác giữa ảnh đơn và batch trên CUDA. Chỉ bật cho detector không tracking.
+  strict_fp32: true
 
 tracking:
   enabled: true
@@ -58,6 +60,7 @@ output:
   motion_directions_name: motion_directions.csv
   # F04: line crossing event (chỉ ghi nếu configs/geometry.yaml có lines)
   line_crossings_name: line_crossings.csv
+  flow_crossings_name: flow_crossings.csv
   # F05: zone occupancy theo window (chỉ ghi nếu geometry có zones)
   zone_occupancy_name: zone_occupancy.csv
 

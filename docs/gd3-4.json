@@ -1,0 +1,374 @@
+{
+  "live": {
+    "session": {
+      "topic": "camera-frames",
+      "site_id": "PLAZA_01",
+      "session_id": "gd34-d060ca635cec4ed2aaf987bc251811c0",
+      "start_tick": 8080,
+      "stop_tick": 8680
+    },
+    "frames": {
+      "rows": 4200,
+      "images": 4199,
+      "empty": 0,
+      "gaps": [
+        {
+          "camera": "CAM07",
+          "tick": 8378,
+          "before": 13,
+          "after": 11,
+          "shared": 11
+        }
+      ],
+      "detections": 61695,
+      "tracks": 59749,
+      "images_per_second": 47.81909078839341,
+      "sha256": "79313063c26bffe09f708877da37913e16594637368bff50323f4da8d3c8d308"
+    },
+    "elapsed_s": 87.81011790000775,
+    "batch_processing_ms": {
+      "p50": 132.60764999722596,
+      "p95": 174.49977500364182
+    },
+    "codec": "jpg",
+    "verified": {
+      "camera-metrics": 49,
+      "zone-state": 14,
+      "zone-crossings": 63
+    },
+    "cameras": {
+      "CAM01": {
+        "observed": 600,
+        "occupancy": [
+          5,
+          4
+        ],
+        "directions": {
+          "IN": 2,
+          "OUT": 5,
+          "FORWARD": 1,
+          "REVERSE": 2
+        }
+      },
+      "CAM02": {
+        "observed": 600,
+        "occupancy": [
+          2,
+          1
+        ],
+        "directions": {
+          "IN": 3,
+          "OUT": 5,
+          "FORWARD": 2,
+          "REVERSE": 5
+        }
+      },
+      "CAM03": {
+        "observed": 600,
+        "occupancy": [
+          7,
+          4
+        ],
+        "directions": {
+          "IN": 1,
+          "OUT": 2,
+          "FORWARD": 1,
+          "REVERSE": 1
+        }
+      },
+      "CAM04": {
+        "observed": 600,
+        "occupancy": [
+          0,
+          0
+        ],
+        "directions": {
+          "IN": 3,
+          "OUT": 2,
+          "FORWARD": 3,
+          "REVERSE": 1
+        }
+      },
+      "CAM05": {
+        "observed": 600,
+        "occupancy": [
+          4,
+          4
+        ],
+        "directions": {
+          "IN": 0,
+          "OUT": 1,
+          "FORWARD": 2,
+          "REVERSE": 4
+        }
+      },
+      "CAM06": {
+        "observed": 600,
+        "occupancy": [
+          8,
+          4
+        ],
+        "directions": {
+          "IN": 1,
+          "OUT": 2,
+          "FORWARD": 1,
+          "REVERSE": 4
+        }
+      },
+      "CAM07": {
+        "observed": 599,
+        "occupancy": [
+          7,
+          3
+        ],
+        "directions": {
+          "IN": 0,
+          "OUT": 0,
+          "FORWARD": 5,
+          "REVERSE": 4
+        }
+      }
+    },
+    "matches_gd33_except_session_id": true
+  },
+  "verified_minute": {
+    "session": {
+      "topic": "camera-frames",
+      "site_id": "PLAZA_01",
+      "session_id": "gd34-5771d2188d69463789e51347993cc089",
+      "start_tick": 4200,
+      "stop_tick": 4800
+    },
+    "frames": {
+      "rows": 4200,
+      "images": 4200,
+      "empty": 0,
+      "gaps": [],
+      "detections": 76971,
+      "tracks": 73587,
+      "images_per_second": 45.846897847593745,
+      "sha256": "99bf9622376cc47a250740a0aaa84348b251a5c9b6f4afc29dd4f4fdf3242706"
+    },
+    "elapsed_s": 91.60925160000625,
+    "batch_processing_ms": {
+      "p50": 139.80395000544377,
+      "p95": 168.1037649985228
+    },
+    "codec": "jpg",
+    "verified": {
+      "camera-metrics": 42,
+      "zone-state": 7,
+      "zone-crossings": 134
+    },
+    "cameras": {
+      "CAM01": {
+        "observed": 600,
+        "occupancy": [
+          7
+        ],
+        "directions": {
+          "IN": 13,
+          "OUT": 0,
+          "FORWARD": 9,
+          "REVERSE": 1
+        }
+      },
+      "CAM02": {
+        "observed": 600,
+        "occupancy": [
+          5
+        ],
+        "directions": {
+          "IN": 10,
+          "OUT": 4,
+          "FORWARD": 4,
+          "REVERSE": 8
+        }
+      },
+      "CAM03": {
+        "observed": 600,
+        "occupancy": [
+          9
+        ],
+        "directions": {
+          "IN": 12,
+          "OUT": 2,
+          "FORWARD": 8,
+          "REVERSE": 1
+        }
+      },
+      "CAM04": {
+        "observed": 600,
+        "occupancy": [
+          2
+        ],
+        "directions": {
+          "IN": 7,
+          "OUT": 5,
+          "FORWARD": 6,
+          "REVERSE": 5
+        }
+      },
+      "CAM05": {
+        "observed": 600,
+        "occupancy": [
+          3
+        ],
+        "directions": {
+          "IN": 2,
+          "OUT": 3,
+          "FORWARD": 3,
+          "REVERSE": 1
+        }
+      },
+      "CAM06": {
+        "observed": 600,
+        "occupancy": [
+          7
+        ],
+        "directions": {
+          "IN": 1,
+          "OUT": 5,
+          "FORWARD": 6,
+          "REVERSE": 2
+        }
+      },
+      "CAM07": {
+        "observed": 600,
+        "occupancy": [
+          5
+        ],
+        "directions": {
+          "IN": 5,
+          "OUT": 0,
+          "FORWARD": 9,
+          "REVERSE": 2
+        }
+      }
+    }
+  },
+  "empty": {
+    "session": {
+      "topic": "camera-frames",
+      "site_id": "PLAZA_01",
+      "session_id": "gd34-97a459a3483a45f3aad812c80ce0b827",
+      "start_tick": 10190,
+      "stop_tick": 10202
+    },
+    "frames": {
+      "rows": 84,
+      "images": 84,
+      "empty": 10,
+      "gaps": [],
+      "detections": 740,
+      "tracks": 716,
+      "images_per_second": 11.044141395237727,
+      "sha256": "c581daa7fc1a6f647bad6f36443e6775e5ccbdde65ed4cd6eda38b39aca3c5ff"
+    },
+    "elapsed_s": 7.605842500008293,
+    "batch_processing_ms": {
+      "p50": 321.6669999965234,
+      "p95": 2037.0437900055524
+    },
+    "codec": "png",
+    "verified": {
+      "camera-metrics": 14,
+      "zone-state": 14,
+      "zone-crossings": 1
+    },
+    "cameras": {
+      "CAM01": {
+        "observed": 12,
+        "occupancy": [
+          0,
+          0
+        ],
+        "directions": {
+          "IN": 0,
+          "OUT": 0,
+          "FORWARD": 0,
+          "REVERSE": 0
+        }
+      },
+      "CAM02": {
+        "observed": 12,
+        "occupancy": [
+          2,
+          3
+        ],
+        "directions": {
+          "IN": 1,
+          "OUT": 0,
+          "FORWARD": 0,
+          "REVERSE": 0
+        }
+      },
+      "CAM03": {
+        "observed": 12,
+        "occupancy": [
+          0,
+          0
+        ],
+        "directions": {
+          "IN": 0,
+          "OUT": 0,
+          "FORWARD": 0,
+          "REVERSE": 0
+        }
+      },
+      "CAM04": {
+        "observed": 12,
+        "occupancy": [
+          0,
+          0
+        ],
+        "directions": {
+          "IN": 0,
+          "OUT": 0,
+          "FORWARD": 0,
+          "REVERSE": 0
+        }
+      },
+      "CAM05": {
+        "observed": 12,
+        "occupancy": [
+          0,
+          0
+        ],
+        "directions": {
+          "IN": 0,
+          "OUT": 0,
+          "FORWARD": 0,
+          "REVERSE": 0
+        }
+      },
+      "CAM06": {
+        "observed": 12,
+        "occupancy": [
+          0,
+          0
+        ],
+        "directions": {
+          "IN": 0,
+          "OUT": 0,
+          "FORWARD": 0,
+          "REVERSE": 0
+        }
+      },
+      "CAM07": {
+        "observed": 12,
+        "occupancy": [
+          0,
+          0
+        ],
+        "directions": {
+          "IN": 0,
+          "OUT": 0,
+          "FORWARD": 0,
+          "REVERSE": 0
+        }
+      }
+    },
+    "matches_gd33_except_session_id": true
+  }
+}

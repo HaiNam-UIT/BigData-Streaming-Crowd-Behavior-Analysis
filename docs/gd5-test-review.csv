@@ -1,0 +1,9 @@
+sample_id,start_tick,stop_tick,field,decision,reviewer,reason
+CAM05_20700,20700,20800,density_spike,uncertain,Codex-AI,"Brown shoes generally inside. White shoes near lower edge at 20715-20719. Nonzero history at 20100, 20648 and 20694. Several ambiguous contacts can change +1 decision."
+CAM05_20700,20800,20900,density_spike,no,Codex-AI,"One person remains inside, white shoes move away below the lower edge. Previous 60 s include the occupied first bin."
+CAM07_17700,17700,17800,density_spike,no,Codex-AI,"Three walkers exit near the upper edge by about 17725. Too short to add 2.0508 people on average."
+CAM07_17700,17800,17900,density_spike,no,Codex-AI,"Single walker crosses from 17819 to about 17875, next enters around 17888. Below absolute gain."
+CAM07_17700,17900,18000,density_spike,uncertain,Codex-AI,"Exit near 17915, entries near 17910/17911/17931/17933, exits near 17981/17987. Around 2.98 vs 0.94 in history. Border contacts can reverse +2.0508 decision."
+CAM07_18000,18000,18100,counterflow,no,Codex-AI,"Mixed history from 17400. Rightward foreground pairs around 17935-17965 and several leftward passages at upper end. No sustained 75 percent dominance observed."
+CAM07_18000,18100,18200,counterflow,no,Codex-AI,"Mixed history from 17500. Additional leftward crossings near 18056 and the tripod. Checked CAM01 and CAM04 for continuity. No 75 percent dominance observed."
+CAM07_18000,18200,18300,counterflow,no,Codex-AI,"Two foreground forward crossings near 18210 and 18220. Prior rightward share below 75 percent even without counting all obscured leftward walkers. AI review only."

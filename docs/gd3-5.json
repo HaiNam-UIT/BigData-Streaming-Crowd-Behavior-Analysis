@@ -1,0 +1,624 @@
+{
+  "watermark_probe": {
+    "query_id": "d2ade1e1-b086-43f9-bfc2-501fce9e2ad1",
+    "watermark_seconds": 90,
+    "inputs": 6,
+    "duplicate": 1,
+    "late_accepted": 1,
+    "dropped_by_watermark": 1,
+    "inflow_by_window_start": {
+      "120": 3,
+      "180": 1
+    }
+  },
+  "sessions": {
+    "gd34-5771d2188d69463789e51347993cc089": {
+      "session": {
+        "topic": "camera-frames",
+        "site_id": "PLAZA_01",
+        "session_id": "gd34-5771d2188d69463789e51347993cc089",
+        "start_tick": 4200,
+        "stop_tick": 4800
+      },
+      "inputs": {
+        "camera-metrics": 42,
+        "zone-state": 7,
+        "zone-crossings": 134
+      },
+      "windows": 7,
+      "cameras": {
+        "CAM01": {
+          "frames_observed": 600,
+          "frames_missing": 0,
+          "inflow": 13,
+          "outflow": 0,
+          "forward": 9,
+          "reverse": 1,
+          "occupancy": [
+            7
+          ]
+        },
+        "CAM02": {
+          "frames_observed": 600,
+          "frames_missing": 0,
+          "inflow": 10,
+          "outflow": 4,
+          "forward": 4,
+          "reverse": 8,
+          "occupancy": [
+            5
+          ]
+        },
+        "CAM03": {
+          "frames_observed": 600,
+          "frames_missing": 0,
+          "inflow": 12,
+          "outflow": 2,
+          "forward": 8,
+          "reverse": 1,
+          "occupancy": [
+            9
+          ]
+        },
+        "CAM04": {
+          "frames_observed": 600,
+          "frames_missing": 0,
+          "inflow": 7,
+          "outflow": 5,
+          "forward": 6,
+          "reverse": 5,
+          "occupancy": [
+            2
+          ]
+        },
+        "CAM05": {
+          "frames_observed": 600,
+          "frames_missing": 0,
+          "inflow": 2,
+          "outflow": 3,
+          "forward": 3,
+          "reverse": 1,
+          "occupancy": [
+            3
+          ]
+        },
+        "CAM06": {
+          "frames_observed": 600,
+          "frames_missing": 0,
+          "inflow": 1,
+          "outflow": 5,
+          "forward": 6,
+          "reverse": 2,
+          "occupancy": [
+            7
+          ]
+        },
+        "CAM07": {
+          "frames_observed": 600,
+          "frames_missing": 0,
+          "inflow": 5,
+          "outflow": 0,
+          "forward": 9,
+          "reverse": 2,
+          "occupancy": [
+            5
+          ]
+        }
+      },
+      "query_id": "339b1067-8797-4ffc-8ba4-ecd88889ad93",
+      "restart": {
+        "reused_query_id": true,
+        "updates": 0
+      },
+      "elapsed_s": 15.596,
+      "batches": [
+        {
+          "id": 0,
+          "source_rows": 520,
+          "duration_ms": 12877,
+          "watermark": "1970-01-01T00:00:00.000Z",
+          "dropped": 0,
+          "updated": 7
+        },
+        {
+          "id": 1,
+          "source_rows": 0,
+          "duration_ms": 1903,
+          "watermark": "1970-01-01T00:06:29.999Z",
+          "dropped": 0,
+          "updated": 0
+        }
+      ]
+    },
+    "gd34-97a459a3483a45f3aad812c80ce0b827": {
+      "session": {
+        "topic": "camera-frames",
+        "site_id": "PLAZA_01",
+        "session_id": "gd34-97a459a3483a45f3aad812c80ce0b827",
+        "start_tick": 10190,
+        "stop_tick": 10202
+      },
+      "inputs": {
+        "camera-metrics": 14,
+        "zone-state": 14,
+        "zone-crossings": 1
+      },
+      "windows": 14,
+      "cameras": {
+        "CAM01": {
+          "frames_observed": 12,
+          "frames_missing": 0,
+          "inflow": 0,
+          "outflow": 0,
+          "forward": 0,
+          "reverse": 0,
+          "occupancy": [
+            0,
+            0
+          ]
+        },
+        "CAM02": {
+          "frames_observed": 12,
+          "frames_missing": 0,
+          "inflow": 1,
+          "outflow": 0,
+          "forward": 0,
+          "reverse": 0,
+          "occupancy": [
+            2,
+            3
+          ]
+        },
+        "CAM03": {
+          "frames_observed": 12,
+          "frames_missing": 0,
+          "inflow": 0,
+          "outflow": 0,
+          "forward": 0,
+          "reverse": 0,
+          "occupancy": [
+            0,
+            0
+          ]
+        },
+        "CAM04": {
+          "frames_observed": 12,
+          "frames_missing": 0,
+          "inflow": 0,
+          "outflow": 0,
+          "forward": 0,
+          "reverse": 0,
+          "occupancy": [
+            0,
+            0
+          ]
+        },
+        "CAM05": {
+          "frames_observed": 12,
+          "frames_missing": 0,
+          "inflow": 0,
+          "outflow": 0,
+          "forward": 0,
+          "reverse": 0,
+          "occupancy": [
+            0,
+            0
+          ]
+        },
+        "CAM06": {
+          "frames_observed": 12,
+          "frames_missing": 0,
+          "inflow": 0,
+          "outflow": 0,
+          "forward": 0,
+          "reverse": 0,
+          "occupancy": [
+            0,
+            0
+          ]
+        },
+        "CAM07": {
+          "frames_observed": 12,
+          "frames_missing": 0,
+          "inflow": 0,
+          "outflow": 0,
+          "forward": 0,
+          "reverse": 0,
+          "occupancy": [
+            0,
+            0
+          ]
+        }
+      },
+      "query_id": "6f868bc2-b9b1-4d6b-953c-f2c4580798d3",
+      "restart": {
+        "reused_query_id": true,
+        "updates": 0
+      },
+      "elapsed_s": 8.326,
+      "batches": [
+        {
+          "id": 0,
+          "source_rows": 520,
+          "duration_ms": 6604,
+          "watermark": "1970-01-01T00:00:00.000Z",
+          "dropped": 0,
+          "updated": 14
+        },
+        {
+          "id": 1,
+          "source_rows": 0,
+          "duration_ms": 1427,
+          "watermark": "1970-01-01T00:15:30.199Z",
+          "dropped": 0,
+          "updated": 0
+        }
+      ]
+    },
+    "gd34-d060ca635cec4ed2aaf987bc251811c0": {
+      "session": {
+        "topic": "camera-frames",
+        "site_id": "PLAZA_01",
+        "session_id": "gd34-d060ca635cec4ed2aaf987bc251811c0",
+        "start_tick": 8080,
+        "stop_tick": 8680
+      },
+      "inputs": {
+        "camera-metrics": 49,
+        "zone-state": 14,
+        "zone-crossings": 63
+      },
+      "windows": 14,
+      "cameras": {
+        "CAM01": {
+          "frames_observed": 600,
+          "frames_missing": 0,
+          "inflow": 2,
+          "outflow": 5,
+          "forward": 1,
+          "reverse": 2,
+          "occupancy": [
+            5,
+            4
+          ]
+        },
+        "CAM02": {
+          "frames_observed": 600,
+          "frames_missing": 0,
+          "inflow": 3,
+          "outflow": 5,
+          "forward": 2,
+          "reverse": 5,
+          "occupancy": [
+            2,
+            1
+          ]
+        },
+        "CAM03": {
+          "frames_observed": 600,
+          "frames_missing": 0,
+          "inflow": 1,
+          "outflow": 2,
+          "forward": 1,
+          "reverse": 1,
+          "occupancy": [
+            7,
+            4
+          ]
+        },
+        "CAM04": {
+          "frames_observed": 600,
+          "frames_missing": 0,
+          "inflow": 3,
+          "outflow": 2,
+          "forward": 3,
+          "reverse": 1,
+          "occupancy": [
+            0,
+            0
+          ]
+        },
+        "CAM05": {
+          "frames_observed": 600,
+          "frames_missing": 0,
+          "inflow": 0,
+          "outflow": 1,
+          "forward": 2,
+          "reverse": 4,
+          "occupancy": [
+            4,
+            4
+          ]
+        },
+        "CAM06": {
+          "frames_observed": 600,
+          "frames_missing": 0,
+          "inflow": 1,
+          "outflow": 2,
+          "forward": 1,
+          "reverse": 4,
+          "occupancy": [
+            8,
+            4
+          ]
+        },
+        "CAM07": {
+          "frames_observed": 599,
+          "frames_missing": 1,
+          "inflow": 0,
+          "outflow": 0,
+          "forward": 5,
+          "reverse": 4,
+          "occupancy": [
+            7,
+            3
+          ]
+        }
+      },
+      "query_id": "5e1cf369-2129-43d2-b2de-f10c0e40a9d2",
+      "restart": {
+        "reused_query_id": true,
+        "updates": 0
+      },
+      "elapsed_s": 9.098,
+      "batches": [
+        {
+          "id": 0,
+          "source_rows": 520,
+          "duration_ms": 7423,
+          "watermark": "1970-01-01T00:00:00.000Z",
+          "dropped": 0,
+          "updated": 14
+        },
+        {
+          "id": 1,
+          "source_rows": 0,
+          "duration_ms": 1269,
+          "watermark": "1970-01-01T00:12:57.999Z",
+          "dropped": 0,
+          "updated": 0
+        }
+      ]
+    },
+    "gd35-cam7-1214-zc4tf7f": {
+      "session": {
+        "topic": "camera-frames",
+        "site_id": "PLAZA_01",
+        "session_id": "gd35-cam7-1214-zc4tf7f",
+        "start_tick": 4670,
+        "stop_tick": 4910
+      },
+      "inputs": {
+        "camera-metrics": 28,
+        "zone-state": 14,
+        "zone-crossings": 60
+      },
+      "windows": 14,
+      "cameras": {
+        "CAM01": {
+          "frames_observed": 240,
+          "frames_missing": 0,
+          "inflow": 6,
+          "outflow": 1,
+          "forward": 4,
+          "reverse": 0,
+          "occupancy": [
+            7,
+            6
+          ]
+        },
+        "CAM02": {
+          "frames_observed": 240,
+          "frames_missing": 0,
+          "inflow": 1,
+          "outflow": 1,
+          "forward": 1,
+          "reverse": 2,
+          "occupancy": [
+            5,
+            1
+          ]
+        },
+        "CAM03": {
+          "frames_observed": 240,
+          "frames_missing": 0,
+          "inflow": 4,
+          "outflow": 1,
+          "forward": 3,
+          "reverse": 1,
+          "occupancy": [
+            9,
+            13
+          ]
+        },
+        "CAM04": {
+          "frames_observed": 240,
+          "frames_missing": 0,
+          "inflow": 2,
+          "outflow": 4,
+          "forward": 3,
+          "reverse": 4,
+          "occupancy": [
+            2,
+            2
+          ]
+        },
+        "CAM05": {
+          "frames_observed": 240,
+          "frames_missing": 0,
+          "inflow": 1,
+          "outflow": 2,
+          "forward": 0,
+          "reverse": 0,
+          "occupancy": [
+            3,
+            4
+          ]
+        },
+        "CAM06": {
+          "frames_observed": 240,
+          "frames_missing": 0,
+          "inflow": 1,
+          "outflow": 3,
+          "forward": 5,
+          "reverse": 4,
+          "occupancy": [
+            7,
+            8
+          ]
+        },
+        "CAM07": {
+          "frames_observed": 240,
+          "frames_missing": 0,
+          "inflow": 3,
+          "outflow": 0,
+          "forward": 2,
+          "reverse": 1,
+          "occupancy": [
+            5,
+            7
+          ]
+        }
+      },
+      "query_id": "a2ac8e85-94f7-4ca8-b5e1-6ac35c3a5161",
+      "restart": {
+        "reused_query_id": true,
+        "updates": 0
+      },
+      "elapsed_s": 79.012,
+      "batches": [
+        {
+          "id": 0,
+          "source_rows": 520,
+          "duration_ms": 16025,
+          "watermark": "1970-01-01T00:00:00.000Z",
+          "dropped": 0,
+          "updated": 0
+        },
+        {
+          "id": 1,
+          "source_rows": 3,
+          "duration_ms": 3657,
+          "watermark": "1970-01-01T00:00:00.000Z",
+          "dropped": 0,
+          "updated": 2
+        },
+        {
+          "id": 2,
+          "source_rows": 2,
+          "duration_ms": 2552,
+          "watermark": "1970-01-01T00:06:17.500Z",
+          "dropped": 0,
+          "updated": 2
+        },
+        {
+          "id": 3,
+          "source_rows": 10,
+          "duration_ms": 4734,
+          "watermark": "1970-01-01T00:06:18.500Z",
+          "dropped": 0,
+          "updated": 7
+        },
+        {
+          "id": 4,
+          "source_rows": 7,
+          "duration_ms": 2645,
+          "watermark": "1970-01-01T00:06:20.300Z",
+          "dropped": 0,
+          "updated": 5
+        },
+        {
+          "id": 5,
+          "source_rows": 4,
+          "duration_ms": 2941,
+          "watermark": "1970-01-01T00:06:22.300Z",
+          "dropped": 0,
+          "updated": 3
+        },
+        {
+          "id": 6,
+          "source_rows": 2,
+          "duration_ms": 2029,
+          "watermark": "1970-01-01T00:06:24.500Z",
+          "dropped": 0,
+          "updated": 1
+        },
+        {
+          "id": 7,
+          "source_rows": 26,
+          "duration_ms": 6533,
+          "watermark": "1970-01-01T00:06:26.200Z",
+          "dropped": 0,
+          "updated": 7
+        },
+        {
+          "id": 8,
+          "source_rows": 7,
+          "duration_ms": 3405,
+          "watermark": "1970-01-01T00:06:29.999Z",
+          "dropped": 0,
+          "updated": 5
+        },
+        {
+          "id": 9,
+          "source_rows": 1,
+          "duration_ms": 2810,
+          "watermark": "1970-01-01T00:06:33.000Z",
+          "dropped": 0,
+          "updated": 1
+        },
+        {
+          "id": 10,
+          "source_rows": 4,
+          "duration_ms": 3337,
+          "watermark": "1970-01-01T00:06:33.600Z",
+          "dropped": 0,
+          "updated": 3
+        },
+        {
+          "id": 11,
+          "source_rows": 10,
+          "duration_ms": 2448,
+          "watermark": "1970-01-01T00:06:36.600Z",
+          "dropped": 0,
+          "updated": 2
+        },
+        {
+          "id": 12,
+          "source_rows": 26,
+          "duration_ms": 4670,
+          "watermark": "1970-01-01T00:06:38.800Z",
+          "dropped": 0,
+          "updated": 7
+        },
+        {
+          "id": 13,
+          "source_rows": 0,
+          "duration_ms": 1430,
+          "watermark": "1970-01-01T00:06:40.999Z",
+          "dropped": 0,
+          "updated": 0
+        }
+      ],
+      "worker": {
+        "images": 1680,
+        "elapsed_s": 61.9583849000046,
+        "images_per_second": 27.11497407027915
+      }
+    }
+  },
+  "totals": {
+    "inputs": {
+      "camera-metrics": 133,
+      "zone-state": 49,
+      "zone-crossings": 258
+    },
+    "windows": 49,
+    "frames_observed": 10163,
+    "frames_missing": 1,
+    "inflow": 79,
+    "outflow": 48,
+    "forward": 78,
+    "reverse": 53
+  }
+}

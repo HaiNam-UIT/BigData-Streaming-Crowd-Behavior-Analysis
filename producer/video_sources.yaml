@@ -1,74 +1,79 @@
 # Nguồn video cho producer / AI service (demo mode).
 #
-# Sơ đồ quảng trường (mũi tên = hướng Bắc):
-#                          Bắc ↑
-#    ┌──────────────────────────────────────┐
-#    │  ● CAM02 (Z_N)                        │
-#    │                        CAM03 (Z_NE) ● │
-#    │  ● CAM05 (Z_W)                        │
-#    │                        CAM07 (Z_SE) ● │
-#    │  CAM06 (Z_SW) ●      ● CAM01 (Z_E)    │
-#    │             ● CAM04 (Z_S)             │
-#    └──────────────────────────────────────┘
-#
-# Ghi chú: tên zone = hướng trong ảnh (cạnh trên = Bắc).
+# Vị trí và hướng nhìn đã hiệu chỉnh ở docs/gd4-1.md và configs/plaza_calibration.json.
+# Tên zone là mã tương thích với GD1–GD3. Chưa xác minh phương Bắc địa lý.
 
 site_id: PLAZA_01
 session_id: session_001
 
+# Timeline phát lại tương đối. Frame nguồn = tick chung + độ trễ.
+# Khoảng [start, stop) dùng chỉ số gốc, không sửa video.
+timeline:
+  fps: 10
+  epoch: "1970-01-01T00:00:00+00:00"
+  ticks: 20983
+  segments:
+    CAM01: [[0, 20996, 0]]
+    CAM02: [[0, 20996, 0]]
+    CAM03: [[2, 20998, 2]]
+    CAM04: [[3, 20999, 3]]
+    CAM05: [[0, 20995, 0]]
+    CAM06: [[0, 20995, 0]]
+    CAM07: [[0, 8378, 0], [8390, 20994, 11]]
+
 cameras:
   - camera_id: CAM01
     zone_id: Z_E
-    description: "Đông (dưới-phải sơ đồ)"
+    description: "Zone Đông theo quy ước GD1"
     file: data/own_data/plaza_01/session_001/processed/cam01.mp4
     start_offset_seconds: 0.0
     notes: "1920x1080 -> 10fps, 35 phút. Lối vào tòa nhà ở mép phải ảnh."
 
   - camera_id: CAM02
     zone_id: Z_N
-    description: "Bắc (trên-trái sơ đồ)"
+    description: "Zone Bắc theo quy ước GD1"
     file: data/own_data/plaza_01/session_001/processed/cam02.mp4
     start_offset_seconds: 0.0
     notes: "1920x1080 -> 10fps, 35 phút"
 
   - camera_id: CAM03
     zone_id: Z_NE
-    description: "Bắc-Đông (trên-phải sơ đồ)"
+    description: "Zone Bắc-Đông theo quy ước GD1"
     file: data/own_data/plaza_01/session_001/processed/cam03.mp4
     start_offset_seconds: 0.0
     notes: "1920x1080 -> 10fps, 35 phút"
 
   - camera_id: CAM04
     zone_id: Z_S
-    description: "Nam (đáy-giữa sơ đồ)"
+    description: "Zone Nam theo quy ước GD1"
     file: data/own_data/plaza_01/session_001/processed/cam4.mp4
     start_offset_seconds: 0.0
     notes: "1920x1080 -> 10fps, 35 phút"
 
   - camera_id: CAM05
     zone_id: Z_W
-    description: "Tây (giữa-trái sơ đồ)"
+    description: "Zone Tây theo quy ước GD1"
     file: data/own_data/plaza_01/session_001/processed/cam5.mp4
     start_offset_seconds: 0.0
     notes: "1920x1080 -> 10fps, 35 phút"
 
   - camera_id: CAM06
     zone_id: Z_SW
-    description: "Tây-Nam (dưới-trái sơ đồ)"
+    description: "Zone Tây-Nam theo quy ước GD1"
     file: data/own_data/plaza_01/session_001/processed/cam6.mp4
     start_offset_seconds: 0.0
     notes: "1920x1080 -> 10fps, 35 phút"
 
   - camera_id: CAM07
     zone_id: Z_SE
-    description: "Đông-Nam (giữa-phải sơ đồ)"
+    description: "Zone Đông-Nam theo quy ước GD1"
     file: data/own_data/plaza_01/session_001/processed/cam7.mp4
     start_offset_seconds: 0.0
     notes: "1920x1080 -> 10fps, 35 phút"
 
-# Topology: các cặp zone kề nhau theo vị trí thật.
+# Giả thuyết về tuyến giữa các zone, chờ xác minh GD4.2–GD4.4.
 edge_map:
-  # Vành đai quanh chu vi (theo thứ tự trên sơ đồ)
+  # Vành đai quanh chu vi (quy ước GD1)
   E_N_NE: [Z_N, Z_NE]        # CAM02 <-> CAM03
   E_NE_SE: [Z_NE, Z_SE]      # CAM03 <-> CAM07
   E_SE_E: [Z_SE, Z_E]        # CAM07 <-> CAM01

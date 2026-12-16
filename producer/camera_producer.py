@@ -127,7 +127,7 @@ def main() -> None:
     parser.add_argument("--cam03", default=os.getenv("CAM03_VIDEO"), help="path to CAM03 video")
     parser.add_argument("--cam01-offset-ms", type=int, default=os.getenv("CAM01_OFFSET_MS", "0"))
     parser.add_argument("--cam03-offset-ms", type=int, default=os.getenv("CAM03_OFFSET_MS") or None)
-    parser.add_argument("--model", type=Path, default=os.getenv("EDGE_MODEL_PATH", "artifacts/models/yolo11n.pt"))
+    parser.add_argument("--model", type=Path, default=os.getenv("EDGE_MODEL_PATH", "artifacts/models/plaza-yolo26n-v7.pt"))
     parser.add_argument("--imgsz", type=int, default=os.getenv("EDGE_IMGSZ", "512"))
     parser.add_argument("--device", choices=("cpu", "mps"), default=os.getenv("EDGE_DEVICE", "cpu"))
     parser.add_argument("--inference-url", default=os.getenv("EDGE_INFERENCE_URL"))

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plaza · Đánh giá GD1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#102e41;font:16px/1.48 system-ui;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1170px;padding:32px 24px}header{background:#0b3545;color:white}
+h1,h2,p{margin:0 0 12px}h1{font-size:clamp(25px,3vw,38px)}h2{font-size:21px;margin-top:6px}
+small{letter-spacing:.12em;font-weight:bold;color:#82ecce}header p{color:#dbe8ed}nav{display:flex;flex-wrap:wrap;gap:12px}
+label{font-size:14px;color:#c6dce2}select{display:block;font:inherit;font-size:16px;padding:8px 12px;color:white;background:#1b4758;border:1px solid #6a8c99;border-radius:6px}
+section{background:white;border:1px solid #dce6ea;border-radius:12px;padding:18px;margin:0 0 16px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px 12px;white-space:nowrap;text-align:right;border-bottom:1px solid #e4ebed}
+th{color:#405864;font-weight:600}td:first-child,th:first-child{text-align:left}thead{background:#edf3f5}
+tr:last-child td{border-bottom:0}.bar{display:inline-block;height:10px;vertical-align:middle;background:var(--c);width:var(--w);border-radius:2px;margin-right:10px}
+strong{color:#086b60}section p,footer{font-size:14px;color:#526877}summary{font-weight:650;cursor:pointer;padding:6px 0}
+details[open] summary{margin-bottom:10px}.key{display:inline-block;width:10px;height:10px;background:var(--c);margin-right:8px;border-radius:50%}
+@media(max-width:600px){main{padding:20px 10px}section{padding:10px}td,th{padding:8px}.bar{display:none}}
+</style></head><body><header><main><small>SE363　 /　 PLAZA　 /　 GD1　 ·　 15.12.2026</small>
+<h1>Đếm người trong vùng và lượt qua vạch</h1>
+<p>YOLO11n, YOLO26n pretrained và YOLO26n fine-tune V7 · Cùng ByteTrack và ngưỡng tin cậy 0,30</p>
+<nav><label>Tập dữ liệu<select id="split"><option value="test">Kiểm thử</option><option value="all">Toàn bộ</option><option value="calibration">Hiệu chỉnh</option></select></label>
+<label>Góc quay<select id="camera"><option value="ALL">Cả 7 camera</option></select></label>
+<label>Vạch đếm<select id="kind"><option value="ALL">Cả hai loại</option><option value="boundary">Đỏ · IN / OUT</option><option value="flow">Vàng · FWD / REV</option></select></label></nav>
+</main></header>
+<main>
+<section><h2 id="oc"></h2><p>MAE và RMSE càng thấp càng tốt. Một người được tính khi tâm cạnh đáy của hộp nằm trong vùng. Khớp, thiếu và thừa tính theo số ảnh.</p><div id="counts"></div></section>
+<section><h2 id="lc"></h2><p>Ghép cùng vạch và hướng trong ±0,5 giây. Điểm F1 sơ bộ vì nhãn video có dùng quỹ đạo YOLO11n và chưa có người rà độc lập. Dấu — chỉ chỉ số không xác định.</p><div id="lines"></div></section>
+<section><h2>So sánh 7 camera</h2><p>Giữ tập và loại vạch đã chọn. Mỗi cột hiển thị MAE sau tracking hoặc F1 qua vạch.</p><div id="cams"></div></section>
+<section><details><summary>Tra từng clip</summary><div id="clips"></div></details></section>
+<section><details><summary>Tra từng ảnh</summary><div id="images"></div></details></section>
+<section><h2>Hiệu năng riêng của detector</h2><p>Không phụ thuộc bộ lọc. Ba vòng đo, mỗi vòng có 30 lô, mỗi lô một ảnh từ mỗi camera. Độ trễ tính bằng ms/lô 7 ảnh. Không gồm giải mã video, tracking, Kafka, Spark hoặc mạng.</p><div id="speed"></div></section>
+<footer>RTX 3050 Ti · 960 × 540 · 21.300 khung hình cho mỗi model. Các mẫu cùng một phiên quay. Tất cả 16 ảnh có ít nhất 10 người trong vùng thuộc tập hiệu chỉnh. Đếm theo camera, chưa khử trùng người giữa các góc quay.</footer>
+</main>
+<script>
+const data=__REPORT__;
+const $=id=>document.getElementById(id);
+const ids=['yolo11n','yolo26n','yolo26n_v7'],names=['YOLO11n','YOLO26n gốc','YOLO26n V7'],colors=['#496593','#a45628','#008573'];
+const cameras=Object.keys(data.inputs).sort();
+const f=(x,n=3)=>x==null?'—':x.toFixed(n).replace('.',',');
+const pct=x=>x==null?'—':f(100*x,2)+'%';
+const name=i=>'<span class="key" style="--c:'+colors[i]+'"></span>'+names[i];
+const bar=(x,max,i)=>'<span class="bar" style="--c:'+colors[i]+';--w:'+Math.round(105*x/(max||1))+'px"></span>';
+function table(id,head,rows){
+ $(id).innerHTML='<table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+function paint(){
+ const s=$('split').value,c=$('camera').value,k=$('kind').value;
+ const chosen=(cam,split)=>(c==='ALL'||c===cam)&&(s==='all'||s===split);
+ const occ=(m,cam)=>data.models[m].counts[cam][s].tracked;
+ const cross=(m,cam)=>data.models[m].crossings[cam][s][k];
+ const first=occ(ids[0],c),events=cross(ids[0],c);
+ const mx=Math.max(...ids.map(m=>occ(m,c).mae));
+ $('oc').textContent='Trong vùng · '+first.n+' ảnh · '+first.reference+' lượt người theo ảnh';
+ table('counts',['Model','MAE trước tracker','MAE sau tracker','RMSE','Khớp','Thiếu','Thừa'],ids.map((m,i)=>{
+   const a=occ(m,c);return [name(i),f(data.models[m].counts[c][s].raw.mae),bar(a.mae,mx,i)+f(a.mae),f(a.rmse),a.exact,a.under,a.over]}));
+ const clips=data.clips.filter(x=>chosen(x.camera,x.subset)&&x.line_type===k);
+ $('lc').textContent='Qua vạch · '+(clips.length/3)+' clip · '+(events.tp+events.fn)+' lượt nhãn';
+ table('lines',['Model','Khớp','Thừa','Bỏ sót','Precision','Recall','F1'],ids.map((m,i)=>{
+   const a=cross(m,c);return [name(i),a.tp,a.fp,a.fn,pct(a.precision),pct(a.recall),bar(a.f1,1,i)+pct(a.f1)]}));
+ table('cams',['Camera','MAE 11n','MAE 26n','MAE V7','F1 11n','F1 26n','F1 V7'],cameras.map(cam=>[cam,...ids.map(m=>f(occ(m,cam).mae)),...ids.map(m=>pct(cross(m,cam).f1))]));
+ table('clips',['Camera','Giây bắt đầu','Lượt nhãn','Model','Khớp','Thừa','Bỏ sót','F1'],clips.sort((a,b)=>a.camera.localeCompare(b.camera)||a.tick-b.tick).map(x=>[x.camera,f(x.tick/10,1),x.reference,name(ids.indexOf(x.model)),x.tp,x.fp,x.fn,pct(x.f1)]));
+ table('images',['Camera','Giây','Nhãn chốt','Lượt rà riêng',...names],data.photos[ids[0]].filter(x=>chosen(x.camera_id,x.split)).map(x=>[x.camera_id,f(x.tick/10,1),x.ground_truth_occupancy,x.review,...ids.map(m=>data.photos[m].find(y=>y.tick===x.tick&&y.camera_id===x.camera_id).predicted)]));
+}
+for(const cam of cameras)$('camera').add(new Option(cam,cam));
+document.querySelectorAll('select').forEach(e=>e.onchange=paint);
+table('speed',['Model','Độ chính xác số','Ảnh/s','p50','p95','Đỉnh PyTorch (MiB)'],[16,32].flatMap(p=>ids.map((m,i)=>{const a=data.models[m].speed[p];return [name(i),'FP'+p,f(a.fps,2),f(a.p50_ms,2),f(a.p95_ms,2),f(a.peak_mib,1)]})));
+paint();
+</script></body></html>

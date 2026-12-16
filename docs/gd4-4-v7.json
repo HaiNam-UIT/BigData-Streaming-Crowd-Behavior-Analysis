@@ -1,0 +1,573 @@
+{
+  "model": "plaza-yolo26n-v7.pt",
+  "sha256": "b79d84087d25b7712ca02116838a579ae120734612e07baf1ba9598f85b101bf",
+  "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+  "options": {
+    "classes": [
+      0
+    ],
+    "conf": 0.3,
+    "iou": 0.5,
+    "imgsz": 960,
+    "max_det": 300,
+    "device": "0",
+    "quantize": 16,
+    "verbose": false,
+    "rect": true
+  },
+  "batch": 12,
+  "source_frames": 146973,
+  "detector_seconds": 1278.43,
+  "inputs": {
+    "CAM01": {
+      "frames": 20996,
+      "detections": 1003708,
+      "tracked": 952032,
+      "seconds": 191.286,
+      "tracking_seconds": 158.288,
+      "gd1": {
+        "samples": 3048,
+        "boxes": 157387,
+        "changed_counts": 0,
+        "exact": true
+      },
+      "aligned": {
+        "missing": [],
+        "empty_tracks": 0,
+        "no_detections": 0,
+        "detections_without_track": 0,
+        "in_polygon": 79926,
+        "on_grid_in_polygon": 79926
+      }
+    },
+    "CAM02": {
+      "frames": 20996,
+      "detections": 355597,
+      "tracked": 337896,
+      "seconds": 185.526,
+      "tracking_seconds": 64.66,
+      "gd1": {
+        "samples": 3012,
+        "boxes": 62798,
+        "changed_counts": 0,
+        "exact": true
+      },
+      "aligned": {
+        "missing": [],
+        "empty_tracks": 0,
+        "no_detections": 0,
+        "detections_without_track": 0,
+        "in_polygon": 61984,
+        "on_grid_in_polygon": 61984
+      }
+    },
+    "CAM03": {
+      "frames": 20998,
+      "detections": 798288,
+      "tracked": 768470,
+      "seconds": 181.249,
+      "tracking_seconds": 107.538,
+      "gd1": {
+        "samples": 3048,
+        "boxes": 139854,
+        "changed_counts": 0,
+        "exact": true
+      },
+      "aligned": {
+        "missing": [],
+        "empty_tracks": 0,
+        "no_detections": 0,
+        "detections_without_track": 0,
+        "in_polygon": 92534,
+        "on_grid_in_polygon": 92534
+      }
+    },
+    "CAM04": {
+      "frames": 20999,
+      "detections": 795231,
+      "tracked": 765970,
+      "seconds": 173.98,
+      "tracking_seconds": 124.013,
+      "gd1": {
+        "samples": 3048,
+        "boxes": 119972,
+        "changed_counts": 0,
+        "exact": true
+      },
+      "aligned": {
+        "missing": [],
+        "empty_tracks": 0,
+        "no_detections": 0,
+        "detections_without_track": 0,
+        "in_polygon": 18573,
+        "on_grid_in_polygon": 18573
+      }
+    },
+    "CAM05": {
+      "frames": 20995,
+      "detections": 264706,
+      "tracked": 254294,
+      "seconds": 185.737,
+      "tracking_seconds": 47.116,
+      "gd1": {
+        "samples": 3048,
+        "boxes": 52568,
+        "changed_counts": 0,
+        "exact": true
+      },
+      "aligned": {
+        "missing": [],
+        "empty_tracks": 203,
+        "no_detections": 191,
+        "detections_without_track": 12,
+        "in_polygon": 54552,
+        "on_grid_in_polygon": 54552
+      }
+    },
+    "CAM06": {
+      "frames": 20995,
+      "detections": 657034,
+      "tracked": 625714,
+      "seconds": 180.101,
+      "tracking_seconds": 102.327,
+      "gd1": {
+        "samples": 3048,
+        "boxes": 104239,
+        "changed_counts": 0,
+        "exact": true
+      },
+      "aligned": {
+        "missing": [],
+        "empty_tracks": 0,
+        "no_detections": 0,
+        "detections_without_track": 0,
+        "in_polygon": 102578,
+        "on_grid_in_polygon": 102578
+      }
+    },
+    "CAM07": {
+      "frames": 20994,
+      "detections": 839883,
+      "tracked": 807250,
+      "seconds": 180.551,
+      "tracking_seconds": 78.559,
+      "gd1": {
+        "samples": 3048,
+        "boxes": 128970,
+        "changed_counts": 0,
+        "exact": true
+      },
+      "aligned": {
+        "missing": [
+          8378
+        ],
+        "empty_tracks": 0,
+        "no_detections": 0,
+        "detections_without_track": 0,
+        "in_polygon": 71736,
+        "on_grid_in_polygon": 71736
+      }
+    }
+  },
+  "session": {
+    "session_id": "session_001",
+    "start_tick": 0,
+    "stop_tick": 20983,
+    "complete_ticks": 20982,
+    "missing": [
+      {
+        "tick": 8378,
+        "missing_cameras": "CAM07"
+      }
+    ],
+    "total": 182783,
+    "added": 3410,
+    "different_owner": 4082,
+    "unassigned": 0,
+    "zone_rows": 1470,
+    "complete_zone_rows": 1456,
+    "local_rows": 5880,
+    "complete_local_rows": 5848,
+    "route_rows": 0,
+    "crossings": 3447,
+    "unresolved": 0,
+    "per_camera": {
+      "CAM04": {
+        "zone": "Z_S",
+        "person_ticks": 11015,
+        "mean": 0.525,
+        "peak": 7,
+        "directions": {
+          "FORWARD": 108,
+          "IN": 140,
+          "OUT": 52,
+          "REVERSE": 44
+        }
+      },
+      "CAM07": {
+        "zone": "Z_SE",
+        "person_ticks": 71616,
+        "mean": 3.4132,
+        "peak": 13,
+        "directions": {
+          "FORWARD": 219,
+          "IN": 53,
+          "OUT": 21,
+          "REVERSE": 157
+        }
+      },
+      "CAM01": {
+        "zone": "Z_E",
+        "person_ticks": 24799,
+        "mean": 1.1819,
+        "peak": 10,
+        "directions": {
+          "FORWARD": 165,
+          "IN": 285,
+          "OUT": 81,
+          "REVERSE": 46
+        }
+      },
+      "CAM03": {
+        "zone": "Z_NE",
+        "person_ticks": 5024,
+        "mean": 0.2394,
+        "peak": 5,
+        "directions": {
+          "FORWARD": 193,
+          "IN": 297,
+          "OUT": 85,
+          "REVERSE": 60
+        }
+      },
+      "CAM02": {
+        "zone": "Z_N",
+        "person_ticks": 43973,
+        "mean": 2.0957,
+        "peak": 9,
+        "directions": {
+          "FORWARD": 255,
+          "IN": 241,
+          "OUT": 110,
+          "REVERSE": 135
+        }
+      },
+      "CAM06": {
+        "zone": "Z_SW",
+        "person_ticks": 25164,
+        "mean": 1.1993,
+        "peak": 13,
+        "directions": {
+          "FORWARD": 140,
+          "IN": 47,
+          "OUT": 78,
+          "REVERSE": 42
+        }
+      },
+      "CAM05": {
+        "zone": "Z_W",
+        "person_ticks": 1192,
+        "mean": 0.0568,
+        "peak": 3,
+        "directions": {
+          "FORWARD": 242,
+          "IN": 18,
+          "OUT": 31,
+          "REVERSE": 102
+        }
+      }
+    }
+  },
+  "audit": {
+    "ticks": 20983,
+    "incomplete": [
+      8378
+    ],
+    "ticks_changed": 2580,
+    "before": 179373,
+    "added": 3410,
+    "after": 182783
+  },
+  "comparison": {
+    "mean": 8.71142,
+    "peak": 30,
+    "peak_tick": 4485,
+    "higher": 9895,
+    "lower": 1366,
+    "equal": 9721,
+    "repeat_within_1s": 0
+  },
+  "gd1": {
+    "yolo11n": {
+      "all": {
+        "images": 210,
+        "mae": 0.7381,
+        "rmse": 1.4159,
+        "tp": 457,
+        "fp": 24,
+        "fn": 164,
+        "precision": 0.9501,
+        "recall": 0.73591,
+        "f1": 0.8294
+      },
+      "test": {
+        "images": 115,
+        "mae": 0.21739,
+        "rmse": 0.5192,
+        "tp": 47,
+        "fp": 3,
+        "fn": 8,
+        "precision": 0.94,
+        "recall": 0.85455,
+        "f1": 0.89524
+      },
+      "per_camera": {
+        "CAM01": {
+          "images": 30,
+          "mae": 1.1,
+          "rmse": 1.7224,
+          "tp": 106,
+          "fp": 4,
+          "fn": 48,
+          "precision": 0.96364,
+          "recall": 0.68831,
+          "f1": 0.80303
+        },
+        "CAM02": {
+          "images": 30,
+          "mae": 0.43333,
+          "rmse": 0.8756,
+          "tp": 92,
+          "fp": 9,
+          "fn": 30,
+          "precision": 0.91089,
+          "recall": 0.7541,
+          "f1": 0.82511
+        },
+        "CAM03": {
+          "images": 30,
+          "mae": 0.8,
+          "rmse": 1.73205,
+          "tp": 84,
+          "fp": 3,
+          "fn": 26,
+          "precision": 0.96552,
+          "recall": 0.76364,
+          "f1": 0.85279
+        },
+        "CAM04": {
+          "images": 30,
+          "mae": 0.16667,
+          "rmse": 0.40825,
+          "tp": 57,
+          "fp": 2,
+          "fn": 10,
+          "precision": 0.9661,
+          "recall": 0.85075,
+          "f1": 0.90476
+        },
+        "CAM05": {
+          "images": 30,
+          "mae": 0.7,
+          "rmse": 1.25167,
+          "tp": 48,
+          "fp": 1,
+          "fn": 17,
+          "precision": 0.97959,
+          "recall": 0.73846,
+          "f1": 0.84211
+        },
+        "CAM06": {
+          "images": 30,
+          "mae": 1.03333,
+          "rmse": 1.77951,
+          "tp": 38,
+          "fp": 3,
+          "fn": 5,
+          "precision": 0.92683,
+          "recall": 0.88372,
+          "f1": 0.90476
+        },
+        "CAM07": {
+          "images": 30,
+          "mae": 0.93333,
+          "rmse": 1.54919,
+          "tp": 32,
+          "fp": 2,
+          "fn": 28,
+          "precision": 0.94118,
+          "recall": 0.53333,
+          "f1": 0.68085
+        }
+      }
+    },
+    "v7": {
+      "all": {
+        "images": 210,
+        "mae": 0.46667,
+        "rmse": 0.91026,
+        "tp": 496,
+        "fp": 72,
+        "fn": 125,
+        "precision": 0.87324,
+        "recall": 0.79871,
+        "f1": 0.83431
+      },
+      "test": {
+        "images": 115,
+        "mae": 0.17391,
+        "rmse": 0.45683,
+        "tp": 50,
+        "fp": 5,
+        "fn": 5,
+        "precision": 0.90909,
+        "recall": 0.90909,
+        "f1": 0.90909
+      },
+      "per_camera": {
+        "CAM01": {
+          "images": 30,
+          "mae": 0.56667,
+          "rmse": 1.14018,
+          "tp": 116,
+          "fp": 11,
+          "fn": 38,
+          "precision": 0.91339,
+          "recall": 0.75325,
+          "f1": 0.82562
+        },
+        "CAM02": {
+          "images": 30,
+          "mae": 0.26667,
+          "rmse": 0.57735,
+          "tp": 98,
+          "fp": 23,
+          "fn": 24,
+          "precision": 0.80992,
+          "recall": 0.80328,
+          "f1": 0.80658
+        },
+        "CAM03": {
+          "images": 30,
+          "mae": 0.5,
+          "rmse": 1.01653,
+          "tp": 87,
+          "fp": 4,
+          "fn": 23,
+          "precision": 0.95604,
+          "recall": 0.79091,
+          "f1": 0.86567
+        },
+        "CAM04": {
+          "images": 30,
+          "mae": 0.13333,
+          "rmse": 0.44721,
+          "tp": 59,
+          "fp": 5,
+          "fn": 8,
+          "precision": 0.92188,
+          "recall": 0.8806,
+          "f1": 0.90076
+        },
+        "CAM05": {
+          "images": 30,
+          "mae": 0.46667,
+          "rmse": 1.0,
+          "tp": 52,
+          "fp": 1,
+          "fn": 13,
+          "precision": 0.98113,
+          "recall": 0.8,
+          "f1": 0.88136
+        },
+        "CAM06": {
+          "images": 30,
+          "mae": 0.73333,
+          "rmse": 1.06458,
+          "tp": 40,
+          "fp": 8,
+          "fn": 3,
+          "precision": 0.83333,
+          "recall": 0.93023,
+          "f1": 0.87912
+        },
+        "CAM07": {
+          "images": 30,
+          "mae": 0.6,
+          "rmse": 0.89443,
+          "tp": 44,
+          "fp": 20,
+          "fn": 16,
+          "precision": 0.6875,
+          "recall": 0.73333,
+          "f1": 0.70968
+        }
+      }
+    }
+  },
+  "wildtrack": {
+    "yolo11n": {
+      "plaza": {
+        "reference": 3570,
+        "predicted": 2976,
+        "matched": 2648,
+        "precision": 0.88978,
+        "recall": 0.74174,
+        "f1": 0.80904,
+        "extra_views": 20,
+        "ticks": 200,
+        "count_mae": 3.07
+      },
+      "overlap": {
+        "reference": 284,
+        "matched": 161,
+        "missed": 123,
+        "recall": 0.5669,
+        "extra_views": 0
+      },
+      "zone_mae": {
+        "Z_E": 1.105,
+        "Z_N": 0.72,
+        "Z_NE": 0.255,
+        "Z_S": 0.46,
+        "Z_W": 0.035,
+        "Z_SW": 0.58,
+        "Z_SE": 0.55
+      }
+    },
+    "v7": {
+      "plaza": {
+        "reference": 3570,
+        "predicted": 3360,
+        "matched": 2790,
+        "precision": 0.83036,
+        "recall": 0.78151,
+        "f1": 0.80519,
+        "extra_views": 22,
+        "ticks": 200,
+        "count_mae": 1.86
+      },
+      "overlap": {
+        "reference": 284,
+        "matched": 181,
+        "missed": 103,
+        "recall": 0.63732,
+        "extra_views": 3
+      },
+      "zone_mae": {
+        "Z_E": 0.8,
+        "Z_N": 0.69,
+        "Z_NE": 0.375,
+        "Z_S": 0.635,
+        "Z_W": 0.035,
+        "Z_SW": 0.515,
+        "Z_SE": 0.325
+      }
+    }
+  },
+  "history": {
+    "changed_photos": 1,
+    "only_full": 2,
+    "only_short": 1
+  }
+}

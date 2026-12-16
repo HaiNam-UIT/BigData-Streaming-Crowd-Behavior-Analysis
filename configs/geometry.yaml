@@ -1,13 +1,22 @@
 site_id: PLAZA_01
 session_id: session_001
 lines:
-- {line_id: L_S_01, camera_id: CAM04, edge_id: null, x1: 744, y1: 193, x2: 751, y2: 526, inside_side: positive}
-- {line_id: L_SE_01, camera_id: CAM07, edge_id: null, x1: 155, y1: 464, x2: 715, y2: 397, inside_side: negative}
-- {line_id: L_E_01, camera_id: CAM01, edge_id: null, x1: 846, y1: 173, x2: 743, y2: 481, inside_side: positive}
-- {line_id: L_NE_01, camera_id: CAM03, edge_id: null, x1: 135, y1: 179, x2: 255, y2: 492, inside_side: negative}
-- {line_id: L_N_01, camera_id: CAM02, edge_id: null, x1: 454, y1: 98, x2: 18, y2: 191, inside_side: negative}
-- {line_id: L_SW_01, camera_id: CAM06, edge_id: null, x1: 93, y1: 128, x2: 136, y2: 494, inside_side: negative}
-- {line_id: L_W_01, camera_id: CAM05, edge_id: null, x1: 90, y1: 461, x2: 890, y2: 431, inside_side: negative}
+# IN hướng vào polygon. Mỗi boundary chỉ đo một cạnh được quan sát.
+- {line_id: L_S_01, camera_id: CAM04, line_type: boundary, zone_id: Z_S, edge_id: null, x1: 744, y1: 193, x2: 751, y2: 526, inside_side: positive}
+- {line_id: L_SE_01, camera_id: CAM07, line_type: boundary, zone_id: Z_SE, edge_id: null, x1: 155, y1: 464, x2: 715, y2: 397, inside_side: negative}
+- {line_id: L_E_01, camera_id: CAM01, line_type: boundary, zone_id: Z_E, edge_id: null, x1: 846, y1: 173, x2: 743, y2: 481, inside_side: positive}
+- {line_id: L_NE_01, camera_id: CAM03, line_type: boundary, zone_id: Z_NE, edge_id: null, x1: 135, y1: 179, x2: 255, y2: 492, inside_side: negative}
+- {line_id: L_N_01, camera_id: CAM02, line_type: boundary, zone_id: Z_N, edge_id: null, x1: 454, y1: 98, x2: 18, y2: 191, inside_side: negative}
+- {line_id: L_SW_01, camera_id: CAM06, line_type: boundary, zone_id: Z_SW, edge_id: null, x1: 93, y1: 128, x2: 136, y2: 494, inside_side: negative}
+- {line_id: L_W_01, camera_id: CAM05, line_type: boundary, zone_id: Z_W, edge_id: null, x1: 90, y1: 461, x2: 890, y2: 431, inside_side: negative}
+# Mũi tên FORWARD theo inside_side, chưa gán tuyến giữa các zone.
+- {line_id: F_CAM01_01, camera_id: CAM01, line_type: flow, edge_id: null, x1: 714, y1: 175, x2: 634, y2: 466, inside_side: positive}
+- {line_id: F_CAM02_01, camera_id: CAM02, line_type: flow, edge_id: null, x1: 130, y1: 170, x2: 363, y2: 353, inside_side: positive}
+- {line_id: F_CAM03_01, camera_id: CAM03, line_type: flow, edge_id: null, x1: 260, y1: 170, x2: 357, y2: 442, inside_side: negative}
+- {line_id: F_CAM04_01, camera_id: CAM04, line_type: flow, edge_id: null, x1: 550, y1: 208, x2: 554, y2: 517, inside_side: positive}
+- {line_id: F_CAM05_01, camera_id: CAM05, line_type: flow, edge_id: null, x1: 176, y1: 142, x2: 190, y2: 338, inside_side: positive}
+- {line_id: F_CAM06_01, camera_id: CAM06, line_type: flow, edge_id: null, x1: 511, y1: 320, x2: 840, y2: 182, inside_side: positive}
+- {line_id: F_CAM07_01, camera_id: CAM07, line_type: flow, edge_id: null, x1: 433, y1: 67, x2: 432, y2: 425, inside_side: positive}
 zones:
 - zone_id: Z_S
   camera_id: CAM04
@@ -65,6 +74,16 @@ zones:
   - [891, 428]
   - [93, 460]
   area_m2: null
-line_counting: {margin_ratio: 0.05, min_consecutive: 1}
+line_counting:
+  margin_ratio: 0.05
+  min_consecutive: 2
+  hysteresis_px: 4.0
+  min_dwell_seconds: 0.3
+  max_gap_seconds: 0.6
+  cooldown_seconds: 1.0
+  occlusion_ratio: 0.20
+  # CAM07 only, calibrated at 960 x 540. Keep both original counting segments.
+  endpoint_consensus_lines: [F_CAM07_01]
+  opposing_motion_lines: [L_SE_01]
 zone_occupancy: {window_seconds: 60.0}
 tracking_motion: {min_track_frames: 10, smoothing_window: 5, stationary_speed_px: 5.0, meters_per_pixel: 0.0}

@@ -1,0 +1,67 @@
+{
+  "selection": {
+    "name": "low_65",
+    "model": "yolo26n.pt",
+    "conf_threshold": 0.1,
+    "iou_threshold": 0.65,
+    "tracker": {
+      "tracker_type": "bytetrack",
+      "track_high_thresh": 0.15,
+      "track_low_thresh": 0.1,
+      "new_track_thresh": 0.2,
+      "track_buffer": 30,
+      "match_thresh": 0.7,
+      "fuse_score": false
+    }
+  },
+  "timing": {
+    "default_50": {
+      "det_ms": {
+        "fps": 155.4,
+        "p50": 43.28,
+        "p95": 52.66,
+        "fps_by_round": [
+          151.55,
+          158.49,
+          156.25,
+          155.48
+        ]
+      },
+      "total_ms": {
+        "fps": 122.0,
+        "p50": 55.38,
+        "p95": 67.4,
+        "fps_by_round": [
+          119.68,
+          124.78,
+          122.68,
+          120.99
+        ]
+      }
+    },
+    "low_65": {
+      "det_ms": {
+        "fps": 157.52,
+        "p50": 43.24,
+        "p95": 50.2,
+        "fps_by_round": [
+          159.56,
+          161.74,
+          158.89,
+          150.37
+        ]
+      },
+      "total_ms": {
+        "fps": 116.84,
+        "p50": 57.79,
+        "p95": 67.19,
+        "fps_by_round": [
+          118.6,
+          119.82,
+          118.52,
+          110.88
+        ]
+      }
+    }
+  }
+}

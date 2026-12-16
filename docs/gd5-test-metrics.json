@@ -1,0 +1,459 @@
+{
+  "source": "AI review only",
+  "original": {
+    "windows": 237,
+    "positive": 11,
+    "rules": {
+      "tp": 5,
+      "fp": 3,
+      "fn": 6,
+      "tn": 223,
+      "precision": 0.625,
+      "recall": 0.45454545454545453,
+      "f1": 0.5263157894736842
+    },
+    "forest": {
+      "tp": 7,
+      "fp": 2,
+      "fn": 4,
+      "tn": 224,
+      "precision": 0.7777777777777778,
+      "recall": 0.6363636363636364,
+      "f1": 0.7
+    },
+    "union": {
+      "tp": 9,
+      "fp": 4,
+      "fn": 2,
+      "tn": 222,
+      "precision": 0.6923076923076923,
+      "recall": 0.8181818181818182,
+      "f1": 0.75
+    }
+  },
+  "complete_segments_only": {
+    "windows": 240,
+    "positive": 11,
+    "rules": {
+      "tp": 5,
+      "fp": 3,
+      "fn": 6,
+      "tn": 226,
+      "precision": 0.625,
+      "recall": 0.45454545454545453,
+      "f1": 0.5263157894736842
+    },
+    "forest": {
+      "tp": 7,
+      "fp": 3,
+      "fn": 4,
+      "tn": 226,
+      "precision": 0.7,
+      "recall": 0.6363636363636364,
+      "f1": 0.6666666666666666
+    },
+    "union": {
+      "tp": 9,
+      "fp": 5,
+      "fn": 2,
+      "tn": 224,
+      "precision": 0.6428571428571429,
+      "recall": 0.8181818181818182,
+      "f1": 0.72
+    }
+  },
+  "reviewed": {
+    "windows": 243,
+    "positive": 11,
+    "rules": {
+      "tp": 5,
+      "fp": 3,
+      "fn": 6,
+      "tn": 229,
+      "precision": 0.625,
+      "recall": 0.45454545454545453,
+      "f1": 0.5263157894736842
+    },
+    "forest": {
+      "tp": 7,
+      "fp": 3,
+      "fn": 4,
+      "tn": 229,
+      "precision": 0.7,
+      "recall": 0.6363636363636364,
+      "f1": 0.6666666666666666
+    },
+    "union": {
+      "tp": 9,
+      "fp": 5,
+      "fn": 2,
+      "tn": 227,
+      "precision": 0.6428571428571429,
+      "recall": 0.8181818181818182,
+      "f1": 0.72
+    }
+  },
+  "resolved_segments": 82,
+  "cameras": {
+    "CAM01": {
+      "windows": 35,
+      "positive": 0,
+      "rules": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 35,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "forest": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 35,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "union": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 35,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      }
+    },
+    "CAM02": {
+      "windows": 35,
+      "positive": 2,
+      "rules": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "tn": 33,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "forest": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 1,
+        "tn": 32,
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5
+      },
+      "union": {
+        "tp": 2,
+        "fp": 1,
+        "fn": 0,
+        "tn": 32,
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "f1": 0.8
+      }
+    },
+    "CAM03": {
+      "windows": 35,
+      "positive": 0,
+      "rules": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "tn": 34,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0
+      },
+      "forest": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 35,
+        "precision": null,
+        "recall": null,
+        "f1": null
+      },
+      "union": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "tn": 34,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0
+      }
+    },
+    "CAM04": {
+      "windows": 35,
+      "positive": 1,
+      "rules": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 34,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "forest": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 34,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "union": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 34,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "CAM05": {
+      "windows": 34,
+      "positive": 1,
+      "rules": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 0,
+        "tn": 32,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666
+      },
+      "forest": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "tn": 33,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "union": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 0,
+        "tn": 32,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666
+      }
+    },
+    "CAM06": {
+      "windows": 35,
+      "positive": 0,
+      "rules": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "tn": 34,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0
+      },
+      "forest": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "tn": 34,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0
+      },
+      "union": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "tn": 34,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0
+      }
+    },
+    "CAM07": {
+      "windows": 34,
+      "positive": 7,
+      "rules": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 6,
+        "tn": 27,
+        "precision": 1.0,
+        "recall": 0.14285714285714285,
+        "f1": 0.25
+      },
+      "forest": {
+        "tp": 5,
+        "fp": 1,
+        "fn": 2,
+        "tn": 26,
+        "precision": 0.8333333333333334,
+        "recall": 0.7142857142857143,
+        "f1": 0.7692307692307693
+      },
+      "union": {
+        "tp": 5,
+        "fp": 1,
+        "fn": 2,
+        "tn": 26,
+        "precision": 0.8333333333333334,
+        "recall": 0.7142857142857143,
+        "f1": 0.7692307692307693
+      }
+    }
+  },
+  "uncertain": [
+    {
+      "sample_id": "CAM05_20700",
+      "start_tick": 20700
+    },
+    {
+      "sample_id": "CAM07_17700",
+      "start_tick": 17900
+    }
+  ],
+  "scenarios": {
+    "no/no": {
+      "windows": 245,
+      "positive": 11,
+      "rules": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 6,
+        "tn": 231,
+        "precision": 0.625,
+        "recall": 0.45454545454545453,
+        "f1": 0.5263157894736842
+      },
+      "forest": {
+        "tp": 7,
+        "fp": 5,
+        "fn": 4,
+        "tn": 229,
+        "precision": 0.5833333333333334,
+        "recall": 0.6363636363636364,
+        "f1": 0.6086956521739131
+      },
+      "union": {
+        "tp": 9,
+        "fp": 7,
+        "fn": 2,
+        "tn": 227,
+        "precision": 0.5625,
+        "recall": 0.8181818181818182,
+        "f1": 0.6666666666666666
+      }
+    },
+    "no/yes": {
+      "windows": 245,
+      "positive": 12,
+      "rules": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 7,
+        "tn": 230,
+        "precision": 0.625,
+        "recall": 0.4166666666666667,
+        "f1": 0.5
+      },
+      "forest": {
+        "tp": 8,
+        "fp": 4,
+        "fn": 4,
+        "tn": 229,
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "f1": 0.6666666666666666
+      },
+      "union": {
+        "tp": 10,
+        "fp": 6,
+        "fn": 2,
+        "tn": 227,
+        "precision": 0.625,
+        "recall": 0.8333333333333334,
+        "f1": 0.7142857142857143
+      }
+    },
+    "yes/no": {
+      "windows": 245,
+      "positive": 12,
+      "rules": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 7,
+        "tn": 230,
+        "precision": 0.625,
+        "recall": 0.4166666666666667,
+        "f1": 0.5
+      },
+      "forest": {
+        "tp": 8,
+        "fp": 4,
+        "fn": 4,
+        "tn": 229,
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "f1": 0.6666666666666666
+      },
+      "union": {
+        "tp": 10,
+        "fp": 6,
+        "fn": 2,
+        "tn": 227,
+        "precision": 0.625,
+        "recall": 0.8333333333333334,
+        "f1": 0.7142857142857143
+      }
+    },
+    "yes/yes": {
+      "windows": 245,
+      "positive": 13,
+      "rules": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 8,
+        "tn": 229,
+        "precision": 0.625,
+        "recall": 0.38461538461538464,
+        "f1": 0.47619047619047616
+      },
+      "forest": {
+        "tp": 9,
+        "fp": 3,
+        "fn": 4,
+        "tn": 229,
+        "precision": 0.75,
+        "recall": 0.6923076923076923,
+        "f1": 0.72
+      },
+      "union": {
+        "tp": 11,
+        "fp": 5,
+        "fn": 2,
+        "tn": 227,
+        "precision": 0.6875,
+        "recall": 0.8461538461538461,
+        "f1": 0.7586206896551724
+      }
+    }
+  },
+  "sha256": {
+    "comparison.csv": "60fdca45572cc39ef04660d2a0da4129bb3a431f03c8eda45cdb8bc199b2844e",
+    "review_template.csv": "4707d11304360c84e7a4f0318a8d141a78aeaf26853ab10b7d344beb009d86bc",
+    "gd5_reviews.csv": "b16d1308574beb13d3e0f3533d327096972f028129310fa0ac9712be4299b949",
+    "gd5_events.csv": "dace991851f396e386d8565cd1a9c126cfac7be49b79ebf480120a2391c0ff87",
+    "gd5-test-review.csv": "3b0f2a778d3072462f0e484c3c62700f858065ad0ae1d82f09998102af3037c3"
+  }
+}

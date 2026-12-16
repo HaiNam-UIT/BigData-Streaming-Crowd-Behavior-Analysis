@@ -1,0 +1,434 @@
+{
+  "site_id": "PLAZA_01",
+  "session_id": "session_001",
+  "bin_seconds": 10,
+  "history_seconds": 60,
+  "bins": 210,
+  "complete_bins": 208,
+  "gaps": [
+    {
+      "start_tick": 8300,
+      "valid_ticks": 99
+    },
+    {
+      "start_tick": 20900,
+      "valid_ticks": 83
+    }
+  ],
+  "ranges": {
+    "train": [
+      0,
+      12600
+    ],
+    "val": [
+      12600,
+      16800
+    ],
+    "test": [
+      16800,
+      21000
+    ]
+  },
+  "confirmation": {
+    "events": 3437,
+    "late_bins": 129,
+    "max_delay_ticks": 216,
+    "cross_split": 1,
+    "excluded_inputs": 18,
+    "unsafe_target_bins": 1
+  },
+  "files": {
+    "zones_10s.csv": "7d62789022f74d7322a78297a65c1a210d30c9ef465f9033e08de068007f658d",
+    "lines_10s.csv": "25ae1150e9bada68c0d82905f65d9d4262234abb8bf3c3c86e3f008852f271c4",
+    "routes_10s.csv": "9e2605cafcf4a0f7b6436e180595da262002cd00a0b4d613ef6cfa80771ea613",
+    "ticks.parquet": "dc9bcd5f14410c0297af790e12586c1d4ff9e92a4baa3e965a983d74ccb91bfc",
+    "crossings.parquet": "e9e46b113c184bacb711a453de6249f5d900320b480ed0b9d71604ef24e4b8ac",
+    "confirmations.csv": "899697081f72588ae1bc4babc7460a91cf62a151619ecf828fe889b37af4ef5f"
+  },
+  "history_check": {
+    "1m_to_1m": {
+      "train": 103,
+      "val": 31,
+      "test": 30
+    },
+    "1m_to_3m": {
+      "train": 79,
+      "val": 19,
+      "test": 18
+    },
+    "1m_to_5m": {
+      "train": 55,
+      "val": 7,
+      "test": 6
+    },
+    "3m_to_1m": {
+      "train": 79,
+      "val": 19,
+      "test": 18
+    },
+    "3m_to_3m": {
+      "train": 55,
+      "val": 7,
+      "test": 6
+    },
+    "3m_to_5m": {
+      "train": 36,
+      "val": 0,
+      "test": 0
+    },
+    "5m_to_1m": {
+      "train": 55,
+      "val": 7,
+      "test": 6
+    },
+    "5m_to_3m": {
+      "train": 36,
+      "val": 0,
+      "test": 0
+    },
+    "5m_to_5m": {
+      "train": 24,
+      "val": 0,
+      "test": 0
+    }
+  },
+  "continuous_bins": {
+    "train": [
+      83,
+      42
+    ],
+    "val": [
+      42
+    ],
+    "test": [
+      41
+    ]
+  },
+  "zones": {
+    "features": [
+      "occupancy",
+      "peak",
+      "density_m2"
+    ],
+    "train_mean": [
+      1.5444,
+      3.0022857142857142,
+      0.03689721157020429
+    ],
+    "train_scale": [
+      2.145805785380268,
+      2.9249655291881265,
+      0.04345495785795314
+    ],
+    "train_rows": 875,
+    "sample_counts": {
+      "1": {
+        "train": 721,
+        "val": 217,
+        "test": 210
+      },
+      "3": {
+        "train": 553,
+        "val": 133,
+        "test": 126
+      },
+      "5": {
+        "train": 385,
+        "val": 49,
+        "test": 42
+      }
+    },
+    "per_camera": {
+      "CAM01": {
+        "train": 103,
+        "val": 31,
+        "test": 30
+      },
+      "CAM02": {
+        "train": 103,
+        "val": 31,
+        "test": 30
+      },
+      "CAM03": {
+        "train": 103,
+        "val": 31,
+        "test": 30
+      },
+      "CAM04": {
+        "train": 103,
+        "val": 31,
+        "test": 30
+      },
+      "CAM05": {
+        "train": 103,
+        "val": 31,
+        "test": 30
+      },
+      "CAM06": {
+        "train": 103,
+        "val": 31,
+        "test": 30
+      },
+      "CAM07": {
+        "train": 103,
+        "val": 31,
+        "test": 30
+      }
+    },
+    "origins": {
+      "train": 103,
+      "val": 31,
+      "test": 30
+    }
+  },
+  "lines": {
+    "features": [
+      "IN",
+      "OUT",
+      "FORWARD",
+      "REVERSE"
+    ],
+    "train_mean": [
+      0.9588571428571429,
+      0.31542857142857145,
+      1.1634285714285715,
+      0.41828571428571426
+    ],
+    "train_scale": [
+      1.7691059427673328,
+      0.7273762746322973,
+      1.669090330273423,
+      0.8355716117529048
+    ],
+    "train_rows": 875,
+    "sample_counts": {
+      "1": {
+        "train": 719,
+        "val": 217,
+        "test": 210
+      },
+      "3": {
+        "train": 551,
+        "val": 133,
+        "test": 126
+      },
+      "5": {
+        "train": 383,
+        "val": 49,
+        "test": 42
+      }
+    },
+    "per_camera": {
+      "CAM01": {
+        "train": 103,
+        "val": 31,
+        "test": 30
+      },
+      "CAM02": {
+        "train": 103,
+        "val": 31,
+        "test": 30
+      },
+      "CAM03": {
+        "train": 103,
+        "val": 31,
+        "test": 30
+      },
+      "CAM04": {
+        "train": 103,
+        "val": 31,
+        "test": 30
+      },
+      "CAM05": {
+        "train": 103,
+        "val": 31,
+        "test": 30
+      },
+      "CAM06": {
+        "train": 103,
+        "val": 31,
+        "test": 30
+      },
+      "CAM07": {
+        "train": 101,
+        "val": 31,
+        "test": 30
+      }
+    },
+    "origins": {
+      "train": 103,
+      "val": 31,
+      "test": 30
+    }
+  },
+  "distribution": [
+    {
+      "camera": "CAM01",
+      "zone": "Z_E",
+      "split": "train",
+      "bins": 125,
+      "mean": 1.56,
+      "empty": 8
+    },
+    {
+      "camera": "CAM01",
+      "zone": "Z_E",
+      "split": "val",
+      "bins": 42,
+      "mean": 0.7183,
+      "empty": 6
+    },
+    {
+      "camera": "CAM01",
+      "zone": "Z_E",
+      "split": "test",
+      "bins": 41,
+      "mean": 0.5232,
+      "empty": 6
+    },
+    {
+      "camera": "CAM02",
+      "zone": "Z_N",
+      "split": "train",
+      "bins": 125,
+      "mean": 1.917,
+      "empty": 2
+    },
+    {
+      "camera": "CAM02",
+      "zone": "Z_N",
+      "split": "val",
+      "bins": 42,
+      "mean": 2.3283,
+      "empty": 0
+    },
+    {
+      "camera": "CAM02",
+      "zone": "Z_N",
+      "split": "test",
+      "bins": 41,
+      "mean": 2.4105,
+      "empty": 0
+    },
+    {
+      "camera": "CAM03",
+      "zone": "Z_NE",
+      "split": "train",
+      "bins": 125,
+      "mean": 0.2409,
+      "empty": 33
+    },
+    {
+      "camera": "CAM03",
+      "zone": "Z_NE",
+      "split": "val",
+      "bins": 42,
+      "mean": 0.1436,
+      "empty": 21
+    },
+    {
+      "camera": "CAM03",
+      "zone": "Z_NE",
+      "split": "test",
+      "bins": 41,
+      "mean": 0.3427,
+      "empty": 14
+    },
+    {
+      "camera": "CAM04",
+      "zone": "Z_S",
+      "split": "train",
+      "bins": 125,
+      "mean": 0.5983,
+      "empty": 33
+    },
+    {
+      "camera": "CAM04",
+      "zone": "Z_S",
+      "split": "val",
+      "bins": 42,
+      "mean": 0.4405,
+      "empty": 14
+    },
+    {
+      "camera": "CAM04",
+      "zone": "Z_S",
+      "split": "test",
+      "bins": 41,
+      "mean": 0.41,
+      "empty": 12
+    },
+    {
+      "camera": "CAM05",
+      "zone": "Z_W",
+      "split": "train",
+      "bins": 125,
+      "mean": 0.054,
+      "empty": 89
+    },
+    {
+      "camera": "CAM05",
+      "zone": "Z_W",
+      "split": "val",
+      "bins": 42,
+      "mean": 0.0393,
+      "empty": 31
+    },
+    {
+      "camera": "CAM05",
+      "zone": "Z_W",
+      "split": "test",
+      "bins": 41,
+      "mean": 0.0668,
+      "empty": 28
+    },
+    {
+      "camera": "CAM06",
+      "zone": "Z_SW",
+      "split": "train",
+      "bins": 125,
+      "mean": 1.44,
+      "empty": 3
+    },
+    {
+      "camera": "CAM06",
+      "zone": "Z_SW",
+      "split": "val",
+      "bins": 42,
+      "mean": 0.9248,
+      "empty": 3
+    },
+    {
+      "camera": "CAM06",
+      "zone": "Z_SW",
+      "split": "test",
+      "bins": 41,
+      "mean": 0.7317,
+      "empty": 5
+    },
+    {
+      "camera": "CAM07",
+      "zone": "Z_SE",
+      "split": "train",
+      "bins": 125,
+      "mean": 5.0006,
+      "empty": 18
+    },
+    {
+      "camera": "CAM07",
+      "zone": "Z_SE",
+      "split": "val",
+      "bins": 42,
+      "mean": 0.7736,
+      "empty": 11
+    },
+    {
+      "camera": "CAM07",
+      "zone": "Z_SE",
+      "split": "test",
+      "bins": 41,
+      "mean": 1.2483,
+      "empty": 5
+    }
+  ]
+}

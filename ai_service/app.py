@@ -22,21 +22,23 @@ import json
 import logging
 import sys
 import time
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import cv2
 import pandas as pd
-import yaml
 
 # Cho phép chạy từ repo root bằng `python -m ai_service.app`
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
+from ai_service.config import DEFAULT_CONFIG_PATH, load_yaml  # noqa: E402
+from ai_service.detector import PersonDetector  # noqa: E402
 from ai_service.preprocessing import (  # noqa: E402
+    ReplayTimeline,
     VideoOpenError,
     is_mot_sequence,
     iter_frames_auto,
@@ -49,6 +51,7 @@ from ai_service.motion_features import (  # noqa: E402
     summarize_directions,
 )
 from ai_service.virtual_line import (  # noqa: E402
+    CrossingEvent,
     LineCountingConfig,
     VirtualLine,
     Zone,
@@ -63,22 +66,11 @@ from ai_service.virtual_line import (  # noqa: E402
 logger = logging.getLogger("ai_service.app")
 
 
-DEFAULT_CONFIG_PATH = _REPO_ROOT / "configs" / "app.yaml"
 DEFAULT_SOURCES_PATH = _REPO_ROOT / "producer" / "video_sources.yaml"
 DEFAULT_GEOMETRY_PATH = _REPO_ROOT / "configs" / "geometry.yaml"
 
 
 # --------------------------------------------------------------------------- config
-
-
-def load_yaml(path: Path) -> dict[str, Any]:
-    if not path.exists():
-        raise FileNotFoundError(f"Không tìm thấy config: {path}")
-    with path.open("r", encoding="utf-8") as fh:
-        data = yaml.safe_load(fh) or {}
-    if not isinstance(data, dict):
-        raise ValueError(f"Config phải là mapping: {path}")
-    return data
 
 
 def load_camera_sources(path: Path) -> tuple[str, str, dict[str, dict[str, Any]]]:
@@ -92,18 +84,6 @@ def load_camera_sources(path: Path) -> tuple[str, str, dict[str, dict[str, Any]]
         if cam_id:
             cams[cam_id] = cam
     return site_id, session_id, cams
-
-
-def resolve_device(device: str) -> str:
-    """'auto' -> '0' nếu CUDA khả dụng, ngược lại 'cpu'."""
-    if device and device.lower() != "auto":
-        return device
-    try:
-        import torch
-
-        return "0" if torch.cuda.is_available() else "cpu"
-    except Exception:  # pragma: no cover - torch luôn có khi chạy thật
-        return "cpu"
 
 
 # --------------------------------------------------------------------------- data
@@ -213,6 +193,28 @@ def _draw_box(
     )
 
 
+def _draw_geometry(frame, zones: list[Zone], lines: list[VirtualLine]) -> None:
+    """Vẽ sau inference để các nét vẽ không ảnh hưởng tới detector."""
+    for zone in zones:
+        vertices = [(round(x), round(y)) for x, y in zone.polygon]
+        for a, b in zip(vertices, vertices[1:] + vertices[:1]):
+            cv2.line(frame, a, b, (80, 220, 70), 2)
+    for line in lines:
+        boundary = line.line_type == "boundary"
+        color = (45, 55, 255) if boundary else (0, 218, 255)
+        a, b = (round(line.x1), round(line.y1)), (round(line.x2), round(line.y2))
+        mid = ((a[0] + b[0]) // 2, (a[1] + b[1]) // 2)
+        k = (42 if line.inside_side == "positive" else -42) / line.length
+        tip = (round(mid[0] + k * (a[1] - b[1])), round(mid[1] + k * (b[0] - a[0])))
+        cv2.line(frame, a, b, color, 3)
+        cv2.arrowedLine(frame, mid, tip, color, 3, tipLength=0.3)
+        label = "IN" if boundary else "FWD"
+        x = tip[0] + 10 if tip[0] >= mid[0] else tip[0] - 52
+        pos = (max(0, min(frame.shape[1] - 50, x)), max(18, min(frame.shape[0] - 4, tip[1] + 5)))
+        cv2.putText(frame, label, pos, cv2.FONT_HERSHEY_SIMPLEX, 0.55, (25, 25, 25), 4, cv2.LINE_AA)
+        cv2.putText(frame, label, pos, cv2.FONT_HERSHEY_SIMPLEX, 0.55, color, 2, cv2.LINE_AA)
+
+
 # --------------------------------------------------------------------------- core
 
 
@@ -225,35 +227,15 @@ def run_inference(
     cfg: dict[str, Any],
     output_dir: Path,
     geometry_cfg: dict[str, Any] | None = None,
+    timeline: ReplayTimeline | None = None,
 ) -> dict[str, Any]:
     """Chạy detect+track trên một video, ghi CSV/JSON/video. Trả về summary."""
-    from ultralytics import YOLO
-
     video_cfg = cfg.get("video", {})
-    det_cfg = cfg.get("detection", {})
-    trk_cfg = cfg.get("tracking", {})
     out_cfg = cfg.get("output", {})
-
-    model_name = det_cfg.get("model", "yolo11n.pt")
-    model_path = Path(cfg.get("paths", {}).get("model_path") or model_name)
-    if not model_path.is_absolute():
-        model_path = _REPO_ROOT / model_path
-    if not model_path.exists() and not Path(model_name).exists():
-        logger.info("Model %s chưa có, ultralytics sẽ tải về (lần đầu).", model_name)
-
-    weights = str(model_path) if model_path.exists() else model_name
-    device = resolve_device(str(det_cfg.get("device", "auto")))
-    logger.info("Load model=%s device=%s", weights, device)
-    model = YOLO(weights, task="detect")
-
-    tracking_enabled = bool(trk_cfg.get("enabled", True))
-    tracker_name = str(trk_cfg.get("tracker", "bytetrack.yaml")) if tracking_enabled else None
-
-    person_cls = int(det_cfg.get("person_class_id", 0))
-    conf = float(det_cfg.get("conf_threshold", 0.30))
-    iou = float(det_cfg.get("iou_threshold", 0.50))
-    imgsz = int(det_cfg.get("imgsz", 960))
-    max_det = int(det_cfg.get("max_detections", 300))
+    tracking_enabled = bool(cfg.get("tracking", {}).get("enabled", True))
+    detector = PersonDetector(cfg, tracking_camera=camera_id if tracking_enabled else None)
+    model_name = detector.model_name
+    tracker_name = detector.tracker
 
     is_mot = is_mot_sequence(source)
     if is_mot:
@@ -277,30 +259,45 @@ def run_inference(
     eff_fps = float(video_cfg.get("sample_fps", 5.0))
     if not (0 < eff_fps < info["source_fps"]):
         eff_fps = info["source_fps"]
+    if timeline:
+        step = max(1, round(timeline.fps / eff_fps))
+        eff_fps = timeline.fps / step
+        first_tick = max(0, round(float(video_cfg.get("skip_seconds", 0)) * timeline.fps))
+        next_tick = first_tick
 
     output_dir.mkdir(parents=True, exist_ok=True)
     limit_seconds = video_cfg.get("_limit_seconds")
 
     rows: list[DetectionRow] = []
     frames: list[tuple[datetime, int]] = []  # (timestamp, person_count) cho window metric
+    frame_times: dict[int, datetime] = {}
     stats = RunStats(started_at=datetime.now(timezone.utc).isoformat())
     t0 = time.perf_counter()
 
     progress_every = int(cfg.get("logging", {}).get("progress_every_frames", 100))
     video_writer = None
+    geometry = geometry_cfg or {}
+    zones = [replace(z, camera_id=camera_id) for z in load_zones_from_dict(geometry)
+             if z.camera_id in (camera_id, "*")]
+    lines = [ln for ln in load_lines_from_dict(geometry) if ln.camera_id in (camera_id, "*")]
 
     try:
         for packet in iter_frames_auto(
             source,
+            timeline=timeline,
             sample_fps=eff_fps,
             resize_width=int(video_cfg.get("resize_width", 0) or 0),
             skip_seconds=float(video_cfg.get("skip_seconds", 0.0) or 0.0),
         ):
             frame_h, frame_w = packet.frame.shape[:2]
 
+            if timeline:
+                tick = round((packet.timestamp - timeline.epoch).total_seconds() * timeline.fps)
             if limit_seconds is not None:
                 elapsed_video = (packet.timestamp - frames[0][0]).total_seconds() if frames else 0.0
-                if elapsed_video > float(limit_seconds):
+                if timeline:
+                    elapsed_video = (tick - first_tick) / timeline.fps
+                if elapsed_video >= float(limit_seconds):
                     logger.info("Đạt giới hạn %.1fs (smoke test), dừng.", float(limit_seconds))
                     break
 
@@ -314,72 +311,47 @@ def run_inference(
                     logger.warning("Không mở được VideoWriter cho %s, tắt ghi video.", path)
                     video_writer = None
 
-            if tracking_enabled:
-                results = model.track(
-                    source=packet.frame,
-                    persist=True,
-                    classes=[person_cls],
-                    conf=conf,
-                    iou=iou,
-                    imgsz=imgsz,
-                    max_det=max_det,
-                    device=device,
-                    tracker=tracker_name,
-                    verbose=False,
-                )
-            else:
-                results = model.predict(
-                    source=packet.frame,
-                    classes=[person_cls],
-                    conf=conf,
-                    iou=iou,
-                    imgsz=imgsz,
-                    max_det=max_det,
-                    device=device,
-                    verbose=False,
-                )
-
-            person_count = 0
-            if results:
-                boxes = results[0].boxes
-                if boxes is not None and len(boxes) > 0:
-                    xyxy_all = boxes.xyxy.cpu().numpy()
-                    conf_all = boxes.conf.cpu().numpy()
-                    ids_all = boxes.id.cpu().numpy() if boxes.id is not None else None
-                    for idx in range(len(xyxy_all)):
-                        track_id = int(ids_all[idx]) if ids_all is not None else None
-                        xyxy = tuple(float(v) for v in xyxy_all[idx])  # type: ignore[arg-type]
-                        confidence = float(conf_all[idx])
-                        base = {
-                            "site_id": site_id,
-                            "session_id": session_id,
-                            "camera_id": camera_id,
-                            "zone_id": zone_id,
-                            "frame_id": packet.frame_id,
-                            "timestamp": packet.timestamp.isoformat(),
-                            "frame_width": frame_w,
-                            "frame_height": frame_h,
-                            "detector": Path(model_name).stem,
-                            "tracker": Path(tracker_name).stem if tracker_name else None,
-                        }
-                        rows.append(_bbox_row(base, xyxy, confidence, track_id))
-
-                        if track_id is not None:
-                            stats.unique_tracks.add(track_id)
-                        label = f"person {confidence:.2f}"
-                        if track_id is not None:
-                            label = f"ID{track_id} {confidence:.2f}"
-                        if video_writer is not None:
-                            _draw_box(packet.frame, xyxy, label)
-                    person_count = len(xyxy_all)
-                    stats.total_detections += person_count
-                    if person_count > 0:
-                        stats.frames_with_detections += 1
+            detections = detector.detect(packet.frame, camera_id=camera_id)
+            person_count = len(detections)
+            if person_count:
+                stats.total_detections += person_count
+                stats.frames_with_detections += 1
+                base = {
+                    "site_id": site_id,
+                    "session_id": session_id,
+                    "camera_id": camera_id,
+                    "zone_id": zone_id,
+                    "frame_id": packet.frame_id,
+                    "timestamp": packet.timestamp.isoformat(),
+                    "frame_width": frame_w,
+                    "frame_height": frame_h,
+                    "detector": Path(model_name).stem,
+                    "tracker": Path(tracker_name).stem if tracker_name else None,
+                }
+                for detection in detections:
+                    track_id = detection.track_id
+                    rows.append(_bbox_row(base, detection.xyxy, detection.confidence, track_id))
+                    if track_id is not None:
+                        stats.unique_tracks.add(track_id)
+                    if video_writer is not None:
+                        tag = f"ID{track_id}" if track_id is not None else "person"
+                        _draw_box(packet.frame, detection.xyxy, f"{tag} {detection.confidence:.2f}")
 
             if video_writer is not None:
+                _draw_geometry(packet.frame, zones, lines)
+                if timeline:
+                    # Giữ độ dài video xuất, không đưa ảnh trống vào detector.
+                    while next_tick < tick:
+                        missing = packet.frame.copy()
+                        missing.fill(0)
+                        cv2.putText(missing, "NO FRAME", (20, 50), 0, 1, (255, 255, 255), 2)
+                        video_writer.write(missing)
+                        next_tick += step
+                    next_tick = tick + step
                 video_writer.write(packet.frame)
 
             frames.append((packet.timestamp, person_count))
+            frame_times[packet.frame_id] = packet.timestamp
             stats.frames_read += 1
             if progress_every and stats.frames_read % progress_every == 0:
                 elapsed = time.perf_counter() - t0
@@ -405,6 +377,8 @@ def run_inference(
 
     # ---- write outputs
     tracking_df = pd.DataFrame([asdict(r) for r in rows])
+    if zones:
+        tracking_df = assign_zones(tracking_df, zones)
     tracking_csv = None
     if out_cfg.get("save_tracking_csv", True):
         tracking_csv = output_dir / out_cfg.get("tracking_csv_name", "tracking_results.csv")
@@ -422,7 +396,6 @@ def run_inference(
         logger.info("Đã ghi %d window metric -> %s", len(metrics), metrics_csv)
 
     # ---- motion + line + zone (F03/F04/F05)
-    geometry = geometry_cfg or {}
     extra_outputs = _write_geometry_outputs(
         tracking_df=tracking_df,
         geometry=geometry,
@@ -430,6 +403,8 @@ def run_inference(
         site_id=site_id,
         session_id=session_id,
         eff_fps=eff_fps,
+        frame_times=frame_times,
+        source_fps=info["source_fps"],
         out_cfg=out_cfg,
         output_dir=output_dir,
     )
@@ -441,15 +416,20 @@ def run_inference(
         "zone_id": zone_id,
         "source": str(source),
         "video_info": info,
+        "timeline": ({**asdict(timeline), "epoch": timeline.epoch.isoformat()}
+                     if timeline else None),
         "config": {
             "model": model_name,
-            "device": device,
-            "imgsz": imgsz,
-            "conf": conf,
-            "iou": iou,
+            "device": detector.device,
+            "imgsz": detector.imgsz,
+            "strict_fp32": detector.strict_fp32,
+            "conf": detector.conf,
+            "iou": detector.iou,
             "tracking": tracking_enabled,
             "tracker": tracker_name,
             "sample_fps": eff_fps,
+            "skip_seconds": float(video_cfg.get("skip_seconds", 0.0)),
+            "limit_seconds": limit_seconds,
         },
         "stats": {
             "frames_read": stats.frames_read,
@@ -541,6 +521,8 @@ def _write_geometry_outputs(
     eff_fps: float,
     out_cfg: dict[str, Any],
     output_dir: Path,
+    frame_times: dict[int, datetime] | None = None,
+    source_fps: float | None = None,
 ) -> dict[str, str | None]:
     """Tính motion (F03), line crossing (F04), zone occupancy (F05) và ghi CSV.
 
@@ -550,9 +532,10 @@ def _write_geometry_outputs(
         "motion_metrics_csv": None,
         "motion_directions_csv": None,
         "line_crossings_csv": None,
+        "flow_crossings_csv": None,
         "zone_occupancy_csv": None,
     }
-    if tracking_df.empty:
+    if tracking_df.empty and not frame_times:
         logger.warning("Không có tracking -> bỏ qua motion/line/zone.")
         return result
 
@@ -589,11 +572,11 @@ def _write_geometry_outputs(
     # ---- lọc line/zone theo camera
     all_lines: list[VirtualLine] = load_lines_from_dict(geometry)
     all_zones: list[Zone] = load_zones_from_dict(geometry)
-    cam_lines = [ln for ln in all_lines if ln.camera_id in (camera_id, "*")]
-    cam_zones = [z for z in all_zones if z.camera_id in (camera_id, "*")]
+    cam_lines = [replace(ln, camera_id=camera_id) for ln in all_lines if ln.camera_id in (camera_id, "*")]
+    cam_zones = [replace(z, camera_id=camera_id) for z in all_zones if z.camera_id in (camera_id, "*")]
 
     # Kiểm tra toạ độ có nằm trong frame không (lỗi hay gặp khi vẽ sai khung hình)
-    if cam_lines or cam_zones:
+    if not tracking_df.empty and (cam_lines or cam_zones):
         fh = int(tracking_df["frame_height"].iloc[0]) if "frame_height" in tracking_df else 0
         fw = int(tracking_df["frame_width"].iloc[0]) if "frame_width" in tracking_df else 0
         if fw and fh:
@@ -614,23 +597,22 @@ def _write_geometry_outputs(
                 site_id=site_id,
                 session_id=session_id,
                 cfg=LineCountingConfig(
-                    fps=eff_fps,
-                    margin_ratio=float(lc_cfg_dict.get("margin_ratio", 0.05)),
-                    min_consecutive=int(lc_cfg_dict.get("min_consecutive", 1)),
+                    # frame_id theo FPS gốc kể cả khi chỉ xử lý một phần số frame.
+                    fps=source_fps or eff_fps,
+                    frame_step=max(1, round((source_fps or eff_fps) / eff_fps)),
+                    **lc_cfg_dict,
                 ),
             )
-            ev_df = pd.DataFrame([asdict(e) for e in events])
-            if ev_df.empty:
-                ev_df = pd.DataFrame(
-                    columns=[
-                        "site_id", "session_id", "camera_id", "line_id", "edge_id",
-                        "track_id", "frame_id", "timestamp", "direction", "x", "y", "count",
-                    ]
-                )
-            p = output_dir / out_cfg.get("line_crossings_name", "line_crossings.csv")
-            ev_df.to_csv(p, index=False)
-            result["line_crossings_csv"] = str(p)
-            logger.info("Đã ghi %d line crossing -> %s", len(ev_df), p)
+            # Giữ file IN/OUT cho consumer cũ. Flow có chiều và đơn vị đo riêng.
+            columns = [f.name for f in fields(CrossingEvent)]
+            for kind, stem in (("boundary", "line_crossings"), ("flow", "flow_crossings")):
+                if not any(line.line_type == kind for line in cam_lines):
+                    continue
+                records = [asdict(e) for e in events if e.line_type == kind]
+                p = output_dir / out_cfg.get(f"{stem}_name", f"{stem}.csv")
+                pd.DataFrame(records, columns=columns).to_csv(p, index=False)
+                result[f"{stem}_csv"] = str(p)
+                logger.info("Đã ghi %d lượt %s -> %s", len(records), kind, p)
         except Exception as exc:  # pragma: no cover
             logger.exception("Lỗi khi đếm line crossing: %s", exc)
 
@@ -641,6 +623,7 @@ def _write_geometry_outputs(
                 tracking_df,
                 cam_zones,
                 fps=eff_fps,
+                frame_times=frame_times,
                 window_seconds=float(
                     (geometry.get("zone_occupancy", {}) or {}).get("window_seconds", 10.0)
                 ),
@@ -670,6 +653,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-track", action="store_true", help="Chỉ detect, không track")
     p.add_argument("--no-video", action="store_true", help="Không ghi video annotated (chạy nhanh)")
     p.add_argument("--sample-fps", type=float, default=None, help="Ghi đè sample_fps trong config")
+    p.add_argument("--skip-seconds", type=float, help="Bắt đầu tại giây này của video")
     p.add_argument("--device", default=None, help="cpu | cuda | 0")
     p.add_argument("--limit-seconds", type=float, default=None, help="Chỉ xử lý N giây đầu (smoke test nhanh)")
     p.add_argument(
@@ -689,6 +673,7 @@ def main(argv: list[str] | None = None) -> int:
 
     cfg = load_yaml(Path(args.config))
     site_id, session_id, cams = load_camera_sources(Path(args.sources))
+    replay = load_yaml(Path(args.sources)).get("timeline")
 
     geometry_cfg: dict[str, Any] = {}
     geo_path = Path(args.geometry)
@@ -708,6 +693,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.sample_fps is not None:
         cfg.setdefault("video", {})["sample_fps"] = args.sample_fps
+    if args.skip_seconds is not None:
+        cfg.setdefault("video", {})["skip_seconds"] = args.skip_seconds
     if args.device is not None:
         cfg.setdefault("detection", {})["device"] = args.device
     if args.no_track:
@@ -757,6 +744,11 @@ def main(argv: list[str] | None = None) -> int:
                 exit_code = 3
                 continue
         output_dir = runs_dir / run_id / camera_id
+        timeline = None
+        if replay and camera_id in cams and cams[camera_id].get("file"):
+            original = _REPO_ROOT / cams[camera_id]["file"]
+            if src_path.resolve() == original.resolve():
+                timeline = ReplayTimeline.from_config(replay, camera_id)
         logger.info("=== Run %s | camera=%s | source=%s ===", run_id, camera_id, src_path)
         try:
             summary = run_inference(
@@ -768,6 +760,7 @@ def main(argv: list[str] | None = None) -> int:
                 cfg=cfg,
                 output_dir=output_dir,
                 geometry_cfg=geometry_cfg,
+                timeline=timeline,
             )
             logger.info(
                 "Xong %s: frames=%d detections=%d tracks=%d fps=%.2f -> %s",

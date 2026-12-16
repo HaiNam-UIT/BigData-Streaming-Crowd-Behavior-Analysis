@@ -74,6 +74,9 @@ runs/
 # Notebooks
 .ipynb_checkpoints/
 
+# Local camera previews
+dashboard/static/plaza/
+
 # Editor / OS
 .vscode/
 .idea/
