@@ -1,0 +1,80 @@
+{
+  "site": "PLAZA_01",
+  "session": "session_001",
+  "ticks": 20983,
+  "alerts": 56,
+  "yellow_events": 1898,
+  "complete_ticks": 20982,
+  "points": 182783,
+  "windows": 210,
+  "complete_windows": 208,
+  "excluded": [
+    8300,
+    20900
+  ],
+  "yellow_confirmed": 1889,
+  "review_tasks": 490,
+  "config": {
+    "history_bins": 6,
+    "density_spike": {
+      "min_gain_per_m2": 0.04,
+      "min_gain_people": 1.0,
+      "min_ratio": 1.5
+    },
+    "gathering": {
+      "grid_m": 1.0,
+      "radius_m": 1.5,
+      "min_people": 3,
+      "min_ticks": 70,
+      "consecutive_bins": 2
+    },
+    "counterflow": {
+      "min_history_crossings": 6,
+      "dominant_share": 0.75,
+      "min_opposite": 2
+    }
+  },
+  "points_sha256": "774d16ab8d6c59dc229c2377939818397371e83796f997bb9ccaac1799913aea",
+  "cameras": {
+    "CAM01": {
+      "DENSITY_SPIKE": 5,
+      "POSSIBLE_GATHERING": 1,
+      "POSSIBLE_COUNTERFLOW": 4
+    },
+    "CAM02": {
+      "DENSITY_SPIKE": 11,
+      "POSSIBLE_GATHERING": 0,
+      "POSSIBLE_COUNTERFLOW": 6
+    },
+    "CAM03": {
+      "DENSITY_SPIKE": 2,
+      "POSSIBLE_GATHERING": 0,
+      "POSSIBLE_COUNTERFLOW": 3
+    },
+    "CAM04": {
+      "DENSITY_SPIKE": 5,
+      "POSSIBLE_GATHERING": 0,
+      "POSSIBLE_COUNTERFLOW": 1
+    },
+    "CAM05": {
+      "DENSITY_SPIKE": 0,
+      "POSSIBLE_GATHERING": 0,
+      "POSSIBLE_COUNTERFLOW": 5
+    },
+    "CAM06": {
+      "DENSITY_SPIKE": 3,
+      "POSSIBLE_GATHERING": 0,
+      "POSSIBLE_COUNTERFLOW": 1
+    },
+    "CAM07": {
+      "DENSITY_SPIKE": 3,
+      "POSSIBLE_GATHERING": 2,
+      "POSSIBLE_COUNTERFLOW": 4
+    }
+  },
+  "totals": {
+    "DENSITY_SPIKE": 29,
+    "POSSIBLE_GATHERING": 3,
+    "POSSIBLE_COUNTERFLOW": 24
+  }
+}

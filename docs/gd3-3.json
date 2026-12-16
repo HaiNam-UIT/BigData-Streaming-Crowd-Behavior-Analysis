@@ -1,0 +1,344 @@
+{
+  "live": {
+    "session": {
+      "topic": "camera-frames",
+      "site_id": "PLAZA_01",
+      "session_id": "gd33-6cc20cfe021b4feca5276a80723337f6",
+      "start_tick": 8080,
+      "stop_tick": 8680
+    },
+    "model": {
+      "status": "ok",
+      "model": "yolo11n.pt",
+      "device": "cuda:0",
+      "imgsz": 960
+    },
+    "codec": "jpg",
+    "tracker": "bytetrack",
+    "cameras": {
+      "CAM01": {
+        "ticks": 600,
+        "missing": 0,
+        "empty": 0,
+        "detections": 9297,
+        "tracks": 8989
+      },
+      "CAM02": {
+        "ticks": 600,
+        "missing": 0,
+        "empty": 0,
+        "detections": 7815,
+        "tracks": 7648
+      },
+      "CAM03": {
+        "ticks": 600,
+        "missing": 0,
+        "empty": 0,
+        "detections": 10574,
+        "tracks": 10320
+      },
+      "CAM04": {
+        "ticks": 600,
+        "missing": 0,
+        "empty": 0,
+        "detections": 8977,
+        "tracks": 8624
+      },
+      "CAM05": {
+        "ticks": 600,
+        "missing": 0,
+        "empty": 0,
+        "detections": 7190,
+        "tracks": 7053
+      },
+      "CAM06": {
+        "ticks": 600,
+        "missing": 0,
+        "empty": 0,
+        "detections": 9670,
+        "tracks": 9348
+      },
+      "CAM07": {
+        "ticks": 600,
+        "missing": 1,
+        "empty": 0,
+        "detections": 8172,
+        "tracks": 7767
+      }
+    },
+    "partitions": {
+      "CAM04": 5,
+      "CAM02": 6,
+      "CAM01": 0,
+      "CAM05": 0,
+      "CAM06": 0,
+      "CAM07": 1,
+      "CAM03": 2
+    },
+    "batches": {
+      "7": 599,
+      "6": 1
+    },
+    "duplicates": 0,
+    "elapsed_s": 86.01748480000242,
+    "batch_processing_ms": {
+      "p50": 129.1734499973245,
+      "p95": 159.22311501126387
+    },
+    "audit": {
+      "rows": 4200,
+      "images": 4199,
+      "empty": 0,
+      "gaps": [
+        {
+          "camera": "CAM07",
+          "tick": 8378,
+          "before": 13,
+          "after": 11,
+          "shared": 11
+        }
+      ],
+      "detections": 61695,
+      "tracks": 59749,
+      "images_per_second": 48.81565660473581,
+      "sha256": "bc80e756a5b32351d9d89c8e29b7b800b3bde1287c337ca6aaa7e8dcb5445f4e"
+    }
+  },
+  "empty": {
+    "session": {
+      "topic": "camera-frames",
+      "site_id": "PLAZA_01",
+      "session_id": "gd33-20e13409e77543d996def94f20ea0184",
+      "start_tick": 10190,
+      "stop_tick": 10202
+    },
+    "model": {
+      "status": "ok",
+      "model": "yolo11n.pt",
+      "device": "cuda:0",
+      "imgsz": 960
+    },
+    "codec": "png",
+    "tracker": "bytetrack",
+    "cameras": {
+      "CAM01": {
+        "ticks": 12,
+        "missing": 0,
+        "empty": 0,
+        "detections": 145,
+        "tracks": 139
+      },
+      "CAM02": {
+        "ticks": 12,
+        "missing": 0,
+        "empty": 0,
+        "detections": 39,
+        "tracks": 36
+      },
+      "CAM03": {
+        "ticks": 12,
+        "missing": 0,
+        "empty": 0,
+        "detections": 139,
+        "tracks": 135
+      },
+      "CAM04": {
+        "ticks": 12,
+        "missing": 0,
+        "empty": 0,
+        "detections": 148,
+        "tracks": 146
+      },
+      "CAM05": {
+        "ticks": 12,
+        "missing": 0,
+        "empty": 10,
+        "detections": 2,
+        "tracks": 2
+      },
+      "CAM06": {
+        "ticks": 12,
+        "missing": 0,
+        "empty": 0,
+        "detections": 118,
+        "tracks": 115
+      },
+      "CAM07": {
+        "ticks": 12,
+        "missing": 0,
+        "empty": 0,
+        "detections": 149,
+        "tracks": 143
+      }
+    },
+    "partitions": {
+      "CAM04": 5,
+      "CAM02": 6,
+      "CAM01": 0,
+      "CAM05": 0,
+      "CAM06": 0,
+      "CAM07": 1,
+      "CAM03": 2
+    },
+    "batches": {
+      "7": 12
+    },
+    "duplicates": 0,
+    "elapsed_s": 7.132332599998335,
+    "batch_processing_ms": {
+      "p50": 320.20270000066375,
+      "p95": 1899.971920001551
+    },
+    "audit": {
+      "rows": 84,
+      "images": 84,
+      "empty": 10,
+      "gaps": [],
+      "detections": 740,
+      "tracks": 716,
+      "images_per_second": 11.77735317615721,
+      "sha256": "d3dbf64ae4561e22259d7b4b0369a6532a61421475b6617e7f5bba7f53c91ff7"
+    }
+  },
+  "replay": {
+    "session": {
+      "topic": "camera-frames",
+      "site_id": "PLAZA_01",
+      "session_id": "gd33-6cc20cfe021b4feca5276a80723337f6",
+      "start_tick": 8080,
+      "stop_tick": 8680,
+      "fps": 10,
+      "speed": 1,
+      "delivered": 4200,
+      "missing": {
+        "CAM01": 0,
+        "CAM02": 0,
+        "CAM03": 0,
+        "CAM04": 0,
+        "CAM05": 0,
+        "CAM06": 0,
+        "CAM07": 1
+      },
+      "offsets": {
+        "2": [
+          21586,
+          22186
+        ],
+        "5": [
+          21586,
+          22186
+        ],
+        "6": [
+          21586,
+          22186
+        ],
+        "0": [
+          64758,
+          66558
+        ],
+        "1": [
+          21586,
+          22186
+        ]
+      },
+      "elapsed_s": 59.90723879999132,
+      "events_per_s": 70.1083889715279
+    },
+    "model": {
+      "status": "ok",
+      "model": "yolo11n.pt",
+      "device": "cuda:0",
+      "imgsz": 960
+    },
+    "codec": "jpg",
+    "tracker": "bytetrack",
+    "cameras": {
+      "CAM01": {
+        "ticks": 600,
+        "missing": 0,
+        "empty": 0,
+        "detections": 9297,
+        "tracks": 8989
+      },
+      "CAM02": {
+        "ticks": 600,
+        "missing": 0,
+        "empty": 0,
+        "detections": 7815,
+        "tracks": 7648
+      },
+      "CAM03": {
+        "ticks": 600,
+        "missing": 0,
+        "empty": 0,
+        "detections": 10574,
+        "tracks": 10320
+      },
+      "CAM04": {
+        "ticks": 600,
+        "missing": 0,
+        "empty": 0,
+        "detections": 8977,
+        "tracks": 8624
+      },
+      "CAM05": {
+        "ticks": 600,
+        "missing": 0,
+        "empty": 0,
+        "detections": 7190,
+        "tracks": 7053
+      },
+      "CAM06": {
+        "ticks": 600,
+        "missing": 0,
+        "empty": 0,
+        "detections": 9670,
+        "tracks": 9348
+      },
+      "CAM07": {
+        "ticks": 600,
+        "missing": 1,
+        "empty": 0,
+        "detections": 8172,
+        "tracks": 7767
+      }
+    },
+    "partitions": {
+      "CAM01": 0,
+      "CAM05": 0,
+      "CAM06": 0,
+      "CAM07": 1,
+      "CAM03": 2,
+      "CAM04": 5,
+      "CAM02": 6
+    },
+    "batches": {
+      "7": 599,
+      "6": 1
+    },
+    "duplicates": 0,
+    "elapsed_s": 84.76465909999388,
+    "batch_processing_ms": {
+      "p50": 130.71854998997878,
+      "p95": 170.6053549925855
+    },
+    "audit": {
+      "rows": 4200,
+      "images": 4199,
+      "empty": 0,
+      "gaps": [
+        {
+          "camera": "CAM07",
+          "tick": 8378,
+          "before": 13,
+          "after": 11,
+          "shared": 11
+        }
+      ],
+      "detections": 61695,
+      "tracks": 59749,
+      "images_per_second": 49.53715433511728,
+      "sha256": "bc80e756a5b32351d9d89c8e29b7b800b3bde1287c337ca6aaa7e8dcb5445f4e"
+    }
+  }
+}

@@ -4,7 +4,9 @@ import pandas as pd
 import pytest
 import yaml
 
-from evaluation.evaluate_plaza import compare_clip, load_geometry, match_frames, split_samples, summarize
+from evaluation.evaluate_plaza import (
+    compare_clip, load_geometry, match_frames, read_labels, split_samples, summarize,
+)
 
 
 def test_evaluation_keeps_annotation_geometry(tmp_path):
@@ -68,3 +70,31 @@ def test_micro_scores_include_zero_clips_and_zero_occupancy():
     assert cross.iloc[0].clips == 2
     assert cross.iloc[0].F1 == 0.5
     assert cross[cross.camera_id == "b"].F1.isna().all()
+
+
+def test_final_photos_are_explicit_and_cannot_replace_clip_labels(tmp_path):
+    records = []
+    for camera in range(1, 8):
+        for length, ticks in [(1, range(0, 3000, 100)), (600, (0, 1000, 2000))]:
+            for tick in ticks:
+                records.append(dict(camera_id=f"CAM{camera:02}", zone_id="z", source="demo",
+                                    file=f"{camera}_{length}_{tick}", tick=tick, fps=10,
+                                    frame_id=tick, last_frame=tick + length - 1, frames=length))
+    manifest = pd.DataFrame(records)
+    manifest.to_csv(tmp_path / "manifest.csv", index=False)
+    photos = manifest[manifest.frames == 1].assign(ground_truth_occupancy=1)
+    photos.to_csv(tmp_path / "zone_occupancy_gt.csv", index=False)
+    clips = manifest[manifest.frames == 600].assign(reviewed="yes", reviewer="original")
+    clips.to_csv(tmp_path / "clip_review.csv", index=False)
+    (tmp_path / "line_crossing_gt.csv").write_text("file,line_id,direction\n", encoding="utf-8")
+    with pytest.raises(FileNotFoundError):
+        read_labels(tmp_path, 2000, final_photos=True)
+    final = tmp_path / "final"
+    final.mkdir()
+    photos.assign(ground_truth_occupancy=2).to_csv(final / "zone_occupancy_gt.csv", index=False)
+    clips.assign(reviewer="other").to_csv(final / "clip_review.csv", index=False)
+    old, _, _ = read_labels(tmp_path, 2000)
+    new, same_clips, _ = read_labels(tmp_path, 2000, final_photos=True)
+    assert old.ground_truth_occupancy.eq(1).all()
+    assert new.ground_truth_occupancy.eq(2).all()
+    assert same_clips.reviewer.eq("original").all()

@@ -1,0 +1,14 @@
+id,decision,frame,observation
+2,hold,,Người áo nâu qua thật nhưng nhãn 988 đã ghép với ID 967 bị che khi đi dọc vạch. Chưa đủ bằng chứng có hai lượt IN.
+5,propose,1337,Hai người đi cạnh nhau đổi phía lần lượt. Nhãn 1334 chỉ đủ cho một người. Người đeo ba lô đi sau qua gần 1337.
+6,propose,1201,Người mặc quần xanh nhạt đi từ trái sang phải qua dưới chấm. Không có OUT gần đó.
+7,hold,,Người mặc đồ đen đi sau sát chấm và chân bị khuất khi đi ngược dòng. Chưa rõ điểm giữa hai chân lúc đổi phía.
+10,hold,,Người đi xa cạnh đầu vạch có dấu hiệu đổi phía nhưng cụm nhãn 2340–2344 có một lượt chưa ghép. Cần tách người đi xa khỏi hai người gần.
+57,hold,,Người mang túi cắt qua rõ ràng nhưng nhãn 960 đã ghép với lượt 959 sát đầu kia. Chưa rõ chân người phía xa có trong đoạn.
+61,hold,,Người đi xa bước qua ngay đầu đoạn. Hai chân ở hai độ cao quanh chấm. Không quyết định bằng đáy hộp.
+64,propose,3863,Hai người lần lượt đi qua đoạn đỏ. Người mang túi đỏ đi sau người đeo ba lô xanh. Chỉ có một nhãn 3856.
+85,hold,,Nhóm ba người đi qua gần chấm. Đầu người ở tiền cảnh che chân khi đổi phía. Cần rà chung 2326–2333.
+87,propose,1967,Áo xanh dương đi từ trái sang phải qua dưới chấm sau nhóm đi trước. Hai chân sang hai phía quanh 1966–1967.
+90,propose,4144,Áo xanh đậm đi qua trước người áo đỏ đang đứng. Tách được khỏi lượt sau gần 4154.
+94,propose,19378,Áo sáng bước qua giữa hai người ngồi. Chân lộ dưới chấm rồi khuất. Mốc ước lượng.
+95,propose,19535,Người mặc đồ tối đi từ phải sang trái phía dưới chấm. Thấy chân giữa hai người ngồi.

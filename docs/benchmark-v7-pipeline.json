@@ -1,0 +1,844 @@
+[
+  {
+    "round": "r1",
+    "session": "gd3bench-full-1-a021330d89",
+    "mode": "full",
+    "count": 1,
+    "ticks": 240,
+    "start_tick": 4670,
+    "cameras": [
+      "CAM01"
+    ],
+    "model": {
+      "status": "ok",
+      "model": "best.pt",
+      "device": "cuda:0",
+      "imgsz": 960
+    },
+    "images": 240,
+    "missing": 0,
+    "target_fps": 10,
+    "producer_s": 23.904,
+    "worker_s": 23.837,
+    "fps": 10.07,
+    "backlog": {
+      "peak_records": 36,
+      "at_last_publish": 1,
+      "drained_ms": 4,
+      "wait_ms": {
+        "p50": 25.0,
+        "p95": 3279.0,
+        "max": 3509.0
+      }
+    },
+    "worker_latency_ms": {
+      "p50": 110.5,
+      "p95": 3379.05,
+      "max": 3609.0
+    },
+    "tick_ms": {
+      "p50": 68.75,
+      "p95": 106.68,
+      "max": 3111.97
+    },
+    "first_tick_ms": 3111.97,
+    "prepare_ms": {
+      "p50": 13.85,
+      "p95": 24.4,
+      "max": 1482.97
+    },
+    "http_ms": {
+      "p50": 48.48,
+      "p95": 78.74,
+      "max": 1622.36
+    },
+    "tail_ms": 95,
+    "cpu_mean": 50.7,
+    "available_ram_min_mib": 115,
+    "gpu_mean": 34.5,
+    "vram_max_mib": 229,
+    "gpu_samples": 24,
+    "cpu_samples": 47,
+    "events": {
+      "camera-metrics": 4,
+      "zone-state": 2,
+      "zone-crossings": 11
+    },
+    "per_camera": {
+      "CAM01": {
+        "observed": 240,
+        "occupancy": [
+          8,
+          9
+        ],
+        "directions": {
+          "IN": 6,
+          "OUT": 1,
+          "FORWARD": 4,
+          "REVERSE": 0
+        }
+      }
+    },
+    "tracking_sha256": "836967009b005864e14112db170a92399a894b3d3da22f452aaed14dadb48ab7",
+    "spark_ms": {
+      "p50": 3059.5,
+      "p95": 4504.8,
+      "max": 4731.0
+    },
+    "spark_batches": 4,
+    "last_saved_ms": 5022,
+    "pipeline_ms": 28921,
+    "pipeline_fps": 8.3,
+    "windows": 2,
+    "versions": 5,
+    "crossing_ms": {
+      "p50": 7248.0,
+      "p95": 9519.5,
+      "max": 11090.0
+    },
+    "metric_ms": {
+      "p50": 6585.0,
+      "p95": 8288.7,
+      "max": 8490.0
+    }
+  },
+  {
+    "round": "r1",
+    "session": "gd3bench-full-3-9beab58c5e",
+    "mode": "full",
+    "count": 3,
+    "ticks": 240,
+    "start_tick": 4670,
+    "cameras": [
+      "CAM01",
+      "CAM02",
+      "CAM03"
+    ],
+    "model": {
+      "status": "ok",
+      "model": "best.pt",
+      "device": "cuda:0",
+      "imgsz": 960
+    },
+    "images": 720,
+    "missing": 0,
+    "target_fps": 30,
+    "producer_s": 23.908,
+    "worker_s": 26.003,
+    "fps": 27.69,
+    "backlog": {
+      "peak_records": 75,
+      "at_last_publish": 54,
+      "drained_ms": 2074,
+      "wait_ms": {
+        "p50": 1705.5,
+        "p95": 2304.0,
+        "max": 2486.0
+      }
+    },
+    "worker_latency_ms": {
+      "p50": 1806.0,
+      "p95": 2404.6,
+      "max": 2586.0
+    },
+    "tick_ms": {
+      "p50": 92.85,
+      "p95": 132.16,
+      "max": 2455.48
+    },
+    "first_tick_ms": 2455.48,
+    "prepare_ms": {
+      "p50": 20.73,
+      "p95": 31.73,
+      "max": 1895.88
+    },
+    "http_ms": {
+      "p50": 54.79,
+      "p95": 77.21,
+      "max": 535.88
+    },
+    "tail_ms": 2164,
+    "cpu_mean": 58.9,
+    "available_ram_min_mib": 201,
+    "gpu_mean": 29.9,
+    "vram_max_mib": 295,
+    "gpu_samples": 26,
+    "cpu_samples": 52,
+    "events": {
+      "camera-metrics": 12,
+      "zone-state": 6,
+      "zone-crossings": 29
+    },
+    "per_camera": {
+      "CAM01": {
+        "observed": 240,
+        "occupancy": [
+          8,
+          9
+        ],
+        "directions": {
+          "IN": 6,
+          "OUT": 1,
+          "FORWARD": 4,
+          "REVERSE": 0
+        }
+      },
+      "CAM02": {
+        "observed": 240,
+        "occupancy": [
+          5,
+          1
+        ],
+        "directions": {
+          "IN": 2,
+          "OUT": 2,
+          "FORWARD": 1,
+          "REVERSE": 4
+        }
+      },
+      "CAM03": {
+        "observed": 240,
+        "occupancy": [
+          10,
+          12
+        ],
+        "directions": {
+          "IN": 4,
+          "OUT": 1,
+          "FORWARD": 3,
+          "REVERSE": 1
+        }
+      }
+    },
+    "tracking_sha256": "e785fd30135a765d5dfaea130b914da1b65fd0e95570edad0afb4cbb3dae7391",
+    "spark_ms": {
+      "p50": 3315.0,
+      "p95": 4701.0,
+      "max": 4855.0
+    },
+    "spark_batches": 5,
+    "last_saved_ms": 7849,
+    "pipeline_ms": 31749,
+    "pipeline_fps": 22.68,
+    "windows": 6,
+    "versions": 17,
+    "crossing_ms": {
+      "p50": 7911.0,
+      "p95": 11162.8,
+      "max": 11211.0
+    },
+    "metric_ms": {
+      "p50": 9230.0,
+      "p95": 10204.0,
+      "max": 10204.0
+    }
+  },
+  {
+    "round": "r1",
+    "session": "gd3bench-full-7-8f4f4e7225",
+    "mode": "full",
+    "count": 7,
+    "ticks": 240,
+    "start_tick": 4670,
+    "cameras": [
+      "CAM01",
+      "CAM02",
+      "CAM03",
+      "CAM04",
+      "CAM05",
+      "CAM06",
+      "CAM07"
+    ],
+    "model": {
+      "status": "ok",
+      "model": "best.pt",
+      "device": "cuda:0",
+      "imgsz": 960
+    },
+    "images": 1680,
+    "missing": 0,
+    "target_fps": 70,
+    "producer_s": 23.907,
+    "worker_s": 64.008,
+    "fps": 26.25,
+    "backlog": {
+      "peak_records": 1183,
+      "at_last_publish": 1183,
+      "drained_ms": 39989,
+      "wait_ms": {
+        "p50": 25079.0,
+        "p95": 38806.85,
+        "max": 39990.0
+      }
+    },
+    "worker_latency_ms": {
+      "p50": 25300.0,
+      "p95": 38994.7,
+      "max": 40180.0
+    },
+    "tick_ms": {
+      "p50": 229.98,
+      "p95": 329.58,
+      "max": 6424.27
+    },
+    "first_tick_ms": 6424.27,
+    "prepare_ms": {
+      "p50": 45.89,
+      "p95": 70.38,
+      "max": 4508.36
+    },
+    "http_ms": {
+      "p50": 137.77,
+      "p95": 193.93,
+      "max": 1893.72
+    },
+    "tail_ms": 40178,
+    "cpu_mean": 64.2,
+    "available_ram_min_mib": 184,
+    "gpu_mean": 32.7,
+    "vram_max_mib": 519,
+    "gpu_samples": 64,
+    "cpu_samples": 127,
+    "events": {
+      "camera-metrics": 28,
+      "zone-state": 14,
+      "zone-crossings": 73
+    },
+    "per_camera": {
+      "CAM01": {
+        "observed": 240,
+        "occupancy": [
+          8,
+          9
+        ],
+        "directions": {
+          "IN": 6,
+          "OUT": 1,
+          "FORWARD": 4,
+          "REVERSE": 0
+        }
+      },
+      "CAM02": {
+        "observed": 240,
+        "occupancy": [
+          5,
+          1
+        ],
+        "directions": {
+          "IN": 2,
+          "OUT": 2,
+          "FORWARD": 1,
+          "REVERSE": 4
+        }
+      },
+      "CAM03": {
+        "observed": 240,
+        "occupancy": [
+          10,
+          12
+        ],
+        "directions": {
+          "IN": 4,
+          "OUT": 1,
+          "FORWARD": 3,
+          "REVERSE": 1
+        }
+      },
+      "CAM04": {
+        "observed": 240,
+        "occupancy": [
+          2,
+          2
+        ],
+        "directions": {
+          "IN": 2,
+          "OUT": 4,
+          "FORWARD": 3,
+          "REVERSE": 4
+        }
+      },
+      "CAM05": {
+        "observed": 240,
+        "occupancy": [
+          4,
+          4
+        ],
+        "directions": {
+          "IN": 4,
+          "OUT": 2,
+          "FORWARD": 0,
+          "REVERSE": 0
+        }
+      },
+      "CAM06": {
+        "observed": 240,
+        "occupancy": [
+          14,
+          9
+        ],
+        "directions": {
+          "IN": 1,
+          "OUT": 4,
+          "FORWARD": 5,
+          "REVERSE": 3
+        }
+      },
+      "CAM07": {
+        "observed": 240,
+        "occupancy": [
+          9,
+          9
+        ],
+        "directions": {
+          "IN": 3,
+          "OUT": 0,
+          "FORWARD": 6,
+          "REVERSE": 3
+        }
+      }
+    },
+    "tracking_sha256": "074a916771ad74c7f9ec91905e57f70c1de6f477f08cb96709f0e8e79d8d028d",
+    "spark_ms": {
+      "p50": 3279.5,
+      "p95": 5889.9,
+      "max": 6177.0
+    },
+    "spark_batches": 12,
+    "last_saved_ms": 46544,
+    "pipeline_ms": 70446,
+    "pipeline_fps": 23.85,
+    "windows": 14,
+    "versions": 57,
+    "crossing_ms": {
+      "p50": 35083.0,
+      "p95": 45057.0,
+      "max": 47444.0
+    },
+    "metric_ms": {
+      "p50": 38769.5,
+      "p95": 46545.0,
+      "max": 46546.0
+    }
+  },
+  {
+    "round": "r2",
+    "session": "gd3bench-full-1-59d3cc3c72",
+    "mode": "full",
+    "count": 1,
+    "ticks": 240,
+    "start_tick": 4670,
+    "cameras": [
+      "CAM01"
+    ],
+    "model": {
+      "status": "ok",
+      "model": "best.pt",
+      "device": "cuda:0",
+      "imgsz": 960
+    },
+    "images": 240,
+    "missing": 0,
+    "target_fps": 10,
+    "producer_s": 23.903,
+    "worker_s": 23.914,
+    "fps": 10.04,
+    "backlog": {
+      "peak_records": 27,
+      "at_last_publish": 1,
+      "drained_ms": 3,
+      "wait_ms": {
+        "p50": 26.5,
+        "p95": 2390.95,
+        "max": 2690.0
+      }
+    },
+    "worker_latency_ms": {
+      "p50": 111.5,
+      "p95": 2490.95,
+      "max": 2790.0
+    },
+    "tick_ms": {
+      "p50": 67.03,
+      "p95": 109.17,
+      "max": 2656.4
+    },
+    "first_tick_ms": 2656.4,
+    "prepare_ms": {
+      "p50": 12.87,
+      "p95": 24.9,
+      "max": 1539.14
+    },
+    "http_ms": {
+      "p50": 47.57,
+      "p95": 86.04,
+      "max": 1109.29
+    },
+    "tail_ms": 76,
+    "cpu_mean": 44.6,
+    "available_ram_min_mib": 132,
+    "gpu_mean": 31.6,
+    "vram_max_mib": 519,
+    "gpu_samples": 23,
+    "cpu_samples": 48,
+    "events": {
+      "camera-metrics": 4,
+      "zone-state": 2,
+      "zone-crossings": 11
+    },
+    "per_camera": {
+      "CAM01": {
+        "observed": 240,
+        "occupancy": [
+          8,
+          9
+        ],
+        "directions": {
+          "IN": 6,
+          "OUT": 1,
+          "FORWARD": 4,
+          "REVERSE": 0
+        }
+      }
+    },
+    "tracking_sha256": "836967009b005864e14112db170a92399a894b3d3da22f452aaed14dadb48ab7",
+    "spark_ms": {
+      "p50": 2136.0,
+      "p95": 2980.4,
+      "max": 3009.0
+    },
+    "spark_batches": 5,
+    "last_saved_ms": 4048,
+    "pipeline_ms": 27949,
+    "pipeline_fps": 8.59,
+    "windows": 2,
+    "versions": 6,
+    "crossing_ms": {
+      "p50": 6368.0,
+      "p95": 8193.5,
+      "max": 8740.0
+    },
+    "metric_ms": {
+      "p50": 5557.5,
+      "p95": 6129.05,
+      "max": 6140.0
+    }
+  },
+  {
+    "round": "r2",
+    "session": "gd3bench-full-3-c3e98d23a8",
+    "mode": "full",
+    "count": 3,
+    "ticks": 240,
+    "start_tick": 4670,
+    "cameras": [
+      "CAM01",
+      "CAM02",
+      "CAM03"
+    ],
+    "model": {
+      "status": "ok",
+      "model": "best.pt",
+      "device": "cuda:0",
+      "imgsz": 960
+    },
+    "images": 720,
+    "missing": 0,
+    "target_fps": 30,
+    "producer_s": 23.906,
+    "worker_s": 24.601,
+    "fps": 29.27,
+    "backlog": {
+      "peak_records": 60,
+      "at_last_publish": 27,
+      "drained_ms": 676,
+      "wait_ms": {
+        "p50": 1345.0,
+        "p95": 1955.0,
+        "max": 1991.0
+      }
+    },
+    "worker_latency_ms": {
+      "p50": 1444.5,
+      "p95": 2055.0,
+      "max": 2090.0
+    },
+    "tick_ms": {
+      "p50": 88.54,
+      "p95": 134.2,
+      "max": 1817.46
+    },
+    "first_tick_ms": 1817.46,
+    "prepare_ms": {
+      "p50": 18.89,
+      "p95": 28.3,
+      "max": 1560.14
+    },
+    "http_ms": {
+      "p50": 52.07,
+      "p95": 77.24,
+      "max": 246.79
+    },
+    "tail_ms": 758,
+    "cpu_mean": 52.8,
+    "available_ram_min_mib": 318,
+    "gpu_mean": 31.5,
+    "vram_max_mib": 519,
+    "gpu_samples": 25,
+    "cpu_samples": 49,
+    "events": {
+      "camera-metrics": 12,
+      "zone-state": 6,
+      "zone-crossings": 29
+    },
+    "per_camera": {
+      "CAM01": {
+        "observed": 240,
+        "occupancy": [
+          8,
+          9
+        ],
+        "directions": {
+          "IN": 6,
+          "OUT": 1,
+          "FORWARD": 4,
+          "REVERSE": 0
+        }
+      },
+      "CAM02": {
+        "observed": 240,
+        "occupancy": [
+          5,
+          1
+        ],
+        "directions": {
+          "IN": 2,
+          "OUT": 2,
+          "FORWARD": 1,
+          "REVERSE": 4
+        }
+      },
+      "CAM03": {
+        "observed": 240,
+        "occupancy": [
+          10,
+          12
+        ],
+        "directions": {
+          "IN": 4,
+          "OUT": 1,
+          "FORWARD": 3,
+          "REVERSE": 1
+        }
+      }
+    },
+    "tracking_sha256": "e785fd30135a765d5dfaea130b914da1b65fd0e95570edad0afb4cbb3dae7391",
+    "spark_ms": {
+      "p50": 3073.0,
+      "p95": 4289.6,
+      "max": 4357.0
+    },
+    "spark_batches": 5,
+    "last_saved_ms": 5004,
+    "pipeline_ms": 28905,
+    "pipeline_fps": 24.91,
+    "windows": 6,
+    "versions": 15,
+    "crossing_ms": {
+      "p50": 8355.0,
+      "p95": 9800.0,
+      "max": 10055.0
+    },
+    "metric_ms": {
+      "p50": 6572.0,
+      "p95": 7539.45,
+      "max": 7540.0
+    }
+  },
+  {
+    "round": "r2",
+    "session": "gd3bench-full-7-4e8394afe8",
+    "mode": "full",
+    "count": 7,
+    "ticks": 240,
+    "start_tick": 4670,
+    "cameras": [
+      "CAM01",
+      "CAM02",
+      "CAM03",
+      "CAM04",
+      "CAM05",
+      "CAM06",
+      "CAM07"
+    ],
+    "model": {
+      "status": "ok",
+      "model": "best.pt",
+      "device": "cuda:0",
+      "imgsz": 960
+    },
+    "images": 1680,
+    "missing": 0,
+    "target_fps": 70,
+    "producer_s": 23.963,
+    "worker_s": 58.252,
+    "fps": 28.84,
+    "backlog": {
+      "peak_records": 1092,
+      "at_last_publish": 1092,
+      "drained_ms": 34220,
+      "wait_ms": {
+        "p50": 20249.0,
+        "p95": 32862.3,
+        "max": 34221.0
+      }
+    },
+    "worker_latency_ms": {
+      "p50": 20438.0,
+      "p95": 33028.35,
+      "max": 34433.0
+    },
+    "tick_ms": {
+      "p50": 209.64,
+      "p95": 278.51,
+      "max": 5070.69
+    },
+    "first_tick_ms": 5070.69,
+    "prepare_ms": {
+      "p50": 40.97,
+      "p95": 58.23,
+      "max": 4066.88
+    },
+    "http_ms": {
+      "p50": 127.16,
+      "p95": 171.41,
+      "max": 983.25
+    },
+    "tail_ms": 34432,
+    "cpu_mean": 56.2,
+    "available_ram_min_mib": 315,
+    "gpu_mean": 24.1,
+    "vram_max_mib": 519,
+    "gpu_samples": 57,
+    "cpu_samples": 116,
+    "events": {
+      "camera-metrics": 28,
+      "zone-state": 14,
+      "zone-crossings": 73
+    },
+    "per_camera": {
+      "CAM01": {
+        "observed": 240,
+        "occupancy": [
+          8,
+          9
+        ],
+        "directions": {
+          "IN": 6,
+          "OUT": 1,
+          "FORWARD": 4,
+          "REVERSE": 0
+        }
+      },
+      "CAM02": {
+        "observed": 240,
+        "occupancy": [
+          5,
+          1
+        ],
+        "directions": {
+          "IN": 2,
+          "OUT": 2,
+          "FORWARD": 1,
+          "REVERSE": 4
+        }
+      },
+      "CAM03": {
+        "observed": 240,
+        "occupancy": [
+          10,
+          12
+        ],
+        "directions": {
+          "IN": 4,
+          "OUT": 1,
+          "FORWARD": 3,
+          "REVERSE": 1
+        }
+      },
+      "CAM04": {
+        "observed": 240,
+        "occupancy": [
+          2,
+          2
+        ],
+        "directions": {
+          "IN": 2,
+          "OUT": 4,
+          "FORWARD": 3,
+          "REVERSE": 4
+        }
+      },
+      "CAM05": {
+        "observed": 240,
+        "occupancy": [
+          4,
+          4
+        ],
+        "directions": {
+          "IN": 4,
+          "OUT": 2,
+          "FORWARD": 0,
+          "REVERSE": 0
+        }
+      },
+      "CAM06": {
+        "observed": 240,
+        "occupancy": [
+          14,
+          9
+        ],
+        "directions": {
+          "IN": 1,
+          "OUT": 4,
+          "FORWARD": 5,
+          "REVERSE": 3
+        }
+      },
+      "CAM07": {
+        "observed": 240,
+        "occupancy": [
+          9,
+          9
+        ],
+        "directions": {
+          "IN": 3,
+          "OUT": 0,
+          "FORWARD": 6,
+          "REVERSE": 3
+        }
+      }
+    },
+    "tracking_sha256": "074a916771ad74c7f9ec91905e57f70c1de6f477f08cb96709f0e8e79d8d028d",
+    "spark_ms": {
+      "p50": 3091.5,
+      "p95": 5343.1,
+      "max": 6002.0
+    },
+    "spark_batches": 12,
+    "last_saved_ms": 40723,
+    "pipeline_ms": 64624,
+    "pipeline_fps": 26.0,
+    "windows": 14,
+    "versions": 53,
+    "crossing_ms": {
+      "p50": 29754.0,
+      "p95": 39790.4,
+      "max": 41623.0
+    },
+    "metric_ms": {
+      "p50": 33152.5,
+      "p95": 40724.0,
+      "max": 40724.0
+    }
+  }
+]

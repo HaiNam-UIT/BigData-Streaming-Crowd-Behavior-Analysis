@@ -11,6 +11,25 @@ x-flink: &flink
         /opt/flink/lib/flink-sql-connector-kafka-5.1.0-2.2.jar
 
 services:
+  postgres:
+    profiles: [gd3]
+    image: postgres:16-alpine
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-plaza}
+      POSTGRES_USER: ${POSTGRES_USER:-plaza}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./storage/schema.sql:/docker-entrypoint-initdb.d/10-plaza.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 15s
+
   kafka:
     image: apache/kafka:4.1.2
     ports:
@@ -53,6 +72,10 @@ services:
           --config retention.ms=3600000 --config retention.bytes=268435456 --config segment.bytes=33554432
         /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 \
           --create --if-not-exists --topic camera-metrics --partitions 7 --replication-factor 1
+        for topic in zone-crossings zone-state edge-flow zone-forecasts edge-forecasts congestion-alerts; do
+          /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 \
+            --create --if-not-exists --topic "$$topic" --partitions 7 --replication-factor 1
+        done
         /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 \
           --create --if-not-exists --topic camera-demo-01-03-frames --partitions 2 --replication-factor 1 \
           --config retention.ms=600000 --config retention.bytes=134217728 --config segment.bytes=16777216
@@ -127,7 +150,7 @@ services:
       CAM03_VIDEO: ${CAM03_VIDEO:-}
       CAM01_OFFSET_MS: ${CAM01_OFFSET_MS:-0}
       CAM03_OFFSET_MS: ${CAM03_OFFSET_MS:-}
-      EDGE_MODEL_PATH: ${EDGE_MODEL_PATH:-artifacts/models/yolo11n.pt}
+      EDGE_MODEL_PATH: ${EDGE_MODEL_PATH:-artifacts/models/plaza-yolo26n-v7.pt}
       EDGE_IMGSZ: ${EDGE_IMGSZ:-512}
     volumes:
       - ./producer/camera_producer.py:/app/camera_producer.py:ro
@@ -163,3 +186,4 @@ services:
 
 volumes:
   kafka-data:
+  postgres-data:

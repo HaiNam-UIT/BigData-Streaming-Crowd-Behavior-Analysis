@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>/*STYLE*/</style></head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#2856d9"/><path d="M8 16 20 9l12 7-12 7zM8 22l12 7 12-7M8 27l12 7 12-7" fill="none" stroke="white" stroke-width="2.3" stroke-linejoin="round" transform="translate(0 -1)"/></svg>Plaza<span>Monitor</span></div>
+  <nav><button data-tab="home">Tổng quan</button><button data-tab="cams">Camera</button><button data-tab="log">Nhật ký cảnh báo</button></nav>
+  <div class="source"><i></i>Phát lại V7</div>
+</header>
+<main>
+ <div class="heading"><div><h1 id="heading"></h1><span class="muted">Plaza 01 &nbsp; / &nbsp; Phiên 001 &nbsp; / &nbsp; YOLO26n V7</span></div>
+ <div class="actions"><button id="export" class="outline" aria-label="Xuất CSV"></button><button id="help" class="outline" aria-label="Thông tin dữ liệu"></button></div></div>
+ <section class="player card">
+  <div class="controls"><button data-step="-1" title="Lùi 10 giây"></button><button id="play"></button><button data-step="1" title="Tiến 10 giây"></button></div>
+  <b id="time"></b><input id="seek" aria-label="Cuối cửa sổ quan sát" type="range" min="0" max="209" step="1" value="19"><span class="end">34:58,3</span>
+  <select id="speed" aria-label="Tốc độ phát"><option value="1">1×</option><option value="5">5×</option><option selected value="10">10×</option><option value="20">20×</option></select>
+ </section>
+ <div id="notice"></div>
+ <div id="home">
+  <div class="kpis" id="kpis"></div>
+  <div class="grid">
+   <section class="card map"><div class="bar"><h2>Bản đồ mật độ</h2><label><input type="checkbox" id="dots" checked> Điểm người</label></div>
+    <div id="map"></div><div class="legend"><span>Người/m²</span><i></i><span>0</span><span>0,05</span><span>0,10</span><span>0,15</span><span>≥ 0,20</span></div>
+   </section>
+   <section class="card monitor"><div class="bar"><h2>Góc quan sát</h2><label><input type="checkbox" id="lines" checked> Vạch</label><select id="camera" aria-label="Chọn camera"></select></div>
+    <div id="photo"></div><div id="cameraInfo"></div>
+   </section>
+   <section class="card trends"><div class="bar"><h2 id="historyTitle"></h2><select id="metric" aria-label="Chỉ số lịch sử"><option value="occupancy">Số người</option><option value="flow">Lượt qua vạch</option><option value="density_m2">Người/m²</option></select></div>
+    <div id="history"></div>
+    <div class="forecast"><div class="bar"><h3>Dự báo tiếp theo</h3><div class="switch" id="horizons"><button data-min="1">1 phút</button><button data-min="3">3 phút</button><button data-min="5">5 phút</button></div></div><div id="forecast"></div></div>
+   </section>
+   <section class="card recent"><div class="bar"><h2>Cảnh báo gần đây</h2><button class="link" data-tab="log">Xem tất cả →</button></div><div id="recent"></div></section>
+  </div>
+  <section class="card breakdown"><div class="bar"><h2>Chi tiết 7 vùng</h2><span class="muted">Trung bình và lượt xác nhận trong 10 giây</span></div><div class="scroll" id="details"></div></section>
+ </div>
+ <div id="cams" hidden><div id="wall"></div></div>
+ <div id="log" hidden><section class="card"><div class="bar filters"><h2 id="logTitle"></h2><select id="filterCam" aria-label="Lọc camera"></select><select id="filterType" aria-label="Lọc loại cảnh báo"></select></div><div id="list"></div></section></div>
+ <footer>SE363 &nbsp; · &nbsp; Dữ liệu phát lại từ 7 camera đồng bộ &nbsp; · &nbsp; Mỗi cửa sổ dài 10 giây &nbsp; · &nbsp; Cảnh báo cần được xác minh</footer>
+</main>
+<dialog id="dialog"><button id="close" aria-label="Đóng">×</button><div id="content"></div></dialog>
+<script type="application/json" id="session">/*SESSION*/</script><script>/*APP*/</script>
+</body></html>

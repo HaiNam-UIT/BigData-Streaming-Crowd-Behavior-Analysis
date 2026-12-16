@@ -1,0 +1,33 @@
+id,camera,kind,end,time,frame_start,frame_stop,zone,v7,v7_hit,v7_phases,yolo11n,yolo11n_hit,yolo11n_phases,both_phases,overlaps_end_tick,review_with,observation
+X01,CAM01,DENSITY_SPIKE,950,01:35,850,950,Z_E,2.853 → 5.87,True,7,2.395 → 3.91,False,0,0,,,"Một đoàn từ phải tiến về trước rồi qua trái. Tăng rõ ở nửa đầu, YOLO11n ước lượng ít người hơn."
+X02,CAM01,DENSITY_SPIKE,3550,05:55,3450,3550,Z_E,3.210 → 5.32,True,6,2.562 → 3.50,False,0,0,,,"Ba người gần mép phải đứng khá ổn định, người đi ngang phía sau. Khó tách tăng mới khỏi nhóm sẵn có."
+X03,CAM01,DENSITY_SPIKE,12850,21:25,12750,12850,Z_E,0.205 → 2.75,True,5,0.205 → 2.66,True,4,4,,,Vài người ở mép xa phía phải di chuyển về giữa. Nền rất thấp nên chỉ vài người cũng đủ kích hoạt.
+X04,CAM02,DENSITY_SPIKE,2450,04:05,2350,2450,Z_N,1.193 → 2.66,True,3,1.037 → 2.60,True,3,3,,,Một cặp đi ra phía trái rồi nhóm khác từ bậc thềm tiến tới. Giữa đoạn có khoảng trống.
+X05,CAM02,DENSITY_SPIKE,12650,21:05,12550,12650,Z_N,1.357 → 2.94,True,4,1.343 → 2.86,True,2,2,,,"Người đi sát bậc thềm phía trái rồi cắt ngang về phải. Điểm chân gần ranh, chỉ hai cách đặt cửa sổ cùng đạt."
+X06,CAM02,DENSITY_SPIKE,14950,24:55,14850,14950,Z_N,2.395 → 3.87,True,5,2.353 → 3.80,True,5,5,,,"Đông hơn ở đầu đoạn, sau đó thưa dần. Người đi ngang xen giữa những người tiến về máy."
+X09,CAM02,POSSIBLE_COUNTERFLOW,2750,04:35,2650,2750,Z_N,17/2 → 2/3,True,7,15/0 → 1/3,True,9,7,2700,X08,"Ba lượt ngược ở 04:25,6, 04:28,0 và 04:29,9 đều đã nằm trong X08. Gộp khi rà."
+X10,CAM02,POSSIBLE_COUNTERFLOW,13300,22:10,13200,13300,Z_N,5/2 → 0/2,False,0,6/2 → 0/2,True,1,0,,,"Hai người đi về bậc thềm. Nền khác một lượt thuận lúc 21:41,3 khi hai người che nhau. Video ủng hộ có lượt này."
+X11,CAM02,POSSIBLE_COUNTERFLOW,16250,27:05,16150,16250,Z_N,2/6 → 3/2,True,5,2/6 → 3/2,True,5,5,,,"Hai người hướng về bậc thềm, hai người khác tiến về máy rồi thêm một người. Chênh một lượt."
+X12,CAM02,POSSIBLE_COUNTERFLOW,20650,34:25,20550,20650,Z_N,2/7 → 3/1,True,5,2/7 → 3/1,True,5,5,,,Có người đi xa máy trước khi các lượt về phía máy lần lượt qua vạch. Có che khuất ở đầu đoạn.
+X13,CAM03,DENSITY_SPIKE,4050,06:45,3952,4052,Z_NE,0.122 → 1.23,True,5,0.063 → 0.95,False,0,0,,,"Người ở xa sát ranh hẹp, phần lớn thời gian chỉ một điểm chân trong vùng. Chưa đủ bằng chứng về một đợt đông rõ."
+X14,CAM03,POSSIBLE_COUNTERFLOW,1250,02:05,1152,1252,Z_NE,24/0 → 1/2,True,8,23/0 → 1/2,True,8,8,,,Người đi hai chiều sát nhau khoảng 01:58–02:00. Một số chân bị che khi đi qua.
+X15,CAM04,DENSITY_SPIKE,2050,03:25,1953,2053,Z_S,0.655 → 2.41,True,7,0.277 → 1.77,True,6,6,,,"Nhóm tiền cảnh rời khung, sau đó có người từ phải đi qua giữa vùng. Hai đợt ngắn sát nhau."
+X16,CAM04,DENSITY_SPIKE,2450,04:05,2353,2453,Z_S,0.918 → 3.10,True,9,0.755 → 2.88,True,9,9,,,"Nhiều người đi từ phải sang trái gần mép trên, đông nhất ngay trước 04:00."
+X17,CAM04,DENSITY_SPIKE,4550,07:35,4453,4553,Z_S,0.863 → 2.21,True,3,0.772 → 2.10,True,3,2,,,"Nhiều người qua giữa vùng ở hai chiều rồi thưa đi, tập trung quanh 07:30."
+X18,CAM04,DENSITY_SPIKE,6550,10:55,6453,6553,Z_S,0.020 → 1.72,True,7,0.018 → 1.70,True,7,7,,,Một nhóm đi sát nhau từ phải sang trái qua giữa vùng quanh 10:50 rồi rời hẳn.
+X19,CAM04,DENSITY_SPIKE,13650,22:45,13553,13653,Z_S,0.000 → 1.42,True,6,0.000 → 1.45,True,6,6,,,"Nhóm có người áo đỏ đi từ trái qua phải lúc 22:36–22:41, trước và sau khá trống."
+X20,CAM04,DENSITY_SPIKE,16500,27:30,16403,16503,Z_S,0.815 → 1.95,False,5,0.995 → 2.31,True,6,5,,X21,"Một người đi lẻ trước, nhóm chính vào từ bên phải sát 27:30 và tiếp tục ở X21. Gộp với X21."
+X21,CAM04,DENSITY_SPIKE,16550,27:35,16453,16553,Z_S,0.898 → 2.69,True,9,1.093 → 2.94,True,10,9,,,"Cùng nhóm X20 băng qua ranh 27:30, đi từ phải sang trái. Dùng mốc này đại diện."
+X22,CAM04,DENSITY_SPIKE,19150,31:55,19053,19153,Z_S,0.198 → 2.41,True,8,0.203 → 2.31,True,8,8,,,"Ba người đi chéo về phía trước từ nửa phải, cùng ở trong vùng quanh 31:50."
+X23,CAM04,POSSIBLE_COUNTERFLOW,4350,07:15,4253,4353,Z_S,6/0 → 0/2,True,7,6/0 → 0/2,True,7,7,,,"Hai người từ trái sang phải qua sát nhau khoảng 07:11, sau nhiều giây vạch trống."
+X25,CAM04,POSSIBLE_COUNTERFLOW,5850,09:45,5753,5853,Z_S,1/5 → 2/0,True,7,1/5 → 2/0,True,7,7,,,"Hai lượt phải sang trái cách nhau khoảng hai giây, lượt sau gần đầu trên vạch."
+X26,CAM05,POSSIBLE_COUNTERFLOW,10750,17:55,10650,10750,Z_W,7/2 → 1/5,True,9,6/2 → 1/4,True,9,9,,,"Đầu đoạn có người đi sang trái, sau đó nhiều người từ trái sang phải sát bậc thềm."
+X27,CAM05,POSSIBLE_COUNTERFLOW,11700,19:30,11600,11700,Z_W,4/1 → 0/4,False,0,5/1 → 0/4,True,5,0,,,Bốn lượt sang phải đầu đoạn. Lúc 19:03 có hai người sang phải và một người sang trái trên bậc thềm. Có thể cả hai mô hình thiếu lượt trong phút nền.
+X29,CAM05,POSSIBLE_COUNTERFLOW,13850,23:05,13750,13850,Z_W,7/1 → 0/6,True,9,7/1 → 0/6,True,9,9,13800,X28,"Ba lượt ngược trước 23:00 trùng X28, ba lượt nữa sau đó. Xem chung một đợt kéo dài."
+X30,CAM05,POSSIBLE_COUNTERFLOW,20350,33:55,20250,20350,Z_W,0/7 → 2/0,True,1,0/6 → 2/0,True,1,1,,,Hai người đi sang trái sát nhau ở đầu đoạn. Chỉ một cách đặt cửa sổ cùng đạt.
+X31,CAM06,DENSITY_SPIKE,7050,11:45,6950,7050,Z_SW,0.288 → 3.27,True,5,0.278 → 2.48,False,1,1,,,"Các điểm chân chủ yếu ở góc xa bên trái, có người đi qua tiền cảnh sau đó. Rất nhạy với ranh vùng."
+X32,CAM06,POSSIBLE_COUNTERFLOW,4950,08:15,4850,4950,Z_SW,11/2 → 1/4,True,5,9/2 → 2/4,True,4,4,,,"Nhiều người đi hai chiều, người ở chính giữa che khuất chân phía sau. Cùng dấu đổi hướng, khác số lượt."
+X33,CAM06,POSSIBLE_COUNTERFLOW,7050,11:45,6950,7050,Z_SW,8/2 → 0/2,True,7,7/2 → 0/2,True,7,7,,,"Hai người tiến về bậc thềm gần đầu vạch, sau đó một người mang ba lô đi vào từ dưới ảnh. Xét riêng với mật độ X31."
+X34,CAM07,DENSITY_SPIKE,15650,26:05,15561,15661,Z_SE,0.533 → 2.95,True,7,0.515 → 2.79,True,6,6,,,"Một người đứng gần giữa, vài người khác đi qua phía sau quanh 26:00. Mức tăng ngắn."
+X35,CAM07,DENSITY_SPIKE,20650,34:25,20561,20661,Z_SE,0.692 → 2.93,True,3,0.682 → 2.78,True,1,1,,,Các nhóm nhỏ đi chéo qua vùng rồi tản ra. Hai mô hình chỉ cùng đạt tại một cách đặt cửa sổ.
+X36,CAM07,POSSIBLE_COUNTERFLOW,1950,03:15,1850,1950,Z_SE,1/6 → 4/2,True,4,0/2 → 1/1,False,0,0,,,"Có người qua cả hai chiều trước và sau nhóm đứng yên. Nhiều lượt sát đầu xa vạch, khó kiểm đếm vì che khuất. Tách với cảnh báo tụ tập."

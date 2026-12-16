@@ -42,9 +42,10 @@ def split_samples(samples, cut):
     return samples.tick.ge(cut).map({False: "calibration", True: "test"})
 
 
-def read_labels(gt, cut):
+def read_labels(gt, cut, *, final_photos=False):
     manifest = pd.read_csv(gt / "manifest.csv")
-    photos = pd.read_csv(gt / "zone_occupancy_gt.csv")
+    photo_dir = gt / "final" if final_photos else gt
+    photos = pd.read_csv(photo_dir / "zone_occupancy_gt.csv")
     clips = pd.read_csv(gt / "clip_review.csv")
     events = pd.read_csv(gt / "line_crossing_gt.csv")
     manifest["split"] = split_samples(manifest, cut)
@@ -83,6 +84,14 @@ def read_labels(gt, cut):
     return photos, clips, events
 
 
+def original_line_settings(geometry):
+    """Retain published pre-CAM07 benchmark settings without changing the live config."""
+    counting = dict(geometry["line_counting"])
+    counting.pop("endpoint_consensus_lines", None)
+    counting.pop("opposing_motion_lines", None)
+    return {**geometry, "line_counting": counting}
+
+
 def load_geometry(snapshot, config):
     geo = yaml.safe_load(snapshot.read_text(encoding="utf-8"))
     if config is not None:
@@ -108,10 +117,11 @@ def predict(folder, geo, cam, photos, clips, *, full_session=False):
             or any(set(clips[k + "_id"]) != {l.line_id for l in lines if l.line_type == k}
                    for k in DIRECTIONS)):
         raise ValueError(f"{cam} sai vùng hoặc vạch")
-    tracks = pd.read_csv(folder / "tracking_results.csv", usecols=[
+    columns = {
         "camera_id", "frame_id", "track_id", "bottom_center_x", "bottom_center_y",
-        "frame_width", "frame_height", "timestamp",
-    ])
+        "frame_width", "frame_height", "timestamp", "bbox_y1",
+    }
+    tracks = pd.read_csv(folder / "tracking_results.csv", usecols=columns.__contains__)
     if (len(tracks) != meta["stats"]["detections"] or not tracks.camera_id.eq(cam).all()
             or not tracks.frame_width.eq(960).all() or not tracks.frame_height.eq(540).all()):
         raise ValueError(f"{cam} thiếu dữ liệu hoặc sai hệ tọa độ")
@@ -174,14 +184,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--gt", type=Path, default=Path("data/own_data/plaza_01/session_001/annotations/gt_v1"))
     parser.add_argument("--run", type=Path, default=Path("artifacts/runs/full_35m_7cam"))
-    parser.add_argument("--out", type=Path, default=Path("artifacts/runs/gd1_10/current"))
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--final-photos", action="store_true",
+                        help="Dùng gt_v1/final/zone_occupancy_gt.csv, giữ nguyên nhãn clip")
     parser.add_argument("--geometry", type=Path, default=Path("configs/geometry.yaml"))
     parser.add_argument("--baseline", action="store_true", help="Dùng tham số gốc của bộ nhãn")
     parser.add_argument("--full-session", action="store_true", help="Xuất lượt qua vạch cả phiên")
     parser.add_argument("--split-tick", type=int, default=10000)
     parser.add_argument("--tolerance-frames", type=int, default=5)
     args = parser.parse_args()
-    photos, clips, labels = read_labels(args.gt, args.split_tick)
+    if args.out is None:
+        args.out = Path("artifacts/runs/gd1_10") / ("photos_final/eval" if args.final_photos else "current")
+    photos, clips, labels = read_labels(args.gt, args.split_tick, final_photos=args.final_photos)
     geo = load_geometry(args.gt / "geometry.yaml", None if args.baseline else args.geometry)
     rows = []
     full_rows = []
@@ -215,7 +229,10 @@ def main():
     for name, table in [("photos", photos), ("clips", clips), ("matches", matches),
                         ("occupancy", occ), ("crossing", cross)]:
         table.to_csv(args.out / f"{name}.csv", index=False, encoding="utf-8-sig", float_format="%.6g")
-    report = (f"{WARNING}\nNguồn {args.run} | Nhãn {args.gt}\n"
+    status = ("Ảnh đã chốt trong final/zone_occupancy_gt.csv sau đối chiếu có AI hỗ trợ. "
+              "Lượt qua vạch vẫn dùng nhãn sơ bộ, chờ người kiểm tra độc lập."
+              if args.final_photos else WARNING)
+    report = (f"{status}\nNguồn {args.run} | Nhãn {args.gt}\n"
               f"Tham số {geo['line_counting']} | Cả phiên {args.full_session}\n"
               f"Test từ tick {args.split_tick} | Dung sai ±{args.tolerance_frames} frame\n\n"
               + occ[occ.camera_id == "ALL"].to_string(index=False) + "\n\n"

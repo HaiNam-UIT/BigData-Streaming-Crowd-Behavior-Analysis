@@ -23,7 +23,8 @@
     "timestamp": { "type": "string", "format": "date-time" },
     "alert_type": {
       "type": "string",
-      "enum": ["PREDICTED_HIGH_OCCUPANCY", "POSSIBLE_CONGESTION", "HIGH_INFLOW_LOW_OUTFLOW", "CAMERA_OFFLINE"]
+      "enum": ["PREDICTED_HIGH_OCCUPANCY", "POSSIBLE_CONGESTION", "HIGH_INFLOW_LOW_OUTFLOW", "CAMERA_OFFLINE",
+               "DENSITY_SPIKE", "POSSIBLE_GATHERING", "POSSIBLE_COUNTERFLOW", "COUNT_UNCERTAIN"]
     },
     "severity": {
       "type": "string",

@@ -1,0 +1,15 @@
+# Experimental, evaluated independently of the frozen GD5.3 rule set.
+reference_windows: 3
+min_reference_people: 2
+max_reference_cv: 0.25
+drop_fraction: 0.30
+vote_windows: 3
+required_votes: 2
+clear_windows: 2
+loss_gap_ticks: 10
+loss_min_observations: 5
+loss_span_ticks: 10
+min_lost_tracks: 2
+peer_min_people: 2
+peer_min_extra: 1
+peer_min_ticks: 20

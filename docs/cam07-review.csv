@@ -1,0 +1,21 @@
+frame_id,line_id,direction,split,status,observation
+1874,F_CAM07_01,FORWARD,calibration,filtered,Đi sát chấm dưới. Chân bị che và 4 trên 7 điểm nằm ngoài đoạn.
+1889,F_CAM07_01,FORWARD,calibration,review,Người đi sau người đứng. Điểm đáy ở trong đoạn nhưng chân bị che.
+1923,F_CAM07_01,FORWARD,calibration,review,Nhiều người đi sát nhau. Cần đối chiếu với lượt đã ghép quanh 1912.
+1937,F_CAM07_01,FORWARD,calibration,review,Người đi về trái giữa hai nhóm. Rà cùng các nhãn phía sau để phân biệt lệch thời điểm.
+1951,F_CAM07_01,REVERSE,calibration,review,Hai người đi sát nhau. Quỹ đạo gần chấm trên nhưng các điểm lân cận vẫn trong đoạn.
+1966,F_CAM07_01,REVERSE,calibration,proposed,Áo xanh đi về phải. Đã có đề xuất riêng ở khung 1967.
+2094,F_CAM07_01,REVERSE,calibration,review,Người đi về phải bị người ngồi che chân. Đáy hộp thay đổi độ cao.
+2284,L_SE_01,OUT,calibration,corrected,Đáy hộp nhảy ngược chiều thân. Bỏ OUT và ghi IN ở 2290 khớp nhãn 2289.
+2321,L_SE_01,IN,calibration,review,Hai quỹ đạo khác nhau cùng ghi IN. Một nhãn nên chưa thể kết luận ID nào thừa.
+2326,F_CAM07_01,FORWARD,calibration,review,Nhóm đi qua sát chấm. Cần rà chung 2326–2333.
+2329,F_CAM07_01,FORWARD,calibration,review,Nhóm đi qua sát chấm. Các điểm quanh 2329 đều trong đoạn.
+2333,F_CAM07_01,FORWARD,calibration,review,Người đi cuối nhóm bị che chân. Rà chung 2326–2333.
+4139,F_CAM07_01,FORWARD,calibration,review,Người nhỏ đi cạnh người áo đỏ. Chân ở sát chấm và chồng lấn.
+4144,F_CAM07_01,FORWARD,calibration,proposed,Người áo xanh đậm đi trước người áo đỏ. Đã có đề xuất riêng.
+4174,F_CAM07_01,REVERSE,calibration,filtered,Mất hai khung trước khi cắt sát chấm. Ba trên năm điểm quan sát ở ngoài đoạn.
+4279,F_CAM07_01,FORWARD,calibration,review,Người đi sát chấm. Các điểm lân cận đều trong đoạn. Kiểm tra cùng người qua sau ở 4284.
+19142,F_CAM07_01,FORWARD,test,filtered,Hai người đi cạnh nhau. Bốn trên bảy điểm nằm ngoài đoạn gần chấm trên.
+19378,F_CAM07_01,FORWARD,test,proposed,Người áo sáng qua giữa hai người ngồi. Đã có đề xuất riêng.
+19535,F_CAM07_01,FORWARD,test,proposed,Người áo tối đi sang trái dưới chấm. Đã có đề xuất riêng.
+19568,F_CAM07_01,REVERSE,test,review,Người áo xanh rêu đi về phải. Chân bị người ngồi che và chấm cắt sát mép.

@@ -1,0 +1,4974 @@
+{
+  "inputs": {
+    "CAM01": {
+      "sha256": "a52c5c7b0a75fc31469de29f7544166d7f4892c71d970feebf6a73156f550d12",
+      "frames": 3048
+    },
+    "CAM02": {
+      "sha256": "ab004a69c0c3b9e083cc6ea6d0d8274842af15333bbdd2f61b07a1e8bb4ed5ec",
+      "frames": 3012
+    },
+    "CAM03": {
+      "sha256": "1092a6bef83121664467795f4f0fecb7bc86bfd938bd36c6e89f749cc13a6e37",
+      "frames": 3048
+    },
+    "CAM04": {
+      "sha256": "65fcc99117628a153e5dae9a73a8cf47b6bad56e3f43e2a65cdbcac79b0fa744",
+      "frames": 3048
+    },
+    "CAM05": {
+      "sha256": "bd88a6d3f50df1ae6bc4916ba15c5b2cd9238f75dae86c1d36253675da28ee07",
+      "frames": 3048
+    },
+    "CAM06": {
+      "sha256": "0219dd387a3b25b4f1096964f3907e6afe075842a9a7a691ad58cdf954f24dc6",
+      "frames": 3048
+    },
+    "CAM07": {
+      "sha256": "f3b57c4bab69ffce6074fad0ebfbf70dfe2eba886a6f8bd06ea69a06dd8cd20a",
+      "frames": 3048
+    }
+  },
+  "models": {
+    "yolo11n": {
+      "metadata": {
+        "name": "yolo11n",
+        "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+        "torch": "2.8.0+cu128",
+        "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+        "ultralytics": "8.4.208",
+        "options": {
+          "classes": [
+            0
+          ],
+          "conf": 0.3,
+          "iou": 0.5,
+          "imgsz": 960,
+          "max_det": 300,
+          "device": "0",
+          "quantize": 16,
+          "verbose": false,
+          "rect": true
+        },
+        "end2end": false
+      },
+      "speed": {
+        "16": {
+          "fps": 97.65,
+          "p50_ms": 47.18,
+          "p95_ms": 98.93,
+          "peak_mib": 141.84,
+          "fps_by_round": [
+            56.17,
+            147.05,
+            163.44
+          ]
+        },
+        "32": {
+          "fps": 112.33,
+          "p50_ms": 60.9,
+          "p95_ms": 70.87,
+          "peak_mib": 252.31,
+          "fps_by_round": [
+            108.97,
+            112.49,
+            115.73
+          ]
+        }
+      },
+      "counts": {
+        "ALL": {
+          "all": {
+            "tracked": {
+              "n": 210,
+              "reference": 714,
+              "predicted": 583,
+              "mae": 0.7381,
+              "rmse": 1.4159,
+              "exact": 129,
+              "under": 70,
+              "over": 11
+            },
+            "raw": {
+              "n": 210,
+              "reference": 714,
+              "predicted": 593,
+              "mae": 0.7,
+              "rmse": 1.3715,
+              "exact": 132,
+              "under": 66,
+              "over": 12
+            },
+            "independent": {
+              "n": 210,
+              "reference": 681,
+              "predicted": 583,
+              "mae": 0.8,
+              "rmse": 1.4209,
+              "exact": 117,
+              "under": 62,
+              "over": 31
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 95,
+              "reference": 536,
+              "predicted": 414,
+              "mae": 1.3684,
+              "rmse": 2.0261,
+              "exact": 36,
+              "under": 56,
+              "over": 3
+            },
+            "raw": {
+              "n": 95,
+              "reference": 536,
+              "predicted": 421,
+              "mae": 1.2947,
+              "rmse": 1.9655,
+              "exact": 39,
+              "under": 53,
+              "over": 3
+            },
+            "independent": {
+              "n": 95,
+              "reference": 518,
+              "predicted": 414,
+              "mae": 1.3895,
+              "rmse": 1.9841,
+              "exact": 32,
+              "under": 51,
+              "over": 12
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 115,
+              "reference": 178,
+              "predicted": 169,
+              "mae": 0.2174,
+              "rmse": 0.5192,
+              "exact": 93,
+              "under": 14,
+              "over": 8
+            },
+            "raw": {
+              "n": 115,
+              "reference": 178,
+              "predicted": 172,
+              "mae": 0.2087,
+              "rmse": 0.4934,
+              "exact": 93,
+              "under": 13,
+              "over": 9
+            },
+            "independent": {
+              "n": 115,
+              "reference": 163,
+              "predicted": 169,
+              "mae": 0.313,
+              "rmse": 0.6594,
+              "exact": 85,
+              "under": 11,
+              "over": 19
+            }
+          },
+          "dense": {
+            "tracked": {
+              "n": 16,
+              "reference": 173,
+              "predicted": 126,
+              "mae": 2.9375,
+              "rmse": 3.5267,
+              "exact": 1,
+              "under": 15,
+              "over": 0
+            },
+            "raw": {
+              "n": 16,
+              "reference": 173,
+              "predicted": 126,
+              "mae": 2.9375,
+              "rmse": 3.5267,
+              "exact": 1,
+              "under": 15,
+              "over": 0
+            },
+            "independent": {
+              "n": 16,
+              "reference": 165,
+              "predicted": 126,
+              "mae": 2.6875,
+              "rmse": 3.1721,
+              "exact": 1,
+              "under": 13,
+              "over": 2
+            }
+          }
+        },
+        "CAM01": {
+          "all": {
+            "tracked": {
+              "n": 30,
+              "reference": 114,
+              "predicted": 85,
+              "mae": 1.1,
+              "rmse": 1.7224,
+              "exact": 15,
+              "under": 13,
+              "over": 2
+            },
+            "raw": {
+              "n": 30,
+              "reference": 114,
+              "predicted": 86,
+              "mae": 1.0667,
+              "rmse": 1.6733,
+              "exact": 15,
+              "under": 13,
+              "over": 2
+            },
+            "independent": {
+              "n": 30,
+              "reference": 116,
+              "predicted": 85,
+              "mae": 1.1667,
+              "rmse": 1.7607,
+              "exact": 14,
+              "under": 14,
+              "over": 2
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 13,
+              "reference": 90,
+              "predicted": 61,
+              "mae": 2.2308,
+              "rmse": 2.557,
+              "exact": 2,
+              "under": 11,
+              "over": 0
+            },
+            "raw": {
+              "n": 13,
+              "reference": 90,
+              "predicted": 62,
+              "mae": 2.1538,
+              "rmse": 2.4807,
+              "exact": 2,
+              "under": 11,
+              "over": 0
+            },
+            "independent": {
+              "n": 13,
+              "reference": 90,
+              "predicted": 61,
+              "mae": 2.2308,
+              "rmse": 2.557,
+              "exact": 2,
+              "under": 11,
+              "over": 0
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 17,
+              "reference": 24,
+              "predicted": 24,
+              "mae": 0.2353,
+              "rmse": 0.4851,
+              "exact": 13,
+              "under": 2,
+              "over": 2
+            },
+            "raw": {
+              "n": 17,
+              "reference": 24,
+              "predicted": 24,
+              "mae": 0.2353,
+              "rmse": 0.4851,
+              "exact": 13,
+              "under": 2,
+              "over": 2
+            },
+            "independent": {
+              "n": 17,
+              "reference": 26,
+              "predicted": 24,
+              "mae": 0.3529,
+              "rmse": 0.686,
+              "exact": 12,
+              "under": 3,
+              "over": 2
+            }
+          },
+          "dense": {
+            "tracked": {
+              "n": 1,
+              "reference": 11,
+              "predicted": 7,
+              "mae": 4.0,
+              "rmse": 4.0,
+              "exact": 0,
+              "under": 1,
+              "over": 0
+            },
+            "raw": {
+              "n": 1,
+              "reference": 11,
+              "predicted": 7,
+              "mae": 4.0,
+              "rmse": 4.0,
+              "exact": 0,
+              "under": 1,
+              "over": 0
+            },
+            "independent": {
+              "n": 1,
+              "reference": 10,
+              "predicted": 7,
+              "mae": 3.0,
+              "rmse": 3.0,
+              "exact": 0,
+              "under": 1,
+              "over": 0
+            }
+          }
+        },
+        "CAM02": {
+          "all": {
+            "tracked": {
+              "n": 30,
+              "reference": 92,
+              "predicted": 83,
+              "mae": 0.4333,
+              "rmse": 0.8756,
+              "exact": 21,
+              "under": 7,
+              "over": 2
+            },
+            "raw": {
+              "n": 30,
+              "reference": 92,
+              "predicted": 85,
+              "mae": 0.3667,
+              "rmse": 0.7958,
+              "exact": 22,
+              "under": 6,
+              "over": 2
+            },
+            "independent": {
+              "n": 30,
+              "reference": 71,
+              "predicted": 83,
+              "mae": 0.8667,
+              "rmse": 1.1255,
+              "exact": 9,
+              "under": 4,
+              "over": 17
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 13,
+              "reference": 36,
+              "predicted": 31,
+              "mae": 0.3846,
+              "rmse": 0.9199,
+              "exact": 10,
+              "under": 3,
+              "over": 0
+            },
+            "raw": {
+              "n": 13,
+              "reference": 36,
+              "predicted": 32,
+              "mae": 0.3077,
+              "rmse": 0.8771,
+              "exact": 11,
+              "under": 2,
+              "over": 0
+            },
+            "independent": {
+              "n": 13,
+              "reference": 32,
+              "predicted": 31,
+              "mae": 0.6923,
+              "rmse": 1.1435,
+              "exact": 7,
+              "under": 2,
+              "over": 4
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 17,
+              "reference": 56,
+              "predicted": 52,
+              "mae": 0.4706,
+              "rmse": 0.8402,
+              "exact": 11,
+              "under": 4,
+              "over": 2
+            },
+            "raw": {
+              "n": 17,
+              "reference": 56,
+              "predicted": 53,
+              "mae": 0.4118,
+              "rmse": 0.7276,
+              "exact": 11,
+              "under": 4,
+              "over": 2
+            },
+            "independent": {
+              "n": 17,
+              "reference": 39,
+              "predicted": 52,
+              "mae": 1.0,
+              "rmse": 1.1114,
+              "exact": 2,
+              "under": 2,
+              "over": 13
+            }
+          }
+        },
+        "CAM03": {
+          "all": {
+            "tracked": {
+              "n": 30,
+              "reference": 138,
+              "predicted": 114,
+              "mae": 0.8,
+              "rmse": 1.7321,
+              "exact": 17,
+              "under": 13,
+              "over": 0
+            },
+            "raw": {
+              "n": 30,
+              "reference": 138,
+              "predicted": 115,
+              "mae": 0.7667,
+              "rmse": 1.7224,
+              "exact": 18,
+              "under": 12,
+              "over": 0
+            },
+            "independent": {
+              "n": 30,
+              "reference": 132,
+              "predicted": 114,
+              "mae": 0.8,
+              "rmse": 1.5916,
+              "exact": 16,
+              "under": 11,
+              "over": 3
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 13,
+              "reference": 113,
+              "predicted": 91,
+              "mae": 1.6923,
+              "rmse": 2.6018,
+              "exact": 2,
+              "under": 11,
+              "over": 0
+            },
+            "raw": {
+              "n": 13,
+              "reference": 113,
+              "predicted": 92,
+              "mae": 1.6154,
+              "rmse": 2.5869,
+              "exact": 3,
+              "under": 10,
+              "over": 0
+            },
+            "independent": {
+              "n": 13,
+              "reference": 106,
+              "predicted": 91,
+              "mae": 1.6154,
+              "rmse": 2.337,
+              "exact": 1,
+              "under": 9,
+              "over": 3
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 17,
+              "reference": 25,
+              "predicted": 23,
+              "mae": 0.1176,
+              "rmse": 0.343,
+              "exact": 15,
+              "under": 2,
+              "over": 0
+            },
+            "raw": {
+              "n": 17,
+              "reference": 25,
+              "predicted": 23,
+              "mae": 0.1176,
+              "rmse": 0.343,
+              "exact": 15,
+              "under": 2,
+              "over": 0
+            },
+            "independent": {
+              "n": 17,
+              "reference": 26,
+              "predicted": 23,
+              "mae": 0.1765,
+              "rmse": 0.5423,
+              "exact": 15,
+              "under": 2,
+              "over": 0
+            }
+          },
+          "dense": {
+            "tracked": {
+              "n": 7,
+              "reference": 76,
+              "predicted": 60,
+              "mae": 2.2857,
+              "rmse": 3.3806,
+              "exact": 1,
+              "under": 6,
+              "over": 0
+            },
+            "raw": {
+              "n": 7,
+              "reference": 76,
+              "predicted": 60,
+              "mae": 2.2857,
+              "rmse": 3.3806,
+              "exact": 1,
+              "under": 6,
+              "over": 0
+            },
+            "independent": {
+              "n": 7,
+              "reference": 71,
+              "predicted": 60,
+              "mae": 2.1429,
+              "rmse": 3.0472,
+              "exact": 1,
+              "under": 4,
+              "over": 2
+            }
+          }
+        },
+        "CAM04": {
+          "all": {
+            "tracked": {
+              "n": 30,
+              "reference": 20,
+              "predicted": 25,
+              "mae": 0.1667,
+              "rmse": 0.4082,
+              "exact": 25,
+              "under": 0,
+              "over": 5
+            },
+            "raw": {
+              "n": 30,
+              "reference": 20,
+              "predicted": 26,
+              "mae": 0.2,
+              "rmse": 0.4472,
+              "exact": 24,
+              "under": 0,
+              "over": 6
+            },
+            "independent": {
+              "n": 30,
+              "reference": 19,
+              "predicted": 25,
+              "mae": 0.2,
+              "rmse": 0.4472,
+              "exact": 24,
+              "under": 0,
+              "over": 6
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 13,
+              "reference": 13,
+              "predicted": 14,
+              "mae": 0.0769,
+              "rmse": 0.2774,
+              "exact": 12,
+              "under": 0,
+              "over": 1
+            },
+            "raw": {
+              "n": 13,
+              "reference": 13,
+              "predicted": 14,
+              "mae": 0.0769,
+              "rmse": 0.2774,
+              "exact": 12,
+              "under": 0,
+              "over": 1
+            },
+            "independent": {
+              "n": 13,
+              "reference": 12,
+              "predicted": 14,
+              "mae": 0.1538,
+              "rmse": 0.3922,
+              "exact": 11,
+              "under": 0,
+              "over": 2
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 17,
+              "reference": 7,
+              "predicted": 11,
+              "mae": 0.2353,
+              "rmse": 0.4851,
+              "exact": 13,
+              "under": 0,
+              "over": 4
+            },
+            "raw": {
+              "n": 17,
+              "reference": 7,
+              "predicted": 12,
+              "mae": 0.2941,
+              "rmse": 0.5423,
+              "exact": 12,
+              "under": 0,
+              "over": 5
+            },
+            "independent": {
+              "n": 17,
+              "reference": 7,
+              "predicted": 11,
+              "mae": 0.2353,
+              "rmse": 0.4851,
+              "exact": 13,
+              "under": 0,
+              "over": 4
+            }
+          }
+        },
+        "CAM05": {
+          "all": {
+            "tracked": {
+              "n": 30,
+              "reference": 87,
+              "predicted": 66,
+              "mae": 0.7,
+              "rmse": 1.2517,
+              "exact": 18,
+              "under": 12,
+              "over": 0
+            },
+            "raw": {
+              "n": 30,
+              "reference": 87,
+              "predicted": 67,
+              "mae": 0.6667,
+              "rmse": 1.1547,
+              "exact": 18,
+              "under": 12,
+              "over": 0
+            },
+            "independent": {
+              "n": 30,
+              "reference": 87,
+              "predicted": 66,
+              "mae": 0.7,
+              "rmse": 1.3784,
+              "exact": 20,
+              "under": 10,
+              "over": 0
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 14,
+              "reference": 77,
+              "predicted": 57,
+              "mae": 1.4286,
+              "rmse": 1.8127,
+              "exact": 3,
+              "under": 11,
+              "over": 0
+            },
+            "raw": {
+              "n": 14,
+              "reference": 77,
+              "predicted": 58,
+              "mae": 1.3571,
+              "rmse": 1.669,
+              "exact": 3,
+              "under": 11,
+              "over": 0
+            },
+            "independent": {
+              "n": 14,
+              "reference": 78,
+              "predicted": 57,
+              "mae": 1.5,
+              "rmse": 2.0178,
+              "exact": 4,
+              "under": 10,
+              "over": 0
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 16,
+              "reference": 10,
+              "predicted": 9,
+              "mae": 0.0625,
+              "rmse": 0.25,
+              "exact": 15,
+              "under": 1,
+              "over": 0
+            },
+            "raw": {
+              "n": 16,
+              "reference": 10,
+              "predicted": 9,
+              "mae": 0.0625,
+              "rmse": 0.25,
+              "exact": 15,
+              "under": 1,
+              "over": 0
+            },
+            "independent": {
+              "n": 16,
+              "reference": 9,
+              "predicted": 9,
+              "mae": 0.0,
+              "rmse": 0.0,
+              "exact": 16,
+              "under": 0,
+              "over": 0
+            }
+          }
+        },
+        "CAM06": {
+          "all": {
+            "tracked": {
+              "n": 30,
+              "reference": 146,
+              "predicted": 121,
+              "mae": 1.0333,
+              "rmse": 1.7795,
+              "exact": 17,
+              "under": 11,
+              "over": 2
+            },
+            "raw": {
+              "n": 30,
+              "reference": 146,
+              "predicted": 124,
+              "mae": 0.9333,
+              "rmse": 1.6931,
+              "exact": 18,
+              "under": 10,
+              "over": 2
+            },
+            "independent": {
+              "n": 30,
+              "reference": 139,
+              "predicted": 121,
+              "mae": 0.9333,
+              "rmse": 1.633,
+              "exact": 18,
+              "under": 9,
+              "over": 3
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 14,
+              "reference": 106,
+              "predicted": 83,
+              "mae": 2.0714,
+              "rmse": 2.5774,
+              "exact": 3,
+              "under": 9,
+              "over": 2
+            },
+            "raw": {
+              "n": 14,
+              "reference": 106,
+              "predicted": 85,
+              "mae": 1.9286,
+              "rmse": 2.464,
+              "exact": 3,
+              "under": 9,
+              "over": 2
+            },
+            "independent": {
+              "n": 14,
+              "reference": 100,
+              "predicted": 83,
+              "mae": 1.9286,
+              "rmse": 2.3755,
+              "exact": 3,
+              "under": 8,
+              "over": 3
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 16,
+              "reference": 40,
+              "predicted": 38,
+              "mae": 0.125,
+              "rmse": 0.3536,
+              "exact": 14,
+              "under": 2,
+              "over": 0
+            },
+            "raw": {
+              "n": 16,
+              "reference": 40,
+              "predicted": 39,
+              "mae": 0.0625,
+              "rmse": 0.25,
+              "exact": 15,
+              "under": 1,
+              "over": 0
+            },
+            "independent": {
+              "n": 16,
+              "reference": 39,
+              "predicted": 38,
+              "mae": 0.0625,
+              "rmse": 0.25,
+              "exact": 15,
+              "under": 1,
+              "over": 0
+            }
+          },
+          "dense": {
+            "tracked": {
+              "n": 5,
+              "reference": 55,
+              "predicted": 37,
+              "mae": 3.6,
+              "rmse": 3.7417,
+              "exact": 0,
+              "under": 5,
+              "over": 0
+            },
+            "raw": {
+              "n": 5,
+              "reference": 55,
+              "predicted": 37,
+              "mae": 3.6,
+              "rmse": 3.7417,
+              "exact": 0,
+              "under": 5,
+              "over": 0
+            },
+            "independent": {
+              "n": 5,
+              "reference": 53,
+              "predicted": 37,
+              "mae": 3.2,
+              "rmse": 3.2863,
+              "exact": 0,
+              "under": 5,
+              "over": 0
+            }
+          }
+        },
+        "CAM07": {
+          "all": {
+            "tracked": {
+              "n": 30,
+              "reference": 117,
+              "predicted": 89,
+              "mae": 0.9333,
+              "rmse": 1.5492,
+              "exact": 16,
+              "under": 14,
+              "over": 0
+            },
+            "raw": {
+              "n": 30,
+              "reference": 117,
+              "predicted": 90,
+              "mae": 0.9,
+              "rmse": 1.5384,
+              "exact": 17,
+              "under": 13,
+              "over": 0
+            },
+            "independent": {
+              "n": 30,
+              "reference": 117,
+              "predicted": 89,
+              "mae": 0.9333,
+              "rmse": 1.5706,
+              "exact": 16,
+              "under": 14,
+              "over": 0
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 15,
+              "reference": 101,
+              "predicted": 77,
+              "mae": 1.6,
+              "rmse": 2.0976,
+              "exact": 4,
+              "under": 11,
+              "over": 0
+            },
+            "raw": {
+              "n": 15,
+              "reference": 101,
+              "predicted": 78,
+              "mae": 1.5333,
+              "rmse": 2.0817,
+              "exact": 5,
+              "under": 10,
+              "over": 0
+            },
+            "independent": {
+              "n": 15,
+              "reference": 100,
+              "predicted": 77,
+              "mae": 1.5333,
+              "rmse": 2.0494,
+              "exact": 4,
+              "under": 11,
+              "over": 0
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 15,
+              "reference": 16,
+              "predicted": 12,
+              "mae": 0.2667,
+              "rmse": 0.6325,
+              "exact": 12,
+              "under": 3,
+              "over": 0
+            },
+            "raw": {
+              "n": 15,
+              "reference": 16,
+              "predicted": 12,
+              "mae": 0.2667,
+              "rmse": 0.6325,
+              "exact": 12,
+              "under": 3,
+              "over": 0
+            },
+            "independent": {
+              "n": 15,
+              "reference": 17,
+              "predicted": 12,
+              "mae": 0.3333,
+              "rmse": 0.8563,
+              "exact": 12,
+              "under": 3,
+              "over": 0
+            }
+          },
+          "dense": {
+            "tracked": {
+              "n": 3,
+              "reference": 31,
+              "predicted": 22,
+              "mae": 3.0,
+              "rmse": 3.3166,
+              "exact": 0,
+              "under": 3,
+              "over": 0
+            },
+            "raw": {
+              "n": 3,
+              "reference": 31,
+              "predicted": 22,
+              "mae": 3.0,
+              "rmse": 3.3166,
+              "exact": 0,
+              "under": 3,
+              "over": 0
+            },
+            "independent": {
+              "n": 3,
+              "reference": 31,
+              "predicted": 22,
+              "mae": 3.0,
+              "rmse": 3.3166,
+              "exact": 0,
+              "under": 3,
+              "over": 0
+            }
+          }
+        }
+      },
+      "crossings": {
+        "ALL": {
+          "all": {
+            "ALL": {
+              "tp": 462,
+              "fp": 31,
+              "fn": 159,
+              "precision": 0.9371,
+              "recall": 0.744,
+              "f1": 0.8294
+            },
+            "boundary": {
+              "tp": 204,
+              "fp": 26,
+              "fn": 72,
+              "precision": 0.887,
+              "recall": 0.7391,
+              "f1": 0.8063
+            },
+            "flow": {
+              "tp": 258,
+              "fp": 5,
+              "fn": 87,
+              "precision": 0.981,
+              "recall": 0.7478,
+              "f1": 0.8487
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 47,
+              "fp": 4,
+              "fn": 8,
+              "precision": 0.9216,
+              "recall": 0.8545,
+              "f1": 0.8868
+            },
+            "boundary": {
+              "tp": 25,
+              "fp": 2,
+              "fn": 3,
+              "precision": 0.9259,
+              "recall": 0.8929,
+              "f1": 0.9091
+            },
+            "flow": {
+              "tp": 22,
+              "fp": 2,
+              "fn": 5,
+              "precision": 0.9167,
+              "recall": 0.8148,
+              "f1": 0.8627
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 415,
+              "fp": 27,
+              "fn": 151,
+              "precision": 0.9389,
+              "recall": 0.7332,
+              "f1": 0.8234
+            },
+            "boundary": {
+              "tp": 179,
+              "fp": 24,
+              "fn": 69,
+              "precision": 0.8818,
+              "recall": 0.7218,
+              "f1": 0.7938
+            },
+            "flow": {
+              "tp": 236,
+              "fp": 3,
+              "fn": 82,
+              "precision": 0.9874,
+              "recall": 0.7421,
+              "f1": 0.8474
+            }
+          }
+        },
+        "CAM01": {
+          "all": {
+            "ALL": {
+              "tp": 106,
+              "fp": 4,
+              "fn": 48,
+              "precision": 0.9636,
+              "recall": 0.6883,
+              "f1": 0.803
+            },
+            "boundary": {
+              "tp": 63,
+              "fp": 4,
+              "fn": 25,
+              "precision": 0.9403,
+              "recall": 0.7159,
+              "f1": 0.8129
+            },
+            "flow": {
+              "tp": 43,
+              "fp": 0,
+              "fn": 23,
+              "precision": 1.0,
+              "recall": 0.6515,
+              "f1": 0.789
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 8,
+              "fp": 1,
+              "fn": 2,
+              "precision": 0.8889,
+              "recall": 0.8,
+              "f1": 0.8421
+            },
+            "boundary": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.8571,
+              "recall": 0.8571,
+              "f1": 0.8571
+            },
+            "flow": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.6667,
+              "f1": 0.8
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 98,
+              "fp": 3,
+              "fn": 46,
+              "precision": 0.9703,
+              "recall": 0.6806,
+              "f1": 0.8
+            },
+            "boundary": {
+              "tp": 57,
+              "fp": 3,
+              "fn": 24,
+              "precision": 0.95,
+              "recall": 0.7037,
+              "f1": 0.8085
+            },
+            "flow": {
+              "tp": 41,
+              "fp": 0,
+              "fn": 22,
+              "precision": 1.0,
+              "recall": 0.6508,
+              "f1": 0.7885
+            }
+          }
+        },
+        "CAM02": {
+          "all": {
+            "ALL": {
+              "tp": 97,
+              "fp": 16,
+              "fn": 25,
+              "precision": 0.8584,
+              "recall": 0.7951,
+              "f1": 0.8255
+            },
+            "boundary": {
+              "tp": 40,
+              "fp": 16,
+              "fn": 20,
+              "precision": 0.7143,
+              "recall": 0.6667,
+              "f1": 0.6897
+            },
+            "flow": {
+              "tp": 57,
+              "fp": 0,
+              "fn": 5,
+              "precision": 1.0,
+              "recall": 0.9194,
+              "f1": 0.958
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 9,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.9,
+              "recall": 1.0,
+              "f1": 0.9474
+            },
+            "boundary": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.8,
+              "recall": 1.0,
+              "f1": 0.8889
+            },
+            "flow": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 88,
+              "fp": 15,
+              "fn": 25,
+              "precision": 0.8544,
+              "recall": 0.7788,
+              "f1": 0.8148
+            },
+            "boundary": {
+              "tp": 36,
+              "fp": 15,
+              "fn": 20,
+              "precision": 0.7059,
+              "recall": 0.6429,
+              "f1": 0.6729
+            },
+            "flow": {
+              "tp": 52,
+              "fp": 0,
+              "fn": 5,
+              "precision": 1.0,
+              "recall": 0.9123,
+              "f1": 0.9541
+            }
+          }
+        },
+        "CAM03": {
+          "all": {
+            "ALL": {
+              "tp": 84,
+              "fp": 3,
+              "fn": 26,
+              "precision": 0.9655,
+              "recall": 0.7636,
+              "f1": 0.8528
+            },
+            "boundary": {
+              "tp": 48,
+              "fp": 2,
+              "fn": 18,
+              "precision": 0.96,
+              "recall": 0.7273,
+              "f1": 0.8276
+            },
+            "flow": {
+              "tp": 36,
+              "fp": 1,
+              "fn": 8,
+              "precision": 0.973,
+              "recall": 0.8182,
+              "f1": 0.8889
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 14,
+              "fp": 1,
+              "fn": 4,
+              "precision": 0.9333,
+              "recall": 0.7778,
+              "f1": 0.8485
+            },
+            "boundary": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 2,
+              "precision": 1.0,
+              "recall": 0.8182,
+              "f1": 0.9
+            },
+            "flow": {
+              "tp": 5,
+              "fp": 1,
+              "fn": 2,
+              "precision": 0.8333,
+              "recall": 0.7143,
+              "f1": 0.7692
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 70,
+              "fp": 2,
+              "fn": 22,
+              "precision": 0.9722,
+              "recall": 0.7609,
+              "f1": 0.8537
+            },
+            "boundary": {
+              "tp": 39,
+              "fp": 2,
+              "fn": 16,
+              "precision": 0.9512,
+              "recall": 0.7091,
+              "f1": 0.8125
+            },
+            "flow": {
+              "tp": 31,
+              "fp": 0,
+              "fn": 6,
+              "precision": 1.0,
+              "recall": 0.8378,
+              "f1": 0.9118
+            }
+          }
+        },
+        "CAM04": {
+          "all": {
+            "ALL": {
+              "tp": 57,
+              "fp": 2,
+              "fn": 10,
+              "precision": 0.9661,
+              "recall": 0.8507,
+              "f1": 0.9048
+            },
+            "boundary": {
+              "tp": 31,
+              "fp": 2,
+              "fn": 4,
+              "precision": 0.9394,
+              "recall": 0.8857,
+              "f1": 0.9118
+            },
+            "flow": {
+              "tp": 26,
+              "fp": 0,
+              "fn": 6,
+              "precision": 1.0,
+              "recall": 0.8125,
+              "f1": 0.8966
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "boundary": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "flow": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 54,
+              "fp": 2,
+              "fn": 10,
+              "precision": 0.9643,
+              "recall": 0.8438,
+              "f1": 0.9
+            },
+            "boundary": {
+              "tp": 29,
+              "fp": 2,
+              "fn": 4,
+              "precision": 0.9355,
+              "recall": 0.8788,
+              "f1": 0.9062
+            },
+            "flow": {
+              "tp": 25,
+              "fp": 0,
+              "fn": 6,
+              "precision": 1.0,
+              "recall": 0.8065,
+              "f1": 0.8929
+            }
+          }
+        },
+        "CAM05": {
+          "all": {
+            "ALL": {
+              "tp": 48,
+              "fp": 1,
+              "fn": 17,
+              "precision": 0.9796,
+              "recall": 0.7385,
+              "f1": 0.8421
+            },
+            "boundary": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "flow": {
+              "tp": 47,
+              "fp": 1,
+              "fn": 16,
+              "precision": 0.9792,
+              "recall": 0.746,
+              "f1": 0.8468
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "boundary": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null
+            },
+            "flow": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 45,
+              "fp": 1,
+              "fn": 17,
+              "precision": 0.9783,
+              "recall": 0.7258,
+              "f1": 0.8333
+            },
+            "boundary": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "flow": {
+              "tp": 44,
+              "fp": 1,
+              "fn": 16,
+              "precision": 0.9778,
+              "recall": 0.7333,
+              "f1": 0.8381
+            }
+          }
+        },
+        "CAM06": {
+          "all": {
+            "ALL": {
+              "tp": 38,
+              "fp": 3,
+              "fn": 5,
+              "precision": 0.9268,
+              "recall": 0.8837,
+              "f1": 0.9048
+            },
+            "boundary": {
+              "tp": 8,
+              "fp": 1,
+              "fn": 2,
+              "precision": 0.8889,
+              "recall": 0.8,
+              "f1": 0.8421
+            },
+            "flow": {
+              "tp": 30,
+              "fp": 2,
+              "fn": 3,
+              "precision": 0.9375,
+              "recall": 0.9091,
+              "f1": 0.9231
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.8571,
+              "recall": 0.8571,
+              "f1": 0.8571
+            },
+            "boundary": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "flow": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.8,
+              "recall": 0.8,
+              "f1": 0.8
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 32,
+              "fp": 2,
+              "fn": 4,
+              "precision": 0.9412,
+              "recall": 0.8889,
+              "f1": 0.9143
+            },
+            "boundary": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 2,
+              "precision": 0.8571,
+              "recall": 0.75,
+              "f1": 0.8
+            },
+            "flow": {
+              "tp": 26,
+              "fp": 1,
+              "fn": 2,
+              "precision": 0.963,
+              "recall": 0.9286,
+              "f1": 0.9455
+            }
+          }
+        },
+        "CAM07": {
+          "all": {
+            "ALL": {
+              "tp": 32,
+              "fp": 2,
+              "fn": 28,
+              "precision": 0.9412,
+              "recall": 0.5333,
+              "f1": 0.6809
+            },
+            "boundary": {
+              "tp": 13,
+              "fp": 1,
+              "fn": 2,
+              "precision": 0.9286,
+              "recall": 0.8667,
+              "f1": 0.8966
+            },
+            "flow": {
+              "tp": 19,
+              "fp": 1,
+              "fn": 26,
+              "precision": 0.95,
+              "recall": 0.4222,
+              "f1": 0.5846
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.8,
+              "f1": 0.8889
+            },
+            "boundary": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "flow": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.6667,
+              "f1": 0.8
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 28,
+              "fp": 2,
+              "fn": 27,
+              "precision": 0.9333,
+              "recall": 0.5091,
+              "f1": 0.6588
+            },
+            "boundary": {
+              "tp": 11,
+              "fp": 1,
+              "fn": 2,
+              "precision": 0.9167,
+              "recall": 0.8462,
+              "f1": 0.88
+            },
+            "flow": {
+              "tp": 17,
+              "fp": 1,
+              "fn": 25,
+              "precision": 0.9444,
+              "recall": 0.4048,
+              "f1": 0.5667
+            }
+          }
+        }
+      }
+    },
+    "yolo26n": {
+      "metadata": {
+        "name": "yolo26n",
+        "sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef",
+        "torch": "2.8.0+cu128",
+        "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+        "ultralytics": "8.4.208",
+        "options": {
+          "classes": [
+            0
+          ],
+          "conf": 0.3,
+          "iou": 0.5,
+          "imgsz": 960,
+          "max_det": 300,
+          "device": "0",
+          "quantize": 16,
+          "verbose": false,
+          "rect": true
+        },
+        "end2end": false
+      },
+      "speed": {
+        "16": {
+          "fps": 153.64,
+          "p50_ms": 43.77,
+          "p95_ms": 56.9,
+          "peak_mib": 141.45,
+          "fps_by_round": [
+            151.11,
+            159.09,
+            151.01
+          ]
+        },
+        "32": {
+          "fps": 111.68,
+          "p50_ms": 60.92,
+          "p95_ms": 71.19,
+          "peak_mib": 251.53,
+          "fps_by_round": [
+            115.21,
+            105.54,
+            114.83
+          ]
+        }
+      },
+      "counts": {
+        "ALL": {
+          "all": {
+            "tracked": {
+              "n": 210,
+              "reference": 714,
+              "predicted": 597,
+              "mae": 0.6619,
+              "rmse": 1.2593,
+              "exact": 131,
+              "under": 70,
+              "over": 9
+            },
+            "raw": {
+              "n": 210,
+              "reference": 714,
+              "predicted": 606,
+              "mae": 0.6381,
+              "rmse": 1.2306,
+              "exact": 133,
+              "under": 66,
+              "over": 11
+            },
+            "independent": {
+              "n": 210,
+              "reference": 681,
+              "predicted": 597,
+              "mae": 0.7143,
+              "rmse": 1.2724,
+              "exact": 121,
+              "under": 61,
+              "over": 28
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 95,
+              "reference": 536,
+              "predicted": 428,
+              "mae": 1.2,
+              "rmse": 1.777,
+              "exact": 37,
+              "under": 56,
+              "over": 2
+            },
+            "raw": {
+              "n": 95,
+              "reference": 536,
+              "predicted": 435,
+              "mae": 1.1474,
+              "rmse": 1.7381,
+              "exact": 40,
+              "under": 52,
+              "over": 3
+            },
+            "independent": {
+              "n": 95,
+              "reference": 518,
+              "predicted": 428,
+              "mae": 1.2,
+              "rmse": 1.7351,
+              "exact": 35,
+              "under": 50,
+              "over": 10
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 115,
+              "reference": 178,
+              "predicted": 169,
+              "mae": 0.2174,
+              "rmse": 0.5357,
+              "exact": 94,
+              "under": 14,
+              "over": 7
+            },
+            "raw": {
+              "n": 115,
+              "reference": 178,
+              "predicted": 171,
+              "mae": 0.2174,
+              "rmse": 0.5192,
+              "exact": 93,
+              "under": 14,
+              "over": 8
+            },
+            "independent": {
+              "n": 115,
+              "reference": 163,
+              "predicted": 169,
+              "mae": 0.313,
+              "rmse": 0.6852,
+              "exact": 86,
+              "under": 11,
+              "over": 18
+            }
+          },
+          "dense": {
+            "tracked": {
+              "n": 16,
+              "reference": 173,
+              "predicted": 132,
+              "mae": 2.5625,
+              "rmse": 3.0516,
+              "exact": 1,
+              "under": 15,
+              "over": 0
+            },
+            "raw": {
+              "n": 16,
+              "reference": 173,
+              "predicted": 132,
+              "mae": 2.5625,
+              "rmse": 3.0516,
+              "exact": 1,
+              "under": 15,
+              "over": 0
+            },
+            "independent": {
+              "n": 16,
+              "reference": 165,
+              "predicted": 132,
+              "mae": 2.3125,
+              "rmse": 2.7042,
+              "exact": 1,
+              "under": 13,
+              "over": 2
+            }
+          }
+        },
+        "CAM01": {
+          "all": {
+            "tracked": {
+              "n": 30,
+              "reference": 114,
+              "predicted": 89,
+              "mae": 0.9667,
+              "rmse": 1.5599,
+              "exact": 16,
+              "under": 12,
+              "over": 2
+            },
+            "raw": {
+              "n": 30,
+              "reference": 114,
+              "predicted": 89,
+              "mae": 0.9667,
+              "rmse": 1.5599,
+              "exact": 16,
+              "under": 12,
+              "over": 2
+            },
+            "independent": {
+              "n": 30,
+              "reference": 116,
+              "predicted": 89,
+              "mae": 1.0333,
+              "rmse": 1.6021,
+              "exact": 15,
+              "under": 13,
+              "over": 2
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 13,
+              "reference": 90,
+              "predicted": 64,
+              "mae": 2.0,
+              "rmse": 2.3205,
+              "exact": 2,
+              "under": 11,
+              "over": 0
+            },
+            "raw": {
+              "n": 13,
+              "reference": 90,
+              "predicted": 64,
+              "mae": 2.0,
+              "rmse": 2.3205,
+              "exact": 2,
+              "under": 11,
+              "over": 0
+            },
+            "independent": {
+              "n": 13,
+              "reference": 90,
+              "predicted": 64,
+              "mae": 2.0,
+              "rmse": 2.3205,
+              "exact": 2,
+              "under": 11,
+              "over": 0
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 17,
+              "reference": 24,
+              "predicted": 25,
+              "mae": 0.1765,
+              "rmse": 0.4201,
+              "exact": 14,
+              "under": 1,
+              "over": 2
+            },
+            "raw": {
+              "n": 17,
+              "reference": 24,
+              "predicted": 25,
+              "mae": 0.1765,
+              "rmse": 0.4201,
+              "exact": 14,
+              "under": 1,
+              "over": 2
+            },
+            "independent": {
+              "n": 17,
+              "reference": 26,
+              "predicted": 25,
+              "mae": 0.2941,
+              "rmse": 0.6417,
+              "exact": 13,
+              "under": 2,
+              "over": 2
+            }
+          },
+          "dense": {
+            "tracked": {
+              "n": 1,
+              "reference": 11,
+              "predicted": 7,
+              "mae": 4.0,
+              "rmse": 4.0,
+              "exact": 0,
+              "under": 1,
+              "over": 0
+            },
+            "raw": {
+              "n": 1,
+              "reference": 11,
+              "predicted": 7,
+              "mae": 4.0,
+              "rmse": 4.0,
+              "exact": 0,
+              "under": 1,
+              "over": 0
+            },
+            "independent": {
+              "n": 1,
+              "reference": 10,
+              "predicted": 7,
+              "mae": 3.0,
+              "rmse": 3.0,
+              "exact": 0,
+              "under": 1,
+              "over": 0
+            }
+          }
+        },
+        "CAM02": {
+          "all": {
+            "tracked": {
+              "n": 30,
+              "reference": 92,
+              "predicted": 83,
+              "mae": 0.5,
+              "rmse": 0.9487,
+              "exact": 20,
+              "under": 8,
+              "over": 2
+            },
+            "raw": {
+              "n": 30,
+              "reference": 92,
+              "predicted": 86,
+              "mae": 0.4667,
+              "rmse": 0.8944,
+              "exact": 20,
+              "under": 7,
+              "over": 3
+            },
+            "independent": {
+              "n": 30,
+              "reference": 71,
+              "predicted": 83,
+              "mae": 0.8667,
+              "rmse": 1.1832,
+              "exact": 10,
+              "under": 4,
+              "over": 16
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 13,
+              "reference": 36,
+              "predicted": 31,
+              "mae": 0.3846,
+              "rmse": 0.9199,
+              "exact": 10,
+              "under": 3,
+              "over": 0
+            },
+            "raw": {
+              "n": 13,
+              "reference": 36,
+              "predicted": 32,
+              "mae": 0.3077,
+              "rmse": 0.8771,
+              "exact": 11,
+              "under": 2,
+              "over": 0
+            },
+            "independent": {
+              "n": 13,
+              "reference": 32,
+              "predicted": 31,
+              "mae": 0.6923,
+              "rmse": 1.1435,
+              "exact": 7,
+              "under": 2,
+              "over": 4
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 17,
+              "reference": 56,
+              "predicted": 52,
+              "mae": 0.5882,
+              "rmse": 0.9701,
+              "exact": 10,
+              "under": 5,
+              "over": 2
+            },
+            "raw": {
+              "n": 17,
+              "reference": 56,
+              "predicted": 54,
+              "mae": 0.5882,
+              "rmse": 0.9075,
+              "exact": 9,
+              "under": 5,
+              "over": 3
+            },
+            "independent": {
+              "n": 17,
+              "reference": 39,
+              "predicted": 52,
+              "mae": 1.0,
+              "rmse": 1.2127,
+              "exact": 3,
+              "under": 2,
+              "over": 12
+            }
+          }
+        },
+        "CAM03": {
+          "all": {
+            "tracked": {
+              "n": 30,
+              "reference": 138,
+              "predicted": 114,
+              "mae": 0.8,
+              "rmse": 1.5916,
+              "exact": 16,
+              "under": 14,
+              "over": 0
+            },
+            "raw": {
+              "n": 30,
+              "reference": 138,
+              "predicted": 115,
+              "mae": 0.7667,
+              "rmse": 1.5811,
+              "exact": 17,
+              "under": 13,
+              "over": 0
+            },
+            "independent": {
+              "n": 30,
+              "reference": 132,
+              "predicted": 114,
+              "mae": 0.8,
+              "rmse": 1.4606,
+              "exact": 15,
+              "under": 12,
+              "over": 3
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 13,
+              "reference": 113,
+              "predicted": 92,
+              "mae": 1.6154,
+              "rmse": 2.3697,
+              "exact": 2,
+              "under": 11,
+              "over": 0
+            },
+            "raw": {
+              "n": 13,
+              "reference": 113,
+              "predicted": 93,
+              "mae": 1.5385,
+              "rmse": 2.3534,
+              "exact": 3,
+              "under": 10,
+              "over": 0
+            },
+            "independent": {
+              "n": 13,
+              "reference": 106,
+              "predicted": 92,
+              "mae": 1.5385,
+              "rmse": 2.1122,
+              "exact": 1,
+              "under": 9,
+              "over": 3
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 17,
+              "reference": 25,
+              "predicted": 22,
+              "mae": 0.1765,
+              "rmse": 0.4201,
+              "exact": 14,
+              "under": 3,
+              "over": 0
+            },
+            "raw": {
+              "n": 17,
+              "reference": 25,
+              "predicted": 22,
+              "mae": 0.1765,
+              "rmse": 0.4201,
+              "exact": 14,
+              "under": 3,
+              "over": 0
+            },
+            "independent": {
+              "n": 17,
+              "reference": 26,
+              "predicted": 22,
+              "mae": 0.2353,
+              "rmse": 0.5941,
+              "exact": 14,
+              "under": 3,
+              "over": 0
+            }
+          },
+          "dense": {
+            "tracked": {
+              "n": 7,
+              "reference": 76,
+              "predicted": 61,
+              "mae": 2.1429,
+              "rmse": 3.0472,
+              "exact": 1,
+              "under": 6,
+              "over": 0
+            },
+            "raw": {
+              "n": 7,
+              "reference": 76,
+              "predicted": 61,
+              "mae": 2.1429,
+              "rmse": 3.0472,
+              "exact": 1,
+              "under": 6,
+              "over": 0
+            },
+            "independent": {
+              "n": 7,
+              "reference": 71,
+              "predicted": 61,
+              "mae": 2.0,
+              "rmse": 2.7255,
+              "exact": 1,
+              "under": 4,
+              "over": 2
+            }
+          }
+        },
+        "CAM04": {
+          "all": {
+            "tracked": {
+              "n": 30,
+              "reference": 20,
+              "predicted": 23,
+              "mae": 0.1,
+              "rmse": 0.3162,
+              "exact": 27,
+              "under": 0,
+              "over": 3
+            },
+            "raw": {
+              "n": 30,
+              "reference": 20,
+              "predicted": 23,
+              "mae": 0.1,
+              "rmse": 0.3162,
+              "exact": 27,
+              "under": 0,
+              "over": 3
+            },
+            "independent": {
+              "n": 30,
+              "reference": 19,
+              "predicted": 23,
+              "mae": 0.1333,
+              "rmse": 0.3651,
+              "exact": 26,
+              "under": 0,
+              "over": 4
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 13,
+              "reference": 13,
+              "predicted": 13,
+              "mae": 0.0,
+              "rmse": 0.0,
+              "exact": 13,
+              "under": 0,
+              "over": 0
+            },
+            "raw": {
+              "n": 13,
+              "reference": 13,
+              "predicted": 14,
+              "mae": 0.0769,
+              "rmse": 0.2774,
+              "exact": 12,
+              "under": 0,
+              "over": 1
+            },
+            "independent": {
+              "n": 13,
+              "reference": 12,
+              "predicted": 13,
+              "mae": 0.0769,
+              "rmse": 0.2774,
+              "exact": 12,
+              "under": 0,
+              "over": 1
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 17,
+              "reference": 7,
+              "predicted": 10,
+              "mae": 0.1765,
+              "rmse": 0.4201,
+              "exact": 14,
+              "under": 0,
+              "over": 3
+            },
+            "raw": {
+              "n": 17,
+              "reference": 7,
+              "predicted": 9,
+              "mae": 0.1176,
+              "rmse": 0.343,
+              "exact": 15,
+              "under": 0,
+              "over": 2
+            },
+            "independent": {
+              "n": 17,
+              "reference": 7,
+              "predicted": 10,
+              "mae": 0.1765,
+              "rmse": 0.4201,
+              "exact": 14,
+              "under": 0,
+              "over": 3
+            }
+          }
+        },
+        "CAM05": {
+          "all": {
+            "tracked": {
+              "n": 30,
+              "reference": 87,
+              "predicted": 73,
+              "mae": 0.4667,
+              "rmse": 0.9661,
+              "exact": 21,
+              "under": 9,
+              "over": 0
+            },
+            "raw": {
+              "n": 30,
+              "reference": 87,
+              "predicted": 73,
+              "mae": 0.4667,
+              "rmse": 0.9661,
+              "exact": 21,
+              "under": 9,
+              "over": 0
+            },
+            "independent": {
+              "n": 30,
+              "reference": 87,
+              "predicted": 73,
+              "mae": 0.5333,
+              "rmse": 1.1255,
+              "exact": 21,
+              "under": 8,
+              "over": 1
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 14,
+              "reference": 77,
+              "predicted": 63,
+              "mae": 1.0,
+              "rmse": 1.4142,
+              "exact": 5,
+              "under": 9,
+              "over": 0
+            },
+            "raw": {
+              "n": 14,
+              "reference": 77,
+              "predicted": 63,
+              "mae": 1.0,
+              "rmse": 1.4142,
+              "exact": 5,
+              "under": 9,
+              "over": 0
+            },
+            "independent": {
+              "n": 14,
+              "reference": 78,
+              "predicted": 63,
+              "mae": 1.0714,
+              "rmse": 1.6257,
+              "exact": 6,
+              "under": 8,
+              "over": 0
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 16,
+              "reference": 10,
+              "predicted": 10,
+              "mae": 0.0,
+              "rmse": 0.0,
+              "exact": 16,
+              "under": 0,
+              "over": 0
+            },
+            "raw": {
+              "n": 16,
+              "reference": 10,
+              "predicted": 10,
+              "mae": 0.0,
+              "rmse": 0.0,
+              "exact": 16,
+              "under": 0,
+              "over": 0
+            },
+            "independent": {
+              "n": 16,
+              "reference": 9,
+              "predicted": 10,
+              "mae": 0.0625,
+              "rmse": 0.25,
+              "exact": 15,
+              "under": 0,
+              "over": 1
+            }
+          }
+        },
+        "CAM06": {
+          "all": {
+            "tracked": {
+              "n": 30,
+              "reference": 146,
+              "predicted": 122,
+              "mae": 1.0,
+              "rmse": 1.6125,
+              "exact": 16,
+              "under": 12,
+              "over": 2
+            },
+            "raw": {
+              "n": 30,
+              "reference": 146,
+              "predicted": 124,
+              "mae": 1.0,
+              "rmse": 1.5706,
+              "exact": 15,
+              "under": 12,
+              "over": 3
+            },
+            "independent": {
+              "n": 30,
+              "reference": 139,
+              "predicted": 122,
+              "mae": 0.8333,
+              "rmse": 1.472,
+              "exact": 19,
+              "under": 9,
+              "over": 2
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 14,
+              "reference": 106,
+              "predicted": 84,
+              "mae": 2.0,
+              "rmse": 2.3299,
+              "exact": 2,
+              "under": 10,
+              "over": 2
+            },
+            "raw": {
+              "n": 14,
+              "reference": 106,
+              "predicted": 85,
+              "mae": 1.9286,
+              "rmse": 2.252,
+              "exact": 2,
+              "under": 10,
+              "over": 2
+            },
+            "independent": {
+              "n": 14,
+              "reference": 100,
+              "predicted": 84,
+              "mae": 1.7143,
+              "rmse": 2.1381,
+              "exact": 4,
+              "under": 8,
+              "over": 2
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 16,
+              "reference": 40,
+              "predicted": 38,
+              "mae": 0.125,
+              "rmse": 0.3536,
+              "exact": 14,
+              "under": 2,
+              "over": 0
+            },
+            "raw": {
+              "n": 16,
+              "reference": 40,
+              "predicted": 39,
+              "mae": 0.1875,
+              "rmse": 0.433,
+              "exact": 13,
+              "under": 2,
+              "over": 1
+            },
+            "independent": {
+              "n": 16,
+              "reference": 39,
+              "predicted": 38,
+              "mae": 0.0625,
+              "rmse": 0.25,
+              "exact": 15,
+              "under": 1,
+              "over": 0
+            }
+          },
+          "dense": {
+            "tracked": {
+              "n": 5,
+              "reference": 55,
+              "predicted": 40,
+              "mae": 3.0,
+              "rmse": 3.1305,
+              "exact": 0,
+              "under": 5,
+              "over": 0
+            },
+            "raw": {
+              "n": 5,
+              "reference": 55,
+              "predicted": 40,
+              "mae": 3.0,
+              "rmse": 3.1305,
+              "exact": 0,
+              "under": 5,
+              "over": 0
+            },
+            "independent": {
+              "n": 5,
+              "reference": 53,
+              "predicted": 40,
+              "mae": 2.6,
+              "rmse": 2.7203,
+              "exact": 0,
+              "under": 5,
+              "over": 0
+            }
+          }
+        },
+        "CAM07": {
+          "all": {
+            "tracked": {
+              "n": 30,
+              "reference": 117,
+              "predicted": 93,
+              "mae": 0.8,
+              "rmse": 1.2649,
+              "exact": 15,
+              "under": 15,
+              "over": 0
+            },
+            "raw": {
+              "n": 30,
+              "reference": 117,
+              "predicted": 96,
+              "mae": 0.7,
+              "rmse": 1.169,
+              "exact": 17,
+              "under": 13,
+              "over": 0
+            },
+            "independent": {
+              "n": 30,
+              "reference": 117,
+              "predicted": 93,
+              "mae": 0.8,
+              "rmse": 1.291,
+              "exact": 15,
+              "under": 15,
+              "over": 0
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 15,
+              "reference": 101,
+              "predicted": 81,
+              "mae": 1.3333,
+              "rmse": 1.6733,
+              "exact": 3,
+              "under": 12,
+              "over": 0
+            },
+            "raw": {
+              "n": 15,
+              "reference": 101,
+              "predicted": 84,
+              "mae": 1.1333,
+              "rmse": 1.5275,
+              "exact": 5,
+              "under": 10,
+              "over": 0
+            },
+            "independent": {
+              "n": 15,
+              "reference": 100,
+              "predicted": 81,
+              "mae": 1.2667,
+              "rmse": 1.6125,
+              "exact": 3,
+              "under": 12,
+              "over": 0
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 15,
+              "reference": 16,
+              "predicted": 12,
+              "mae": 0.2667,
+              "rmse": 0.6325,
+              "exact": 12,
+              "under": 3,
+              "over": 0
+            },
+            "raw": {
+              "n": 15,
+              "reference": 16,
+              "predicted": 12,
+              "mae": 0.2667,
+              "rmse": 0.6325,
+              "exact": 12,
+              "under": 3,
+              "over": 0
+            },
+            "independent": {
+              "n": 15,
+              "reference": 17,
+              "predicted": 12,
+              "mae": 0.3333,
+              "rmse": 0.8563,
+              "exact": 12,
+              "under": 3,
+              "over": 0
+            }
+          },
+          "dense": {
+            "tracked": {
+              "n": 3,
+              "reference": 31,
+              "predicted": 24,
+              "mae": 2.3333,
+              "rmse": 2.5166,
+              "exact": 0,
+              "under": 3,
+              "over": 0
+            },
+            "raw": {
+              "n": 3,
+              "reference": 31,
+              "predicted": 24,
+              "mae": 2.3333,
+              "rmse": 2.5166,
+              "exact": 0,
+              "under": 3,
+              "over": 0
+            },
+            "independent": {
+              "n": 3,
+              "reference": 31,
+              "predicted": 24,
+              "mae": 2.3333,
+              "rmse": 2.5166,
+              "exact": 0,
+              "under": 3,
+              "over": 0
+            }
+          }
+        }
+      },
+      "crossings": {
+        "ALL": {
+          "all": {
+            "ALL": {
+              "tp": 444,
+              "fp": 35,
+              "fn": 177,
+              "precision": 0.9269,
+              "recall": 0.715,
+              "f1": 0.8073
+            },
+            "boundary": {
+              "tp": 194,
+              "fp": 29,
+              "fn": 82,
+              "precision": 0.87,
+              "recall": 0.7029,
+              "f1": 0.7776
+            },
+            "flow": {
+              "tp": 250,
+              "fp": 6,
+              "fn": 95,
+              "precision": 0.9766,
+              "recall": 0.7246,
+              "f1": 0.8319
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 49,
+              "fp": 2,
+              "fn": 6,
+              "precision": 0.9608,
+              "recall": 0.8909,
+              "f1": 0.9245
+            },
+            "boundary": {
+              "tp": 25,
+              "fp": 1,
+              "fn": 3,
+              "precision": 0.9615,
+              "recall": 0.8929,
+              "f1": 0.9259
+            },
+            "flow": {
+              "tp": 24,
+              "fp": 1,
+              "fn": 3,
+              "precision": 0.96,
+              "recall": 0.8889,
+              "f1": 0.9231
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 395,
+              "fp": 33,
+              "fn": 171,
+              "precision": 0.9229,
+              "recall": 0.6979,
+              "f1": 0.7948
+            },
+            "boundary": {
+              "tp": 169,
+              "fp": 28,
+              "fn": 79,
+              "precision": 0.8579,
+              "recall": 0.6815,
+              "f1": 0.7596
+            },
+            "flow": {
+              "tp": 226,
+              "fp": 5,
+              "fn": 92,
+              "precision": 0.9784,
+              "recall": 0.7107,
+              "f1": 0.8233
+            }
+          }
+        },
+        "CAM01": {
+          "all": {
+            "ALL": {
+              "tp": 95,
+              "fp": 4,
+              "fn": 59,
+              "precision": 0.9596,
+              "recall": 0.6169,
+              "f1": 0.751
+            },
+            "boundary": {
+              "tp": 56,
+              "fp": 4,
+              "fn": 32,
+              "precision": 0.9333,
+              "recall": 0.6364,
+              "f1": 0.7568
+            },
+            "flow": {
+              "tp": 39,
+              "fp": 0,
+              "fn": 27,
+              "precision": 1.0,
+              "recall": 0.5909,
+              "f1": 0.7429
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 2,
+              "precision": 1.0,
+              "recall": 0.8,
+              "f1": 0.8889
+            },
+            "boundary": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.8571,
+              "f1": 0.9231
+            },
+            "flow": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.6667,
+              "f1": 0.8
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 87,
+              "fp": 4,
+              "fn": 57,
+              "precision": 0.956,
+              "recall": 0.6042,
+              "f1": 0.7404
+            },
+            "boundary": {
+              "tp": 50,
+              "fp": 4,
+              "fn": 31,
+              "precision": 0.9259,
+              "recall": 0.6173,
+              "f1": 0.7407
+            },
+            "flow": {
+              "tp": 37,
+              "fp": 0,
+              "fn": 26,
+              "precision": 1.0,
+              "recall": 0.5873,
+              "f1": 0.74
+            }
+          }
+        },
+        "CAM02": {
+          "all": {
+            "ALL": {
+              "tp": 95,
+              "fp": 17,
+              "fn": 27,
+              "precision": 0.8482,
+              "recall": 0.7787,
+              "f1": 0.812
+            },
+            "boundary": {
+              "tp": 37,
+              "fp": 16,
+              "fn": 23,
+              "precision": 0.6981,
+              "recall": 0.6167,
+              "f1": 0.6549
+            },
+            "flow": {
+              "tp": 58,
+              "fp": 1,
+              "fn": 4,
+              "precision": 0.9831,
+              "recall": 0.9355,
+              "f1": 0.9587
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 9,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.9,
+              "recall": 1.0,
+              "f1": 0.9474
+            },
+            "boundary": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.8,
+              "recall": 1.0,
+              "f1": 0.8889
+            },
+            "flow": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 86,
+              "fp": 16,
+              "fn": 27,
+              "precision": 0.8431,
+              "recall": 0.7611,
+              "f1": 0.8
+            },
+            "boundary": {
+              "tp": 33,
+              "fp": 15,
+              "fn": 23,
+              "precision": 0.6875,
+              "recall": 0.5893,
+              "f1": 0.6346
+            },
+            "flow": {
+              "tp": 53,
+              "fp": 1,
+              "fn": 4,
+              "precision": 0.9815,
+              "recall": 0.9298,
+              "f1": 0.955
+            }
+          }
+        },
+        "CAM03": {
+          "all": {
+            "ALL": {
+              "tp": 80,
+              "fp": 5,
+              "fn": 30,
+              "precision": 0.9412,
+              "recall": 0.7273,
+              "f1": 0.8205
+            },
+            "boundary": {
+              "tp": 47,
+              "fp": 4,
+              "fn": 19,
+              "precision": 0.9216,
+              "recall": 0.7121,
+              "f1": 0.8034
+            },
+            "flow": {
+              "tp": 33,
+              "fp": 1,
+              "fn": 11,
+              "precision": 0.9706,
+              "recall": 0.75,
+              "f1": 0.8462
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 15,
+              "fp": 1,
+              "fn": 3,
+              "precision": 0.9375,
+              "recall": 0.8333,
+              "f1": 0.8824
+            },
+            "boundary": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 2,
+              "precision": 1.0,
+              "recall": 0.8182,
+              "f1": 0.9
+            },
+            "flow": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.8571,
+              "recall": 0.8571,
+              "f1": 0.8571
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 65,
+              "fp": 4,
+              "fn": 27,
+              "precision": 0.942,
+              "recall": 0.7065,
+              "f1": 0.8075
+            },
+            "boundary": {
+              "tp": 38,
+              "fp": 4,
+              "fn": 17,
+              "precision": 0.9048,
+              "recall": 0.6909,
+              "f1": 0.7835
+            },
+            "flow": {
+              "tp": 27,
+              "fp": 0,
+              "fn": 10,
+              "precision": 1.0,
+              "recall": 0.7297,
+              "f1": 0.8438
+            }
+          }
+        },
+        "CAM04": {
+          "all": {
+            "ALL": {
+              "tp": 57,
+              "fp": 3,
+              "fn": 10,
+              "precision": 0.95,
+              "recall": 0.8507,
+              "f1": 0.8976
+            },
+            "boundary": {
+              "tp": 30,
+              "fp": 3,
+              "fn": 5,
+              "precision": 0.9091,
+              "recall": 0.8571,
+              "f1": 0.8824
+            },
+            "flow": {
+              "tp": 27,
+              "fp": 0,
+              "fn": 5,
+              "precision": 1.0,
+              "recall": 0.8438,
+              "f1": 0.9153
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "boundary": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "flow": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 54,
+              "fp": 3,
+              "fn": 10,
+              "precision": 0.9474,
+              "recall": 0.8438,
+              "f1": 0.8926
+            },
+            "boundary": {
+              "tp": 28,
+              "fp": 3,
+              "fn": 5,
+              "precision": 0.9032,
+              "recall": 0.8485,
+              "f1": 0.875
+            },
+            "flow": {
+              "tp": 26,
+              "fp": 0,
+              "fn": 5,
+              "precision": 1.0,
+              "recall": 0.8387,
+              "f1": 0.9123
+            }
+          }
+        },
+        "CAM05": {
+          "all": {
+            "ALL": {
+              "tp": 50,
+              "fp": 1,
+              "fn": 15,
+              "precision": 0.9804,
+              "recall": 0.7692,
+              "f1": 0.8621
+            },
+            "boundary": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "flow": {
+              "tp": 48,
+              "fp": 1,
+              "fn": 15,
+              "precision": 0.9796,
+              "recall": 0.7619,
+              "f1": 0.8571
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "boundary": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null
+            },
+            "flow": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 47,
+              "fp": 1,
+              "fn": 15,
+              "precision": 0.9792,
+              "recall": 0.7581,
+              "f1": 0.8545
+            },
+            "boundary": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "flow": {
+              "tp": 45,
+              "fp": 1,
+              "fn": 15,
+              "precision": 0.9783,
+              "recall": 0.75,
+              "f1": 0.8491
+            }
+          }
+        },
+        "CAM06": {
+          "all": {
+            "ALL": {
+              "tp": 40,
+              "fp": 3,
+              "fn": 3,
+              "precision": 0.9302,
+              "recall": 0.9302,
+              "f1": 0.9302
+            },
+            "boundary": {
+              "tp": 9,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.9,
+              "recall": 0.9,
+              "f1": 0.9
+            },
+            "flow": {
+              "tp": 31,
+              "fp": 2,
+              "fn": 2,
+              "precision": 0.9394,
+              "recall": 0.9394,
+              "f1": 0.9394
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "boundary": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "flow": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 33,
+              "fp": 3,
+              "fn": 3,
+              "precision": 0.9167,
+              "recall": 0.9167,
+              "f1": 0.9167
+            },
+            "boundary": {
+              "tp": 7,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.875,
+              "recall": 0.875,
+              "f1": 0.875
+            },
+            "flow": {
+              "tp": 26,
+              "fp": 2,
+              "fn": 2,
+              "precision": 0.9286,
+              "recall": 0.9286,
+              "f1": 0.9286
+            }
+          }
+        },
+        "CAM07": {
+          "all": {
+            "ALL": {
+              "tp": 27,
+              "fp": 2,
+              "fn": 33,
+              "precision": 0.931,
+              "recall": 0.45,
+              "f1": 0.6067
+            },
+            "boundary": {
+              "tp": 13,
+              "fp": 1,
+              "fn": 2,
+              "precision": 0.9286,
+              "recall": 0.8667,
+              "f1": 0.8966
+            },
+            "flow": {
+              "tp": 14,
+              "fp": 1,
+              "fn": 31,
+              "precision": 0.9333,
+              "recall": 0.3111,
+              "f1": 0.4667
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.8,
+              "f1": 0.8889
+            },
+            "boundary": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "flow": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.6667,
+              "f1": 0.8
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 23,
+              "fp": 2,
+              "fn": 32,
+              "precision": 0.92,
+              "recall": 0.4182,
+              "f1": 0.575
+            },
+            "boundary": {
+              "tp": 11,
+              "fp": 1,
+              "fn": 2,
+              "precision": 0.9167,
+              "recall": 0.8462,
+              "f1": 0.88
+            },
+            "flow": {
+              "tp": 12,
+              "fp": 1,
+              "fn": 30,
+              "precision": 0.9231,
+              "recall": 0.2857,
+              "f1": 0.4364
+            }
+          }
+        }
+      }
+    },
+    "yolo26n_v7": {
+      "metadata": {
+        "name": "yolo26n_v7",
+        "sha256": "b79d84087d25b7712ca02116838a579ae120734612e07baf1ba9598f85b101bf",
+        "torch": "2.8.0+cu128",
+        "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+        "ultralytics": "8.4.208",
+        "options": {
+          "classes": [
+            0
+          ],
+          "conf": 0.3,
+          "iou": 0.5,
+          "imgsz": 960,
+          "max_det": 300,
+          "device": "0",
+          "quantize": 16,
+          "verbose": false,
+          "rect": true
+        },
+        "end2end": false
+      },
+      "speed": {
+        "16": {
+          "fps": 155.63,
+          "p50_ms": 42.98,
+          "p95_ms": 58.58,
+          "peak_mib": 141.42,
+          "fps_by_round": [
+            163.0,
+            149.23,
+            155.27
+          ]
+        },
+        "32": {
+          "fps": 114.33,
+          "p50_ms": 59.45,
+          "p95_ms": 70.36,
+          "peak_mib": 251.52,
+          "fps_by_round": [
+            117.72,
+            111.79,
+            113.66
+          ]
+        }
+      },
+      "counts": {
+        "ALL": {
+          "all": {
+            "tracked": {
+              "n": 210,
+              "reference": 714,
+              "predicted": 651,
+              "mae": 0.4619,
+              "rmse": 0.9076,
+              "exact": 143,
+              "under": 53,
+              "over": 14
+            },
+            "raw": {
+              "n": 210,
+              "reference": 714,
+              "predicted": 659,
+              "mae": 0.4429,
+              "rmse": 0.8756,
+              "exact": 145,
+              "under": 50,
+              "over": 15
+            },
+            "independent": {
+              "n": 210,
+              "reference": 681,
+              "predicted": 651,
+              "mae": 0.5619,
+              "rmse": 0.9808,
+              "exact": 125,
+              "under": 49,
+              "over": 36
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 95,
+              "reference": 536,
+              "predicted": 475,
+              "mae": 0.8105,
+              "rmse": 1.2524,
+              "exact": 46,
+              "under": 43,
+              "over": 6
+            },
+            "raw": {
+              "n": 95,
+              "reference": 536,
+              "predicted": 482,
+              "mae": 0.7789,
+              "rmse": 1.1965,
+              "exact": 46,
+              "under": 41,
+              "over": 8
+            },
+            "independent": {
+              "n": 95,
+              "reference": 518,
+              "predicted": 475,
+              "mae": 0.8947,
+              "rmse": 1.2855,
+              "exact": 38,
+              "under": 41,
+              "over": 16
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 115,
+              "reference": 178,
+              "predicted": 176,
+              "mae": 0.1739,
+              "rmse": 0.4568,
+              "exact": 97,
+              "under": 10,
+              "over": 8
+            },
+            "raw": {
+              "n": 115,
+              "reference": 178,
+              "predicted": 177,
+              "mae": 0.1652,
+              "rmse": 0.4663,
+              "exact": 99,
+              "under": 9,
+              "over": 7
+            },
+            "independent": {
+              "n": 115,
+              "reference": 163,
+              "predicted": 176,
+              "mae": 0.287,
+              "rmse": 0.6255,
+              "exact": 87,
+              "under": 8,
+              "over": 20
+            }
+          },
+          "dense": {
+            "tracked": {
+              "n": 16,
+              "reference": 173,
+              "predicted": 144,
+              "mae": 1.8125,
+              "rmse": 2.0463,
+              "exact": 1,
+              "under": 15,
+              "over": 0
+            },
+            "raw": {
+              "n": 16,
+              "reference": 173,
+              "predicted": 146,
+              "mae": 1.6875,
+              "rmse": 1.9843,
+              "exact": 2,
+              "under": 14,
+              "over": 0
+            },
+            "independent": {
+              "n": 16,
+              "reference": 165,
+              "predicted": 144,
+              "mae": 1.5625,
+              "rmse": 1.7854,
+              "exact": 2,
+              "under": 12,
+              "over": 2
+            }
+          }
+        },
+        "CAM01": {
+          "all": {
+            "tracked": {
+              "n": 30,
+              "reference": 114,
+              "predicted": 104,
+              "mae": 0.5333,
+              "rmse": 1.1255,
+              "exact": 21,
+              "under": 7,
+              "over": 2
+            },
+            "raw": {
+              "n": 30,
+              "reference": 114,
+              "predicted": 106,
+              "mae": 0.5333,
+              "rmse": 1.0646,
+              "exact": 20,
+              "under": 7,
+              "over": 3
+            },
+            "independent": {
+              "n": 30,
+              "reference": 116,
+              "predicted": 104,
+              "mae": 0.6,
+              "rmse": 1.0646,
+              "exact": 18,
+              "under": 10,
+              "over": 2
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 13,
+              "reference": 90,
+              "predicted": 77,
+              "mae": 1.0,
+              "rmse": 1.5933,
+              "exact": 6,
+              "under": 7,
+              "over": 0
+            },
+            "raw": {
+              "n": 13,
+              "reference": 90,
+              "predicted": 79,
+              "mae": 1.0,
+              "rmse": 1.4936,
+              "exact": 5,
+              "under": 7,
+              "over": 1
+            },
+            "independent": {
+              "n": 13,
+              "reference": 90,
+              "predicted": 77,
+              "mae": 1.0,
+              "rmse": 1.4412,
+              "exact": 5,
+              "under": 8,
+              "over": 0
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 17,
+              "reference": 24,
+              "predicted": 27,
+              "mae": 0.1765,
+              "rmse": 0.5423,
+              "exact": 15,
+              "under": 0,
+              "over": 2
+            },
+            "raw": {
+              "n": 17,
+              "reference": 24,
+              "predicted": 27,
+              "mae": 0.1765,
+              "rmse": 0.5423,
+              "exact": 15,
+              "under": 0,
+              "over": 2
+            },
+            "independent": {
+              "n": 17,
+              "reference": 26,
+              "predicted": 27,
+              "mae": 0.2941,
+              "rmse": 0.6417,
+              "exact": 13,
+              "under": 2,
+              "over": 2
+            }
+          },
+          "dense": {
+            "tracked": {
+              "n": 1,
+              "reference": 11,
+              "predicted": 7,
+              "mae": 4.0,
+              "rmse": 4.0,
+              "exact": 0,
+              "under": 1,
+              "over": 0
+            },
+            "raw": {
+              "n": 1,
+              "reference": 11,
+              "predicted": 7,
+              "mae": 4.0,
+              "rmse": 4.0,
+              "exact": 0,
+              "under": 1,
+              "over": 0
+            },
+            "independent": {
+              "n": 1,
+              "reference": 10,
+              "predicted": 7,
+              "mae": 3.0,
+              "rmse": 3.0,
+              "exact": 0,
+              "under": 1,
+              "over": 0
+            }
+          }
+        },
+        "CAM02": {
+          "all": {
+            "tracked": {
+              "n": 30,
+              "reference": 92,
+              "predicted": 88,
+              "mae": 0.2667,
+              "rmse": 0.5774,
+              "exact": 23,
+              "under": 5,
+              "over": 2
+            },
+            "raw": {
+              "n": 30,
+              "reference": 92,
+              "predicted": 90,
+              "mae": 0.2667,
+              "rmse": 0.5164,
+              "exact": 22,
+              "under": 5,
+              "over": 3
+            },
+            "independent": {
+              "n": 30,
+              "reference": 71,
+              "predicted": 88,
+              "mae": 0.7667,
+              "rmse": 0.9832,
+              "exact": 10,
+              "under": 2,
+              "over": 18
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 13,
+              "reference": 36,
+              "predicted": 34,
+              "mae": 0.1538,
+              "rmse": 0.5547,
+              "exact": 12,
+              "under": 1,
+              "over": 0
+            },
+            "raw": {
+              "n": 13,
+              "reference": 36,
+              "predicted": 36,
+              "mae": 0.1538,
+              "rmse": 0.3922,
+              "exact": 11,
+              "under": 1,
+              "over": 1
+            },
+            "independent": {
+              "n": 13,
+              "reference": 32,
+              "predicted": 34,
+              "mae": 0.6154,
+              "rmse": 0.8771,
+              "exact": 6,
+              "under": 2,
+              "over": 5
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 17,
+              "reference": 56,
+              "predicted": 54,
+              "mae": 0.3529,
+              "rmse": 0.5941,
+              "exact": 11,
+              "under": 4,
+              "over": 2
+            },
+            "raw": {
+              "n": 17,
+              "reference": 56,
+              "predicted": 54,
+              "mae": 0.3529,
+              "rmse": 0.5941,
+              "exact": 11,
+              "under": 4,
+              "over": 2
+            },
+            "independent": {
+              "n": 17,
+              "reference": 39,
+              "predicted": 54,
+              "mae": 0.8824,
+              "rmse": 1.0572,
+              "exact": 4,
+              "under": 0,
+              "over": 13
+            }
+          }
+        },
+        "CAM03": {
+          "all": {
+            "tracked": {
+              "n": 30,
+              "reference": 138,
+              "predicted": 123,
+              "mae": 0.5,
+              "rmse": 1.0165,
+              "exact": 21,
+              "under": 9,
+              "over": 0
+            },
+            "raw": {
+              "n": 30,
+              "reference": 138,
+              "predicted": 122,
+              "mae": 0.5333,
+              "rmse": 1.0328,
+              "exact": 20,
+              "under": 10,
+              "over": 0
+            },
+            "independent": {
+              "n": 30,
+              "reference": 132,
+              "predicted": 123,
+              "mae": 0.5,
+              "rmse": 0.9129,
+              "exact": 19,
+              "under": 8,
+              "over": 3
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 13,
+              "reference": 113,
+              "predicted": 98,
+              "mae": 1.1538,
+              "rmse": 1.5442,
+              "exact": 4,
+              "under": 9,
+              "over": 0
+            },
+            "raw": {
+              "n": 13,
+              "reference": 113,
+              "predicted": 97,
+              "mae": 1.2308,
+              "rmse": 1.5689,
+              "exact": 3,
+              "under": 10,
+              "over": 0
+            },
+            "independent": {
+              "n": 13,
+              "reference": 106,
+              "predicted": 98,
+              "mae": 1.0769,
+              "rmse": 1.3587,
+              "exact": 3,
+              "under": 7,
+              "over": 3
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 17,
+              "reference": 25,
+              "predicted": 25,
+              "mae": 0.0,
+              "rmse": 0.0,
+              "exact": 17,
+              "under": 0,
+              "over": 0
+            },
+            "raw": {
+              "n": 17,
+              "reference": 25,
+              "predicted": 25,
+              "mae": 0.0,
+              "rmse": 0.0,
+              "exact": 17,
+              "under": 0,
+              "over": 0
+            },
+            "independent": {
+              "n": 17,
+              "reference": 26,
+              "predicted": 25,
+              "mae": 0.0588,
+              "rmse": 0.2425,
+              "exact": 16,
+              "under": 1,
+              "over": 0
+            }
+          },
+          "dense": {
+            "tracked": {
+              "n": 7,
+              "reference": 76,
+              "predicted": 65,
+              "mae": 1.5714,
+              "rmse": 1.8898,
+              "exact": 1,
+              "under": 6,
+              "over": 0
+            },
+            "raw": {
+              "n": 7,
+              "reference": 76,
+              "predicted": 65,
+              "mae": 1.5714,
+              "rmse": 1.8898,
+              "exact": 1,
+              "under": 6,
+              "over": 0
+            },
+            "independent": {
+              "n": 7,
+              "reference": 71,
+              "predicted": 65,
+              "mae": 1.4286,
+              "rmse": 1.6903,
+              "exact": 1,
+              "under": 4,
+              "over": 2
+            }
+          }
+        },
+        "CAM04": {
+          "all": {
+            "tracked": {
+              "n": 30,
+              "reference": 20,
+              "predicted": 24,
+              "mae": 0.1333,
+              "rmse": 0.4472,
+              "exact": 27,
+              "under": 0,
+              "over": 3
+            },
+            "raw": {
+              "n": 30,
+              "reference": 20,
+              "predicted": 25,
+              "mae": 0.1667,
+              "rmse": 0.5477,
+              "exact": 27,
+              "under": 0,
+              "over": 3
+            },
+            "independent": {
+              "n": 30,
+              "reference": 19,
+              "predicted": 24,
+              "mae": 0.1667,
+              "rmse": 0.483,
+              "exact": 26,
+              "under": 0,
+              "over": 4
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 13,
+              "reference": 13,
+              "predicted": 15,
+              "mae": 0.1538,
+              "rmse": 0.5547,
+              "exact": 12,
+              "under": 0,
+              "over": 1
+            },
+            "raw": {
+              "n": 13,
+              "reference": 13,
+              "predicted": 15,
+              "mae": 0.1538,
+              "rmse": 0.5547,
+              "exact": 12,
+              "under": 0,
+              "over": 1
+            },
+            "independent": {
+              "n": 13,
+              "reference": 12,
+              "predicted": 15,
+              "mae": 0.2308,
+              "rmse": 0.6202,
+              "exact": 11,
+              "under": 0,
+              "over": 2
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 17,
+              "reference": 7,
+              "predicted": 9,
+              "mae": 0.1176,
+              "rmse": 0.343,
+              "exact": 15,
+              "under": 0,
+              "over": 2
+            },
+            "raw": {
+              "n": 17,
+              "reference": 7,
+              "predicted": 10,
+              "mae": 0.1765,
+              "rmse": 0.5423,
+              "exact": 15,
+              "under": 0,
+              "over": 2
+            },
+            "independent": {
+              "n": 17,
+              "reference": 7,
+              "predicted": 9,
+              "mae": 0.1176,
+              "rmse": 0.343,
+              "exact": 15,
+              "under": 0,
+              "over": 2
+            }
+          }
+        },
+        "CAM05": {
+          "all": {
+            "tracked": {
+              "n": 30,
+              "reference": 87,
+              "predicted": 77,
+              "mae": 0.4667,
+              "rmse": 1.0,
+              "exact": 22,
+              "under": 6,
+              "over": 2
+            },
+            "raw": {
+              "n": 30,
+              "reference": 87,
+              "predicted": 77,
+              "mae": 0.4,
+              "rmse": 0.8944,
+              "exact": 23,
+              "under": 6,
+              "over": 1
+            },
+            "independent": {
+              "n": 30,
+              "reference": 87,
+              "predicted": 77,
+              "mae": 0.5333,
+              "rmse": 1.1255,
+              "exact": 21,
+              "under": 6,
+              "over": 3
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 14,
+              "reference": 77,
+              "predicted": 66,
+              "mae": 0.9286,
+              "rmse": 1.4392,
+              "exact": 7,
+              "under": 6,
+              "over": 1
+            },
+            "raw": {
+              "n": 14,
+              "reference": 77,
+              "predicted": 67,
+              "mae": 0.8571,
+              "rmse": 1.3093,
+              "exact": 7,
+              "under": 6,
+              "over": 1
+            },
+            "independent": {
+              "n": 14,
+              "reference": 78,
+              "predicted": 66,
+              "mae": 1.0,
+              "rmse": 1.6036,
+              "exact": 7,
+              "under": 6,
+              "over": 1
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 16,
+              "reference": 10,
+              "predicted": 11,
+              "mae": 0.0625,
+              "rmse": 0.25,
+              "exact": 15,
+              "under": 0,
+              "over": 1
+            },
+            "raw": {
+              "n": 16,
+              "reference": 10,
+              "predicted": 10,
+              "mae": 0.0,
+              "rmse": 0.0,
+              "exact": 16,
+              "under": 0,
+              "over": 0
+            },
+            "independent": {
+              "n": 16,
+              "reference": 9,
+              "predicted": 11,
+              "mae": 0.125,
+              "rmse": 0.3536,
+              "exact": 14,
+              "under": 0,
+              "over": 2
+            }
+          }
+        },
+        "CAM06": {
+          "all": {
+            "tracked": {
+              "n": 30,
+              "reference": 146,
+              "predicted": 136,
+              "mae": 0.7333,
+              "rmse": 1.0646,
+              "exact": 14,
+              "under": 11,
+              "over": 5
+            },
+            "raw": {
+              "n": 30,
+              "reference": 146,
+              "predicted": 137,
+              "mae": 0.7,
+              "rmse": 1.0488,
+              "exact": 15,
+              "under": 10,
+              "over": 5
+            },
+            "independent": {
+              "n": 30,
+              "reference": 139,
+              "predicted": 136,
+              "mae": 0.7667,
+              "rmse": 1.169,
+              "exact": 15,
+              "under": 9,
+              "over": 6
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 14,
+              "reference": 106,
+              "predicted": 98,
+              "mae": 1.2857,
+              "rmse": 1.4639,
+              "exact": 2,
+              "under": 8,
+              "over": 4
+            },
+            "raw": {
+              "n": 14,
+              "reference": 106,
+              "predicted": 98,
+              "mae": 1.2857,
+              "rmse": 1.4639,
+              "exact": 2,
+              "under": 8,
+              "over": 4
+            },
+            "independent": {
+              "n": 14,
+              "reference": 100,
+              "predicted": 98,
+              "mae": 1.4286,
+              "rmse": 1.6475,
+              "exact": 2,
+              "under": 7,
+              "over": 5
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 16,
+              "reference": 40,
+              "predicted": 38,
+              "mae": 0.25,
+              "rmse": 0.5,
+              "exact": 12,
+              "under": 3,
+              "over": 1
+            },
+            "raw": {
+              "n": 16,
+              "reference": 40,
+              "predicted": 39,
+              "mae": 0.1875,
+              "rmse": 0.433,
+              "exact": 13,
+              "under": 2,
+              "over": 1
+            },
+            "independent": {
+              "n": 16,
+              "reference": 39,
+              "predicted": 38,
+              "mae": 0.1875,
+              "rmse": 0.433,
+              "exact": 13,
+              "under": 2,
+              "over": 1
+            }
+          },
+          "dense": {
+            "tracked": {
+              "n": 5,
+              "reference": 55,
+              "predicted": 45,
+              "mae": 2.0,
+              "rmse": 2.0,
+              "exact": 0,
+              "under": 5,
+              "over": 0
+            },
+            "raw": {
+              "n": 5,
+              "reference": 55,
+              "predicted": 45,
+              "mae": 2.0,
+              "rmse": 2.0,
+              "exact": 0,
+              "under": 5,
+              "over": 0
+            },
+            "independent": {
+              "n": 5,
+              "reference": 53,
+              "predicted": 45,
+              "mae": 1.6,
+              "rmse": 1.7889,
+              "exact": 1,
+              "under": 4,
+              "over": 0
+            }
+          }
+        },
+        "CAM07": {
+          "all": {
+            "tracked": {
+              "n": 30,
+              "reference": 117,
+              "predicted": 99,
+              "mae": 0.6,
+              "rmse": 0.8944,
+              "exact": 15,
+              "under": 15,
+              "over": 0
+            },
+            "raw": {
+              "n": 30,
+              "reference": 117,
+              "predicted": 102,
+              "mae": 0.5,
+              "rmse": 0.8367,
+              "exact": 18,
+              "under": 12,
+              "over": 0
+            },
+            "independent": {
+              "n": 30,
+              "reference": 117,
+              "predicted": 99,
+              "mae": 0.6,
+              "rmse": 0.9661,
+              "exact": 16,
+              "under": 14,
+              "over": 0
+            }
+          },
+          "calibration": {
+            "tracked": {
+              "n": 15,
+              "reference": 101,
+              "predicted": 87,
+              "mae": 0.9333,
+              "rmse": 1.0954,
+              "exact": 3,
+              "under": 12,
+              "over": 0
+            },
+            "raw": {
+              "n": 15,
+              "reference": 101,
+              "predicted": 90,
+              "mae": 0.7333,
+              "rmse": 1.0,
+              "exact": 6,
+              "under": 9,
+              "over": 0
+            },
+            "independent": {
+              "n": 15,
+              "reference": 100,
+              "predicted": 87,
+              "mae": 0.8667,
+              "rmse": 1.0646,
+              "exact": 4,
+              "under": 11,
+              "over": 0
+            }
+          },
+          "test": {
+            "tracked": {
+              "n": 15,
+              "reference": 16,
+              "predicted": 12,
+              "mae": 0.2667,
+              "rmse": 0.6325,
+              "exact": 12,
+              "under": 3,
+              "over": 0
+            },
+            "raw": {
+              "n": 15,
+              "reference": 16,
+              "predicted": 12,
+              "mae": 0.2667,
+              "rmse": 0.6325,
+              "exact": 12,
+              "under": 3,
+              "over": 0
+            },
+            "independent": {
+              "n": 15,
+              "reference": 17,
+              "predicted": 12,
+              "mae": 0.3333,
+              "rmse": 0.8563,
+              "exact": 12,
+              "under": 3,
+              "over": 0
+            }
+          },
+          "dense": {
+            "tracked": {
+              "n": 3,
+              "reference": 31,
+              "predicted": 27,
+              "mae": 1.3333,
+              "rmse": 1.4142,
+              "exact": 0,
+              "under": 3,
+              "over": 0
+            },
+            "raw": {
+              "n": 3,
+              "reference": 31,
+              "predicted": 29,
+              "mae": 0.6667,
+              "rmse": 0.8165,
+              "exact": 1,
+              "under": 2,
+              "over": 0
+            },
+            "independent": {
+              "n": 3,
+              "reference": 31,
+              "predicted": 27,
+              "mae": 1.3333,
+              "rmse": 1.4142,
+              "exact": 0,
+              "under": 3,
+              "over": 0
+            }
+          }
+        }
+      },
+      "crossings": {
+        "ALL": {
+          "all": {
+            "ALL": {
+              "tp": 502,
+              "fp": 96,
+              "fn": 119,
+              "precision": 0.8395,
+              "recall": 0.8084,
+              "f1": 0.8236
+            },
+            "boundary": {
+              "tp": 220,
+              "fp": 63,
+              "fn": 56,
+              "precision": 0.7774,
+              "recall": 0.7971,
+              "f1": 0.7871
+            },
+            "flow": {
+              "tp": 282,
+              "fp": 33,
+              "fn": 63,
+              "precision": 0.8952,
+              "recall": 0.8174,
+              "f1": 0.8545
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 50,
+              "fp": 6,
+              "fn": 5,
+              "precision": 0.8929,
+              "recall": 0.9091,
+              "f1": 0.9009
+            },
+            "boundary": {
+              "tp": 25,
+              "fp": 1,
+              "fn": 3,
+              "precision": 0.9615,
+              "recall": 0.8929,
+              "f1": 0.9259
+            },
+            "flow": {
+              "tp": 25,
+              "fp": 5,
+              "fn": 2,
+              "precision": 0.8333,
+              "recall": 0.9259,
+              "f1": 0.8772
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 452,
+              "fp": 90,
+              "fn": 114,
+              "precision": 0.8339,
+              "recall": 0.7986,
+              "f1": 0.8159
+            },
+            "boundary": {
+              "tp": 195,
+              "fp": 62,
+              "fn": 53,
+              "precision": 0.7588,
+              "recall": 0.7863,
+              "f1": 0.7723
+            },
+            "flow": {
+              "tp": 257,
+              "fp": 28,
+              "fn": 61,
+              "precision": 0.9018,
+              "recall": 0.8082,
+              "f1": 0.8524
+            }
+          }
+        },
+        "CAM01": {
+          "all": {
+            "ALL": {
+              "tp": 116,
+              "fp": 11,
+              "fn": 38,
+              "precision": 0.9134,
+              "recall": 0.7532,
+              "f1": 0.8256
+            },
+            "boundary": {
+              "tp": 68,
+              "fp": 9,
+              "fn": 20,
+              "precision": 0.8831,
+              "recall": 0.7727,
+              "f1": 0.8242
+            },
+            "flow": {
+              "tp": 48,
+              "fp": 2,
+              "fn": 18,
+              "precision": 0.96,
+              "recall": 0.7273,
+              "f1": 0.8276
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 8,
+              "fp": 0,
+              "fn": 2,
+              "precision": 1.0,
+              "recall": 0.8,
+              "f1": 0.8889
+            },
+            "boundary": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.8571,
+              "f1": 0.9231
+            },
+            "flow": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.6667,
+              "f1": 0.8
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 108,
+              "fp": 11,
+              "fn": 36,
+              "precision": 0.9076,
+              "recall": 0.75,
+              "f1": 0.8213
+            },
+            "boundary": {
+              "tp": 62,
+              "fp": 9,
+              "fn": 19,
+              "precision": 0.8732,
+              "recall": 0.7654,
+              "f1": 0.8158
+            },
+            "flow": {
+              "tp": 46,
+              "fp": 2,
+              "fn": 17,
+              "precision": 0.9583,
+              "recall": 0.7302,
+              "f1": 0.8288
+            }
+          }
+        },
+        "CAM02": {
+          "all": {
+            "ALL": {
+              "tp": 103,
+              "fp": 45,
+              "fn": 19,
+              "precision": 0.6959,
+              "recall": 0.8443,
+              "f1": 0.763
+            },
+            "boundary": {
+              "tp": 46,
+              "fp": 45,
+              "fn": 14,
+              "precision": 0.5055,
+              "recall": 0.7667,
+              "f1": 0.6093
+            },
+            "flow": {
+              "tp": 57,
+              "fp": 0,
+              "fn": 5,
+              "precision": 1.0,
+              "recall": 0.9194,
+              "f1": 0.958
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 9,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.9,
+              "recall": 1.0,
+              "f1": 0.9474
+            },
+            "boundary": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.8,
+              "recall": 1.0,
+              "f1": 0.8889
+            },
+            "flow": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 94,
+              "fp": 44,
+              "fn": 19,
+              "precision": 0.6812,
+              "recall": 0.8319,
+              "f1": 0.749
+            },
+            "boundary": {
+              "tp": 42,
+              "fp": 44,
+              "fn": 14,
+              "precision": 0.4884,
+              "recall": 0.75,
+              "f1": 0.5915
+            },
+            "flow": {
+              "tp": 52,
+              "fp": 0,
+              "fn": 5,
+              "precision": 1.0,
+              "recall": 0.9123,
+              "f1": 0.9541
+            }
+          }
+        },
+        "CAM03": {
+          "all": {
+            "ALL": {
+              "tp": 87,
+              "fp": 4,
+              "fn": 23,
+              "precision": 0.956,
+              "recall": 0.7909,
+              "f1": 0.8657
+            },
+            "boundary": {
+              "tp": 52,
+              "fp": 3,
+              "fn": 14,
+              "precision": 0.9455,
+              "recall": 0.7879,
+              "f1": 0.8595
+            },
+            "flow": {
+              "tp": 35,
+              "fp": 1,
+              "fn": 9,
+              "precision": 0.9722,
+              "recall": 0.7955,
+              "f1": 0.875
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 15,
+              "fp": 1,
+              "fn": 3,
+              "precision": 0.9375,
+              "recall": 0.8333,
+              "f1": 0.8824
+            },
+            "boundary": {
+              "tp": 9,
+              "fp": 0,
+              "fn": 2,
+              "precision": 1.0,
+              "recall": 0.8182,
+              "f1": 0.9
+            },
+            "flow": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.8571,
+              "recall": 0.8571,
+              "f1": 0.8571
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 72,
+              "fp": 3,
+              "fn": 20,
+              "precision": 0.96,
+              "recall": 0.7826,
+              "f1": 0.8623
+            },
+            "boundary": {
+              "tp": 43,
+              "fp": 3,
+              "fn": 12,
+              "precision": 0.9348,
+              "recall": 0.7818,
+              "f1": 0.8515
+            },
+            "flow": {
+              "tp": 29,
+              "fp": 0,
+              "fn": 8,
+              "precision": 1.0,
+              "recall": 0.7838,
+              "f1": 0.8788
+            }
+          }
+        },
+        "CAM04": {
+          "all": {
+            "ALL": {
+              "tp": 59,
+              "fp": 5,
+              "fn": 8,
+              "precision": 0.9219,
+              "recall": 0.8806,
+              "f1": 0.9008
+            },
+            "boundary": {
+              "tp": 31,
+              "fp": 3,
+              "fn": 4,
+              "precision": 0.9118,
+              "recall": 0.8857,
+              "f1": 0.8986
+            },
+            "flow": {
+              "tp": 28,
+              "fp": 2,
+              "fn": 4,
+              "precision": 0.9333,
+              "recall": 0.875,
+              "f1": 0.9032
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "boundary": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "flow": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 56,
+              "fp": 5,
+              "fn": 8,
+              "precision": 0.918,
+              "recall": 0.875,
+              "f1": 0.896
+            },
+            "boundary": {
+              "tp": 29,
+              "fp": 3,
+              "fn": 4,
+              "precision": 0.9062,
+              "recall": 0.8788,
+              "f1": 0.8923
+            },
+            "flow": {
+              "tp": 27,
+              "fp": 2,
+              "fn": 4,
+              "precision": 0.931,
+              "recall": 0.871,
+              "f1": 0.9
+            }
+          }
+        },
+        "CAM05": {
+          "all": {
+            "ALL": {
+              "tp": 52,
+              "fp": 1,
+              "fn": 13,
+              "precision": 0.9811,
+              "recall": 0.8,
+              "f1": 0.8814
+            },
+            "boundary": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "flow": {
+              "tp": 51,
+              "fp": 1,
+              "fn": 12,
+              "precision": 0.9808,
+              "recall": 0.8095,
+              "f1": 0.887
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "boundary": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0,
+              "precision": null,
+              "recall": null,
+              "f1": null
+            },
+            "flow": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 49,
+              "fp": 1,
+              "fn": 13,
+              "precision": 0.98,
+              "recall": 0.7903,
+              "f1": 0.875
+            },
+            "boundary": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.6667
+            },
+            "flow": {
+              "tp": 48,
+              "fp": 1,
+              "fn": 12,
+              "precision": 0.9796,
+              "recall": 0.8,
+              "f1": 0.8807
+            }
+          }
+        },
+        "CAM06": {
+          "all": {
+            "ALL": {
+              "tp": 41,
+              "fp": 10,
+              "fn": 2,
+              "precision": 0.8039,
+              "recall": 0.9535,
+              "f1": 0.8723
+            },
+            "boundary": {
+              "tp": 10,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.9091,
+              "recall": 1.0,
+              "f1": 0.9524
+            },
+            "flow": {
+              "tp": 31,
+              "fp": 9,
+              "fn": 2,
+              "precision": 0.775,
+              "recall": 0.9394,
+              "f1": 0.8493
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "boundary": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "flow": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 34,
+              "fp": 10,
+              "fn": 2,
+              "precision": 0.7727,
+              "recall": 0.9444,
+              "f1": 0.85
+            },
+            "boundary": {
+              "tp": 8,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.8889,
+              "recall": 1.0,
+              "f1": 0.9412
+            },
+            "flow": {
+              "tp": 26,
+              "fp": 9,
+              "fn": 2,
+              "precision": 0.7429,
+              "recall": 0.9286,
+              "f1": 0.8254
+            }
+          }
+        },
+        "CAM07": {
+          "all": {
+            "ALL": {
+              "tp": 44,
+              "fp": 20,
+              "fn": 16,
+              "precision": 0.6875,
+              "recall": 0.7333,
+              "f1": 0.7097
+            },
+            "boundary": {
+              "tp": 12,
+              "fp": 2,
+              "fn": 3,
+              "precision": 0.8571,
+              "recall": 0.8,
+              "f1": 0.8276
+            },
+            "flow": {
+              "tp": 32,
+              "fp": 18,
+              "fn": 13,
+              "precision": 0.64,
+              "recall": 0.7111,
+              "f1": 0.6737
+            }
+          },
+          "test": {
+            "ALL": {
+              "tp": 5,
+              "fp": 4,
+              "fn": 0,
+              "precision": 0.5556,
+              "recall": 1.0,
+              "f1": 0.7143
+            },
+            "boundary": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "flow": {
+              "tp": 3,
+              "fp": 4,
+              "fn": 0,
+              "precision": 0.4286,
+              "recall": 1.0,
+              "f1": 0.6
+            }
+          },
+          "calibration": {
+            "ALL": {
+              "tp": 39,
+              "fp": 16,
+              "fn": 16,
+              "precision": 0.7091,
+              "recall": 0.7091,
+              "f1": 0.7091
+            },
+            "boundary": {
+              "tp": 10,
+              "fp": 2,
+              "fn": 3,
+              "precision": 0.8333,
+              "recall": 0.7692,
+              "f1": 0.8
+            },
+            "flow": {
+              "tp": 29,
+              "fp": 14,
+              "fn": 13,
+              "precision": 0.6744,
+              "recall": 0.6905,
+              "f1": 0.6824
+            }
+          }
+        }
+      }
+    }
+  },
+  "audit": {
+    "min_gap_ticks": {
+      "train": {
+        "photos": 41,
+        "clips": 41
+      },
+      "val": {
+        "photos": 41,
+        "clips": 2044
+      },
+      "test": {
+        "photos": 41,
+        "clips": 45
+      }
+    },
+    "labels_sha256": {
+      "manifest.csv": "075623f08cfe022ffcc0952fc6b4c659b542acabfb5a4f22eaac56e2692204b5",
+      "final/zone_occupancy_gt.csv": "6ef57d6aeb3cb5d695996cb592921ee4546dac110e737ae5eb724e589553c6fa",
+      "clip_review.csv": "43b30f4743def1efc1e36f327082b024bfc29c47bb035a47cc4200b7d500a01d",
+      "line_crossing_gt.csv": "3be3358be9d57e7aaf2ea4c26af222ec8538b056b362a2ea58fdf026f8874206",
+      "geometry.yaml": "44033aefd98a68cc15a6d3eb8c974e11064524e1a7aa4475d9fde2687836b584",
+      "independent_review/zone_occupancy_gt.csv": "fae3bf6a3b77b77199ec31846c7664c366cf4771c4d2a3591acfbaf549a4d42b"
+    },
+    "geometry_sha256": "3da6606537a06decb45d0853853e763dbb38b3544544d7e05f2ede4348cea9b6",
+    "lock_sha256": "1c679359b179b3ea972092f693f3e8bd57e88d024b6ff875b10be3dac5571fc7",
+    "cached_models": [
+      "yolo11n",
+      "yolo26n"
+    ],
+    "bytetrack_sha256": "395701d947a749179dee3e327b1181b730c4ca98e7cac5a2ab05280aae573b8b",
+    "fps": 10,
+    "tolerance_frames": 5,
+    "warmup_frames": 36,
+    "after_clip": 10
+  }
+}
