@@ -1,0 +1,411 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-15T16:54:30Z",
+  "title": "Design System: Plaza monitor",
+  "extensions": {
+    "colorMeta": {
+      "background": {
+        "role": "neutral",
+        "displayName": "Pine charcoal",
+        "canonical": "#101817",
+        "tonalRamp": [
+          "oklch(15% 0.003 186.8)",
+          "oklch(26% 0.006 186.8)",
+          "oklch(37% 0.009 186.8)",
+          "oklch(48% 0.011 186.8)",
+          "oklch(60% 0.012 186.8)",
+          "oklch(72% 0.011 186.8)",
+          "oklch(84% 0.008 186.8)",
+          "oklch(95% 0.003 186.8)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Near-white text",
+        "canonical": "#f1f6f3",
+        "tonalRamp": [
+          "oklch(15% 0.002 160.1)",
+          "oklch(26% 0.003 160.1)",
+          "oklch(37% 0.005 160.1)",
+          "oklch(48% 0.006 160.1)",
+          "oklch(60% 0.007 160.1)",
+          "oklch(72% 0.006 160.1)",
+          "oklch(84% 0.004 160.1)",
+          "oklch(95% 0.002 160.1)"
+        ]
+      },
+      "topbar": {
+        "role": "neutral",
+        "displayName": "Top bar",
+        "canonical": "#14201d",
+        "tonalRamp": [
+          "oklch(15% 0.005 177.4)",
+          "oklch(26% 0.009 177.4)",
+          "oklch(37% 0.013 177.4)",
+          "oklch(48% 0.016 177.4)",
+          "oklch(60% 0.018 177.4)",
+          "oklch(72% 0.016 177.4)",
+          "oklch(84% 0.012 177.4)",
+          "oklch(95% 0.005 177.4)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Panel surface",
+        "canonical": "#172220",
+        "tonalRamp": [
+          "oklch(15% 0.004 182.5)",
+          "oklch(26% 0.008 182.5)",
+          "oklch(37% 0.012 182.5)",
+          "oklch(48% 0.015 182.5)",
+          "oklch(60% 0.016 182.5)",
+          "oklch(72% 0.015 182.5)",
+          "oklch(84% 0.010 182.5)",
+          "oklch(95% 0.004 182.5)"
+        ]
+      },
+      "sunken": {
+        "role": "neutral",
+        "displayName": "Recessed plot",
+        "canonical": "#101a18",
+        "tonalRamp": [
+          "oklch(15% 0.004 181.0)",
+          "oklch(26% 0.007 181.0)",
+          "oklch(37% 0.011 181.0)",
+          "oklch(48% 0.014 181.0)",
+          "oklch(60% 0.015 181.0)",
+          "oklch(72% 0.014 181.0)",
+          "oklch(84% 0.010 181.0)",
+          "oklch(95% 0.004 181.0)"
+        ]
+      },
+      "video": {
+        "role": "neutral",
+        "displayName": "Video aperture",
+        "canonical": "#0d1513",
+        "tonalRamp": [
+          "oklch(15% 0.004 177.8)",
+          "oklch(26% 0.006 177.8)",
+          "oklch(37% 0.010 177.8)",
+          "oklch(48% 0.012 177.8)",
+          "oklch(60% 0.013 177.8)",
+          "oklch(72% 0.012 177.8)",
+          "oklch(84% 0.008 177.8)",
+          "oklch(95% 0.003 177.8)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Panel border",
+        "canonical": "#30413b",
+        "tonalRamp": [
+          "oklch(15% 0.007 171.3)",
+          "oklch(26% 0.012 171.3)",
+          "oklch(37% 0.018 171.3)",
+          "oklch(48% 0.022 171.3)",
+          "oklch(60% 0.024 171.3)",
+          "oklch(72% 0.022 171.3)",
+          "oklch(84% 0.016 171.3)",
+          "oklch(95% 0.007 171.3)"
+        ]
+      },
+      "secondary": {
+        "role": "neutral",
+        "displayName": "Secondary text",
+        "canonical": "#a8b9b1",
+        "tonalRamp": [
+          "oklch(15% 0.006 165.9)",
+          "oklch(26% 0.011 165.9)",
+          "oklch(37% 0.016 165.9)",
+          "oklch(48% 0.020 165.9)",
+          "oklch(60% 0.022 165.9)",
+          "oklch(72% 0.020 165.9)",
+          "oklch(84% 0.014 165.9)",
+          "oklch(95% 0.006 165.9)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted detail",
+        "canonical": "#889f94",
+        "tonalRamp": [
+          "oklch(15% 0.009 165.0)",
+          "oklch(26% 0.015 165.0)",
+          "oklch(37% 0.023 165.0)",
+          "oklch(48% 0.028 165.0)",
+          "oklch(60% 0.030 165.0)",
+          "oklch(72% 0.028 165.0)",
+          "oklch(84% 0.020 165.0)",
+          "oklch(95% 0.008 165.0)"
+        ]
+      },
+      "positive": {
+        "role": "primary",
+        "displayName": "Live and focused",
+        "canonical": "#b3e789",
+        "tonalRamp": [
+          "oklch(15% 0.037 132.2)",
+          "oklch(26% 0.064 132.2)",
+          "oklch(37% 0.100 132.2)",
+          "oklch(48% 0.122 132.2)",
+          "oklch(60% 0.134 132.2)",
+          "oklch(72% 0.123 132.2)",
+          "oklch(84% 0.087 132.2)",
+          "oklch(95% 0.036 132.2)"
+        ]
+      },
+      "cam01": {
+        "role": "secondary",
+        "displayName": "CAM01 blue",
+        "canonical": "#83c8f3",
+        "tonalRamp": [
+          "oklch(15% 0.026 236.9)",
+          "oklch(26% 0.044 236.9)",
+          "oklch(37% 0.069 236.9)",
+          "oklch(48% 0.084 236.9)",
+          "oklch(60% 0.093 236.9)",
+          "oklch(72% 0.085 236.9)",
+          "oklch(84% 0.060 236.9)",
+          "oklch(95% 0.025 236.9)"
+        ]
+      },
+      "cam03": {
+        "role": "secondary",
+        "displayName": "CAM03 amber",
+        "canonical": "#fac087",
+        "tonalRamp": [
+          "oklch(15% 0.028 65.3)",
+          "oklch(26% 0.047 65.3)",
+          "oklch(37% 0.074 65.3)",
+          "oklch(48% 0.090 65.3)",
+          "oklch(60% 0.099 65.3)",
+          "oklch(72% 0.091 65.3)",
+          "oklch(84% 0.064 65.3)",
+          "oklch(95% 0.027 65.3)"
+        ]
+      },
+      "both": {
+        "role": "secondary",
+        "displayName": "Matched green",
+        "canonical": "#b9ec9c",
+        "tonalRamp": [
+          "oklch(15% 0.033 134.7)",
+          "oklch(26% 0.057 134.7)",
+          "oklch(37% 0.088 134.7)",
+          "oklch(48% 0.107 134.7)",
+          "oklch(60% 0.118 134.7)",
+          "oklch(72% 0.109 134.7)",
+          "oklch(84% 0.077 134.7)",
+          "oklch(95% 0.032 134.7)"
+        ]
+      },
+      "control": {
+        "role": "neutral",
+        "displayName": "Control fill",
+        "canonical": "#26362d",
+        "tonalRamp": [
+          "oklch(15% 0.007 159.8)",
+          "oklch(26% 0.013 159.8)",
+          "oklch(37% 0.020 159.8)",
+          "oklch(48% 0.024 159.8)",
+          "oklch(60% 0.027 159.8)",
+          "oklch(72% 0.024 159.8)",
+          "oklch(84% 0.017 159.8)",
+          "oklch(95% 0.007 159.8)"
+        ]
+      },
+      "control-hover": {
+        "role": "neutral",
+        "displayName": "Control hover",
+        "canonical": "#33483a",
+        "tonalRamp": [
+          "oklch(15% 0.010 155.2)",
+          "oklch(26% 0.017 155.2)",
+          "oklch(37% 0.027 155.2)",
+          "oklch(48% 0.032 155.2)",
+          "oklch(60% 0.036 155.2)",
+          "oklch(72% 0.033 155.2)",
+          "oklch(84% 0.023 155.2)",
+          "oklch(95% 0.010 155.2)"
+        ]
+      },
+      "control-text": {
+        "role": "neutral",
+        "displayName": "Control text",
+        "canonical": "#ecf6ec",
+        "tonalRamp": [
+          "oklch(15% 0.005 145.4)",
+          "oklch(26% 0.008 145.4)",
+          "oklch(37% 0.013 145.4)",
+          "oklch(48% 0.015 145.4)",
+          "oklch(60% 0.017 145.4)",
+          "oklch(72% 0.016 145.4)",
+          "oklch(84% 0.011 145.4)",
+          "oklch(95% 0.005 145.4)"
+        ]
+      },
+      "icon-hover": {
+        "role": "neutral",
+        "displayName": "Icon hover",
+        "canonical": "#2a3b33",
+        "tonalRamp": [
+          "oklch(15% 0.007 164.4)",
+          "oklch(26% 0.013 164.4)",
+          "oklch(37% 0.020 164.4)",
+          "oklch(48% 0.024 164.4)",
+          "oklch(60% 0.026 164.4)",
+          "oklch(72% 0.024 164.4)",
+          "oklch(84% 0.017 164.4)",
+          "oklch(95% 0.007 164.4)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "page-heading": {
+        "displayName": "Page heading",
+        "purpose": "Camera feeds title above 680px."
+      },
+      "page-heading-narrow": {
+        "displayName": "Narrow page heading",
+        "purpose": "Camera feeds title at 680px and below."
+      },
+      "map-heading": {
+        "displayName": "Map heading",
+        "purpose": "Title above the shared meter grid."
+      },
+      "camera-heading": {
+        "displayName": "Camera heading",
+        "purpose": "Source identifier in each feed."
+      },
+      "value": {
+        "displayName": "Value",
+        "purpose": "Estimated counts and the site wordmark."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Freeze and Resume button labels."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Status, capture skew, and ground readings."
+      },
+      "metadata": {
+        "displayName": "Metadata",
+        "purpose": "Frame IDs, timestamps, and legend labels."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "control-color",
+        "value": "background-color 180ms ease-out, color 180ms ease-out",
+        "purpose": "Animate the background and text colors of Freeze, Resume, and fullscreen controls."
+      },
+      {
+        "name": "reduced-transition",
+        "value": "0.01ms",
+        "purpose": "Use the reduced transition duration when the browser reports a reduced-motion preference."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tighter-gutters",
+        "value": "960px"
+      },
+      {
+        "name": "stacked-panels",
+        "value": "680px"
+      },
+      {
+        "name": "wider-horizontal-ticks",
+        "value": "470px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Freeze view",
+      "kind": "button",
+      "refersTo": "freeze",
+      "description": "Holds the current paired frame for inspection.",
+      "html": "<button type=\"button\" class=\"ds-freeze\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4H6v16h3zM18 4h-3v16h3z\"/></svg>Freeze view</button>",
+      "css": ":host { font-family: \"Public Sans Variable\", \"Public Sans\", system-ui, sans-serif; color: #f1f6f3; }\n.ds-freeze { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 7px 13px; white-space: nowrap; background: #26362d; border: 1px solid #3b5145; border-radius: 8px; color: #ecf6ec; font-size: 0.8125rem; font-weight: 630; cursor: pointer; }\n.ds-freeze:hover:not(:disabled) { background: #33483a; }\n.ds-freeze:active:not(:disabled) { background: #26362d; }\n.ds-freeze:disabled { opacity: 0.55; cursor: default; }\n.ds-freeze { font-family: inherit; box-sizing: border-box; transition: background-color 180ms ease-out, color 180ms ease-out; }\n.ds-freeze:focus-visible { outline: 2px solid var(--positive, #b3e789); outline-offset: 4px; }\n@media (prefers-reduced-motion: reduce) { .ds-freeze, .ds-icon-button { transition-duration: 0.01ms !important; } }"
+    },
+    {
+      "name": "Resume view",
+      "kind": "button",
+      "refersTo": "freeze",
+      "description": "Returns both cameras and the map to the latest frame.",
+      "html": "<button type=\"button\" class=\"ds-freeze\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 4 14 8-14 8Z\"/></svg>Resume view</button>",
+      "css": ":host { font-family: \"Public Sans Variable\", \"Public Sans\", system-ui, sans-serif; color: #f1f6f3; }\n.ds-freeze { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 7px 13px; white-space: nowrap; background: #26362d; border: 1px solid #3b5145; border-radius: 8px; color: #ecf6ec; font-size: 0.8125rem; font-weight: 630; cursor: pointer; }\n.ds-freeze:hover:not(:disabled) { background: #33483a; }\n.ds-freeze:active:not(:disabled) { background: #26362d; }\n.ds-freeze:disabled { opacity: 0.55; cursor: default; }\n.ds-freeze { font-family: inherit; box-sizing: border-box; transition: background-color 180ms ease-out, color 180ms ease-out; }\n.ds-freeze:focus-visible { outline: 2px solid var(--positive, #b3e789); outline-offset: 4px; }\n@media (prefers-reduced-motion: reduce) { .ds-freeze, .ds-icon-button { transition-duration: 0.01ms !important; } }"
+    },
+    {
+      "name": "Fullscreen",
+      "kind": "button",
+      "refersTo": "fullscreen",
+      "description": "Expands one camera feed.",
+      "html": "<button type=\"button\" class=\"ds-icon-button\" aria-label=\"Fullscreen CAM01\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3\"/></svg></button>",
+      "css": ":host { font-family: \"Public Sans Variable\", \"Public Sans\", system-ui, sans-serif; color: #f1f6f3; }\n.ds-icon-button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--secondary, #a8b9b1); cursor: pointer; }\n.ds-icon-button:hover:not(:disabled) { background: #2a3b33; color: #f1f6f3; }\n.ds-icon-button:disabled { opacity: 0.45; cursor: default; }\n.ds-icon-button { transition: background-color 180ms ease-out, color 180ms ease-out; }\n.ds-icon-button:focus-visible { outline: 2px solid var(--positive, #b3e789); outline-offset: 4px; }\n@media (prefers-reduced-motion: reduce) { .ds-freeze, .ds-icon-button { transition-duration: 0.01ms !important; } }"
+    },
+    {
+      "name": "Live replay status",
+      "kind": "chip",
+      "refersTo": "live-status",
+      "description": "Pairs connection text with a colored status dot.",
+      "html": "<span class=\"ds-live-status ds-live\" role=\"status\"><i aria-hidden=\"true\"></i>Live replay</span>",
+      "css": ":host { font-family: \"Public Sans Variable\", \"Public Sans\", system-ui, sans-serif; color: #f1f6f3; }\n.ds-live-status { gap: 8px; color: var(--secondary, #a8b9b1); white-space: nowrap; }\n.ds-live-status i { display: block; height: 7px; width: 7px; border-radius: 50%; background: currentColor; }\n.ds-live-status.ds-live { color: var(--positive, #b3e789); }\n.ds-live-status.ds-paused { color: var(--cam03, #fac087); }\n.ds-live-status { display: flex; align-items: center; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Flink link",
+      "kind": "nav",
+      "refersTo": "flink-link",
+      "description": "Opens the Flink dashboard in a new tab.",
+      "html": "<a class=\"ds-flink-link\" href=\"http://localhost:8081\" target=\"_blank\" rel=\"noreferrer\">Flink <svg aria-hidden=\"true\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 17 17 7M7 7h10v10\"/></svg></a>",
+      "css": ":host { font-family: \"Public Sans Variable\", \"Public Sans\", system-ui, sans-serif; color: #f1f6f3; }\n.ds-flink-link { min-height: 36px; gap: 4px; text-decoration: none; color: var(--secondary, #a8b9b1); }\n.ds-flink-link:hover { color: #f1f6f3; text-decoration: underline; }\n.ds-flink-link { display: flex; align-items: center; font-size: 0.8125rem; text-underline-offset: 3px; }\n.ds-flink-link:focus-visible { outline: 2px solid var(--positive, #b3e789); outline-offset: 4px; }"
+    },
+    {
+      "name": "Camera panel",
+      "kind": "card",
+      "refersTo": "camera-panel",
+      "description": "Shows the feed and its frame metadata, including the waiting state.",
+      "html": "<article class=\"ds-camera-panel\" aria-label=\"CAM01 feed\">\n  <header class=\"ds-camera-heading\">\n    <h2><span class=\"ds-marker ds-cam01\"></span>CAM01</h2>\n    <div class=\"ds-camera-actions\">\n      <span class=\"ds-frame-id\">—</span>\n      <button type=\"button\" class=\"ds-icon-button\" aria-label=\"Fullscreen CAM01\" disabled><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3\"/></svg></button>\n    </div>\n  </header>\n  <div class=\"ds-camera-picture\">\n    <div class=\"ds-camera-empty\"><svg aria-hidden=\"true\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m16 13 5 3V8l-5 3\"/><rect x=\"3\" y=\"6\" width=\"13\" height=\"12\" rx=\"2\"/></svg><span>Waiting for camera frames</span></div>\n  </div>\n  <footer class=\"ds-camera-footer\"><span>—</span><span>—</span><time>—</time></footer>\n</article>",
+      "css": ":host { font-family: \"Public Sans Variable\", \"Public Sans\", system-ui, sans-serif; color: #f1f6f3; }\n.ds-camera-panel, .ds-ground { border: 1px solid var(--border, #30413b); background: var(--surface, #172220); border-radius: 14px; }\n.ds-camera-panel { overflow: clip; }\n.ds-camera-heading, .ds-camera-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding-inline: 15px; }\n.ds-camera-heading h2 { display: flex; align-items: center; gap: 9px; font-size: 0.875rem; font-weight: 650; }\n.ds-camera-actions { gap: 9px; }\n.ds-frame-id { color: var(--secondary, #a8b9b1); font-size: 0.75rem; }\n.ds-icon-button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--secondary, #a8b9b1); cursor: pointer; }\n.ds-icon-button:hover:not(:disabled) { background: #2a3b33; color: #f1f6f3; }\n.ds-icon-button:disabled { opacity: 0.45; cursor: default; }\n.ds-camera-picture { aspect-ratio: 16 / 9; background: #0d1513; display: grid; place-items: center; overflow: hidden; }\n.ds-camera-empty { display: grid; justify-items: center; gap: 10px; color: var(--secondary, #a8b9b1); font-size: 0.8125rem; }\n.ds-camera-empty svg { color: var(--muted, #889f94); }\n.ds-camera-footer { min-height: 36px; color: var(--secondary, #a8b9b1); font-size: 0.75rem; font-variant-numeric: tabular-nums; }\n.ds-camera-footer span:first-child { color: #e3eee7; }\n.ds-marker { display: inline-block; flex: 0 0 auto; width: 8px; height: 8px; background: currentColor; }\n.ds-cam01 { color: var(--cam01, #83c8f3); }\n.ds-marker.ds-cam01 { border-radius: 50%; }\n.ds-camera-heading h2 { margin: 0; }\n.ds-camera-actions { display: flex; align-items: center; }\n.ds-frame-id { font-variant-numeric: tabular-nums; }\n.ds-icon-button { transition: background-color 180ms ease-out, color 180ms ease-out; }\n.ds-icon-button:focus-visible { outline: 2px solid var(--positive, #b3e789); outline-offset: 4px; }\n@media (prefers-reduced-motion: reduce) { .ds-freeze, .ds-icon-button { transition-duration: 0.01ms !important; } }"
+    },
+    {
+      "name": "Source legend",
+      "kind": "custom",
+      "refersTo": "source-marker",
+      "description": "Identifies both feeds and cross-camera matches by color and shape.",
+      "html": "<ul class=\"ds-legend\" aria-label=\"Map sources\">\n  <li><span class=\"ds-marker ds-cam01\"></span>CAM01</li>\n  <li><span class=\"ds-marker ds-cam03\"></span>CAM03</li>\n  <li><span class=\"ds-marker ds-both\"></span>Both cameras</li>\n</ul>",
+      "css": ":host { font-family: \"Public Sans Variable\", \"Public Sans\", system-ui, sans-serif; color: #f1f6f3; }\n.ds-legend, .ds-legend li { display: flex; align-items: center; }\n.ds-legend { flex-wrap: wrap; list-style: none; padding: 0; gap: 10px 15px; }\n.ds-legend li { gap: 7px; color: var(--secondary, #a8b9b1); font-size: 0.75rem; white-space: nowrap; }\n.ds-marker { display: inline-block; flex: 0 0 auto; width: 8px; height: 8px; background: currentColor; }\n.ds-cam01 { color: var(--cam01, #83c8f3); }\n.ds-cam03 { color: var(--cam03, #fac087); }\n.ds-both { color: var(--both, #b9ec9c); }\n.ds-marker.ds-cam01 { border-radius: 50%; }\n.ds-marker.ds-cam03 { transform: rotate(45deg) scale(0.86); border-radius: 1px; }\n.ds-marker.ds-both { border-radius: 1px; }\n.ds-legend { margin: 0; }"
+    },
+    {
+      "name": "Ground plot",
+      "kind": "custom",
+      "refersTo": "ground-plot",
+      "description": "Plots projected observations and matches on a shared meter grid.",
+      "html": "<section class=\"ds-ground\" aria-labelledby=\"ds-ground-title\">\n  <header class=\"ds-ground-heading\"><h2 id=\"ds-ground-title\">Unified ground plane</h2></header>\n  <div class=\"ds-ground-plot ds-plot\">\n    <svg viewBox=\"0 0 480 195\" role=\"img\" aria-label=\"Meter grid with 3 estimated people\">\n      <rect x=\"39\" y=\"10\" width=\"423\" height=\"141\" class=\"ds-plot-field\"/>\n      <line x1=\"39\" x2=\"462\" y1=\"151.00\" y2=\"151.00\" class=\"ds-gridline\"/><text x=\"29\" y=\"155.00\" text-anchor=\"end\">-3</text>\n      <line x1=\"39\" x2=\"462\" y1=\"115.75\" y2=\"115.75\" class=\"ds-gridline\"/><text x=\"29\" y=\"119.75\" text-anchor=\"end\">0</text>\n      <line x1=\"39\" x2=\"462\" y1=\"80.50\" y2=\"80.50\" class=\"ds-gridline\"/><text x=\"29\" y=\"84.50\" text-anchor=\"end\">3</text>\n      <line x1=\"39\" x2=\"462\" y1=\"45.25\" y2=\"45.25\" class=\"ds-gridline\"/><text x=\"29\" y=\"49.25\" text-anchor=\"end\">6</text>\n      <line x1=\"39\" x2=\"462\" y1=\"10.00\" y2=\"10.00\" class=\"ds-gridline\"/><text x=\"29\" y=\"14.00\" text-anchor=\"end\">9</text>\n      <line x1=\"39.00\" x2=\"39.00\" y1=\"10\" y2=\"151\" class=\"ds-gridline\"/><text x=\"39.00\" y=\"168\" text-anchor=\"middle\">-9</text>\n      <line x1=\"74.25\" x2=\"74.25\" y1=\"10\" y2=\"151\" class=\"ds-gridline\"/><text x=\"74.25\" y=\"168\" text-anchor=\"middle\">-6</text>\n      <line x1=\"109.50\" x2=\"109.50\" y1=\"10\" y2=\"151\" class=\"ds-gridline\"/><text x=\"109.50\" y=\"168\" text-anchor=\"middle\">-3</text>\n      <line x1=\"144.75\" x2=\"144.75\" y1=\"10\" y2=\"151\" class=\"ds-gridline\"/><text x=\"144.75\" y=\"168\" text-anchor=\"middle\">0</text>\n      <line x1=\"180.00\" x2=\"180.00\" y1=\"10\" y2=\"151\" class=\"ds-gridline\"/><text x=\"180.00\" y=\"168\" text-anchor=\"middle\">3</text>\n      <line x1=\"215.25\" x2=\"215.25\" y1=\"10\" y2=\"151\" class=\"ds-gridline\"/><text x=\"215.25\" y=\"168\" text-anchor=\"middle\">6</text>\n      <line x1=\"250.50\" x2=\"250.50\" y1=\"10\" y2=\"151\" class=\"ds-gridline\"/><text x=\"250.50\" y=\"168\" text-anchor=\"middle\">9</text>\n      <line x1=\"285.75\" x2=\"285.75\" y1=\"10\" y2=\"151\" class=\"ds-gridline\"/><text x=\"285.75\" y=\"168\" text-anchor=\"middle\">12</text>\n      <line x1=\"321.00\" x2=\"321.00\" y1=\"10\" y2=\"151\" class=\"ds-gridline\"/><text x=\"321.00\" y=\"168\" text-anchor=\"middle\">15</text>\n      <line x1=\"356.25\" x2=\"356.25\" y1=\"10\" y2=\"151\" class=\"ds-gridline\"/><text x=\"356.25\" y=\"168\" text-anchor=\"middle\">18</text>\n      <line x1=\"391.50\" x2=\"391.50\" y1=\"10\" y2=\"151\" class=\"ds-gridline\"/><text x=\"391.50\" y=\"168\" text-anchor=\"middle\">21</text>\n      <line x1=\"426.75\" x2=\"426.75\" y1=\"10\" y2=\"151\" class=\"ds-gridline\"/><text x=\"426.75\" y=\"168\" text-anchor=\"middle\">24</text>\n      <line x1=\"462.00\" x2=\"462.00\" y1=\"10\" y2=\"151\" class=\"ds-gridline\"/><text x=\"462.00\" y=\"168\" text-anchor=\"middle\">27</text>\n      <text x=\"250.5\" y=\"186\" text-anchor=\"middle\" class=\"ds-axis-label\">Y (m)</text>\n      <text x=\"10\" y=\"80.5\" text-anchor=\"middle\" class=\"ds-axis-label\" transform=\"rotate(-90 10 80.5)\">X (m)</text>\n      <g class=\"ds-map-point ds-cam01\"><title>Map ID 10 · CAM01 · X 3.00 m · Y 0.00 m</title><circle cx=\"144.75\" cy=\"80.50\" r=\"4.5\"/></g>\n      <g class=\"ds-map-point ds-cam03\"><title>Map ID 11 · CAM03 · X 1.00 m · Y 6.00 m</title><path d=\"M215.25 99.00l5 5-5 5-5-5z\"/></g>\n      <g class=\"ds-map-point ds-both\"><title>Map ID 12 · Both cameras · X 4.00 m · Y 12.00 m</title><rect x=\"281.25\" y=\"64.25\" width=\"9\" height=\"9\" rx=\"1\"/></g>\n    </svg>\n  </div>\n</section>",
+      "css": ":host { font-family: \"Public Sans Variable\", \"Public Sans\", system-ui, sans-serif; color: #f1f6f3; }\n.ds-camera-panel, .ds-ground { border: 1px solid var(--border, #30413b); background: var(--surface, #172220); border-radius: 14px; }\n.ds-ground-heading { padding: 16px 18px; border-bottom: 1px solid var(--border, #30413b); display: flex; justify-content: space-between; align-items: center; gap: 14px; }\n.ds-ground-heading h2 { font-size: 1rem; font-weight: 650; letter-spacing: -0.015em; }\n.ds-ground-plot { position: relative; min-width: 0; padding: 13px 15px 3px; }\n.ds-plot svg { width: 100%; height: auto; display: block; }\n.ds-plot text { fill: var(--secondary, #a8b9b1); font-size: 10.5px; font-variant-numeric: tabular-nums; }\n.ds-plot .ds-axis-label { fill: #e4ece8; font-size: 11px; }\n.ds-plot-field { fill: var(--sunken, #101a18); stroke: #587264; stroke-width: 1; }\n.ds-gridline { stroke: #2a3b34; stroke-width: 1; }\n.ds-map-point { fill: currentColor; stroke: #111a17; stroke-width: 1; }\n.ds-map-point:hover { stroke: #f1f6f3; stroke-width: 1.5; }\n.ds-cam01 { color: var(--cam01, #83c8f3); }\n.ds-cam03 { color: var(--cam03, #fac087); }\n.ds-both { color: var(--both, #b9ec9c); }\n.ds-ground-heading h2 { margin: 0; }"
+    },
+    {
+      "name": "Ground readings",
+      "kind": "custom",
+      "refersTo": "readings",
+      "description": "Shows the estimate, cross-camera match count, and single-view count.",
+      "html": "<dl class=\"ds-readings\">\n  <div><dt>Estimated people</dt><dd>3</dd></div>\n  <div><dt>Matched across cameras</dt><dd class=\"ds-match-reading\">1</dd></div>\n  <div><dt>Single-view detections</dt><dd>2</dd></div>\n</dl>",
+      "css": ":host { font-family: \"Public Sans Variable\", \"Public Sans\", system-ui, sans-serif; color: #f1f6f3; }\n.ds-readings { align-self: start; margin: 13px 17px 13px 0; padding: 4px 0 4px 17px; border-left: 1px solid var(--border, #30413b); }\n.ds-readings div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 11px 0; }\n.ds-readings div + div { border-top: 1px solid var(--border, #30413b); }\n.ds-readings dt { color: var(--secondary, #a8b9b1); font-size: 0.8125rem; }\n.ds-readings dd { font-size: 0.9375rem; font-weight: 650; }\n.ds-readings .ds-match-reading { color: var(--positive, #b3e789); }\n.ds-readings dd { margin: 0; font-variant-numeric: tabular-nums; }\n@media (max-width: 680px) { .ds-readings { margin: 0 12px 7px; padding: 0; border-left: 0; border-top: 1px solid #30413b; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Monitoring desk",
+    "overview": "The monitor pairs a bright video aperture with subdued pine-charcoal surroundings. Two synchronized feeds lead the page, with the unified ground plane immediately below.\n\nThe controls and readouts stay compact so the camera footage holds the viewer’s attention. Source colors and marker shapes let the viewer identify a camera or a cross-camera match at a glance.",
+    "keyCharacteristics": [
+      "Paired video feeds and one shared meter grid",
+      "Pale text on flat, green-tinted surfaces",
+      "Camera sources identified by color, shape, and label"
+    ],
+    "rules": [],
+    "dos": [],
+    "donts": []
+  }
+}
