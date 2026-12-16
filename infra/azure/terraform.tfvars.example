@@ -1,0 +1,25 @@
+# Replace this example ID with the one shown by az account show --query id -o tsv.
+subscription_id = "00000000-0000-0000-0000-000000000000"
+location        = "eastasia"
+name_prefix     = "crowd-demo"
+
+# Set independently if your application region doesn't support Static Web Apps.
+# static_web_app_location = "eastus2"
+
+# The default single-node CPU pool shares capacity between Kubernetes, YOLO, and PyFlink.
+# cpu_vm_size = "Standard_D4ds_v4"
+# cpu_os_disk_type = "Ephemeral"
+# cpu_node_count = 1
+enable_gpu = false
+# gpu_vm_size = "Standard_NC4as_T4_v3"
+
+# Optional operator access. Substitute your own Entra object ID and public IP.
+# operator_object_id          = "00000000-0000-0000-0000-000000000000"
+# operator_ipv4_addresses     = ["203.0.113.10"]
+# aks_api_authorized_ip_ranges = ["203.0.113.10/32"]
+
+# Optional overrides for globally unique resource names.
+# resource_names = {
+#   registry        = "crowddemoteamregistry"
+#   storage_account = "crowddemoteamdata"
+# }

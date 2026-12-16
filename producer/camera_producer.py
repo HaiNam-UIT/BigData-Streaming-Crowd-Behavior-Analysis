@@ -1,4 +1,4 @@
-"""Replay two cameras and run YOLO inference before publishing to Kafka."""
+"""Replay two cameras and publish YOLO detections to Kafka."""
 
 from __future__ import annotations
 
@@ -11,16 +11,26 @@ import os
 import time
 from collections.abc import Generator
 from dataclasses import dataclass
+from functools import lru_cache
 from itertools import groupby
 from pathlib import Path
 from uuid import uuid4
 
 import cv2
+import httpx
 import numpy as np
 import torch
 from confluent_kafka import KafkaException, Producer
-from ultralytics import YOLO
 from ultralytics.engine.results import Results
+
+if __package__:
+    from .ground_plane import GroundPlaneProjector, GroundRegion, InferenceRegion
+    from .inference import RemoteDetector, YoloDetector
+    from .kafka_config import kafka_connection
+else:
+    from ground_plane import GroundPlaneProjector, GroundRegion, InferenceRegion
+    from inference import RemoteDetector, YoloDetector
+    from kafka_config import kafka_connection
 
 
 CAMERAS = ("CAM01", "CAM03")
@@ -119,27 +129,51 @@ def main() -> None:
     parser.add_argument("--cam03-offset-ms", type=int, default=os.getenv("CAM03_OFFSET_MS") or None)
     parser.add_argument("--model", type=Path, default=os.getenv("EDGE_MODEL_PATH", "artifacts/models/plaza-yolo26n-v7.pt"))
     parser.add_argument("--imgsz", type=int, default=os.getenv("EDGE_IMGSZ", "512"))
+    parser.add_argument("--device", choices=("cpu", "mps"), default=os.getenv("EDGE_DEVICE", "cpu"))
+    parser.add_argument("--inference-url", default=os.getenv("EDGE_INFERENCE_URL"))
+    parser.add_argument(
+        "--ground-plane", choices=("auto", "wildtrack", "off"),
+        default=os.getenv("EDGE_GROUND_PLANE", "auto"),
+        help="apply WILDTRACK calibration to the default recordings or opt in for alternate copies",
+    )
     args = parser.parse_args()
     if bool(args.cam01) != bool(args.cam03):
         parser.error("provide both camera video paths when overriding the defaults")
-    if not args.model.is_file():
-        parser.error(f"YOLO weights not found at {args.model}")
-    if args.imgsz <= 0:
-        parser.error("--imgsz must be positive")
-
-    torch.set_num_threads(2)
     cv2.setNumThreads(1)
-    model = YOLO(str(args.model))
-    if model.task != "detect":
-        parser.error(f"{args.model.name} must be an object detection model")
-    person_classes = [index for index, name in model.names.items() if name.casefold() == "person"]
-    if not person_classes:
-        parser.error(f"{args.model.name} has no 'person' class")
+    try:
+        detector = (
+            RemoteDetector(args.inference_url) if args.inference_url
+            else YoloDetector(args.model, args.device, args.imgsz)
+        )
+    except (httpx.HTTPError, KeyError, ValueError) as error:
+        parser.error(str(error))
     paths = (args.cam01, args.cam03)
     if not args.cam01 and any(Path(path).is_file() for path in DEFAULT_VIDEOS):
         paths = DEFAULT_VIDEOS
 
     synthetic = not paths[0]
+    use_calibration = not synthetic and (
+        args.ground_plane == "wildtrack"
+        or (args.ground_plane == "auto"
+            and tuple(map(os.path.realpath, paths)) == tuple(map(os.path.realpath, DEFAULT_VIDEOS)))
+    )
+    projectors = (
+        {camera: GroundPlaneProjector.for_camera(camera) for camera in CAMERAS}
+        if use_calibration else {}
+    )
+    ground_area = GroundRegion.wildtrack() if use_calibration else None
+
+    @lru_cache(maxsize=4)
+    def inference_region(camera: str, width: int, height: int) -> InferenceRegion | None:
+        if ground_area is None:
+            return None
+        return projectors[camera].inference_region(ground_area, width, height)
+
+    def prepare(frame: Frame) -> tuple[np.ndarray, InferenceRegion | None]:
+        height, width = frame.image.shape[:2]
+        region = inference_region(frame.camera_id, width, height)
+        return (frame.image if region is None else region.crop(frame.image)), region
+
     cam03_offset = args.cam03_offset_ms if args.cam03_offset_ms is not None else (30 if synthetic else 0)
     offsets = (args.cam01_offset_ms, cam03_offset)
     if synthetic:
@@ -150,29 +184,61 @@ def main() -> None:
             for camera, path, offset in zip(CAMERAS, paths, offsets)
         ]
 
-    producer = Producer({
-        "bootstrap.servers": os.getenv("KAFKA_BOOTSTRAP_SERVERS", "127.0.0.1:9092"),
+    topic = os.getenv("KAFKA_DETECTIONS_TOPIC", INPUT_TOPIC)
+    kafka = kafka_connection(os.getenv("KAFKA_BOOTSTRAP_SERVERS", "127.0.0.1:9092"))
+    delivery_timeout_seconds = 10
+    producer_settings = {
+        **kafka,
         "enable.idempotence": True,
-        "message.timeout.ms": 10000,
-    })
+    }
+    if kafka["security.protocol"] == "SASL_SSL":
+        delivery_timeout_seconds = 120
+        producer_settings.update({
+            "request.timeout.ms": 60_000,
+            "message.max.bytes": 1_000_000,
+        })
+    producer_settings["message.timeout.ms"] = delivery_timeout_seconds * 1000
+    producer = Producer(producer_settings)
     site_id = os.getenv("SITE_ID", "PLAZA_01")
     session_id = uuid4().hex[:12]
     origin_ms = time.time_ns() // (SLOT_MS * 1_000_000) * SLOT_MS
     started_at = time.monotonic() - min(0, *offsets) / 1000
     source_type = "synthetic" if synthetic else "recorded"
     print(f"Streaming {source_type} video for {CAMERAS[0]} and {CAMERAS[1]} ({session_id})", flush=True)
-    print(f"Running {args.model.name} on the edge producer CPU at image size {args.imgsz}", flush=True)
+    inference_location = args.inference_url or f"{args.device.upper()} at image size {args.imgsz}"
+    print(f"Running {detector.name} on {inference_location}", flush=True)
+    if use_calibration:
+        print("Running inference inside the shared WILDTRACK ground region", flush=True)
 
-    def send(frame: Frame, result: Results | None) -> None:
+    def send(frame: Frame, result: Results | None, region: InferenceRegion | None = None) -> None:
         capture_ms = origin_ms + frame.relative_ms
         jpeg = None
         detections = None
+        ground_points = None
         inference_ms = None
         if result is not None:
+            if region is not None:
+                height, width = frame.image.shape[:2]
+                box_data = result.boxes.data.cpu().clone()
+                box_data[:, [0, 2]] += region.x
+                box_data[:, [1, 3]] += region.y
+                ground_xy = projectors[frame.camera_id].project_boxes(
+                    box_data[:, :4].numpy().astype(np.float64), width, height,
+                )
+                keep = ground_area.contains(ground_xy)
+                ground_points = [
+                    {"x_m": round(float(x), 3), "y_m": round(float(y), 3)}
+                    for x, y in ground_xy[keep]
+                ]
+                result = Results(
+                    region.draw_outline(frame.image), path=result.path, names=result.names,
+                    boxes=box_data[torch.from_numpy(keep)], speed=result.speed,
+                )
             boxes = result.boxes.cpu()
+            box_xyxy = boxes.xyxy.numpy()
             detections = [
                 {"bbox_xyxy": [round(value, 2) for value in bbox], "confidence": round(score, 4)}
-                for bbox, score in zip(boxes.xyxy.tolist(), boxes.conf.tolist())
+                for bbox, score in zip(box_xyxy.tolist(), boxes.conf.tolist())
             ]
             inference_ms = round(result.speed["inference"], 1)
             ok, encoded = cv2.imencode(".jpg", result.plot(), [cv2.IMWRITE_JPEG_QUALITY, 75])
@@ -180,7 +246,7 @@ def main() -> None:
                 raise RuntimeError(f"JPEG encoding failed for {frame.camera_id} frame {frame.frame_id}")
             jpeg = base64.b64encode(encoded).decode("ascii")
         producer.produce(
-            INPUT_TOPIC,
+            topic,
             key=f"{site_id}/{session_id}/{frame.camera_id}",
             partition=CAMERAS.index(frame.camera_id),
             timestamp=capture_ms,
@@ -191,9 +257,10 @@ def main() -> None:
                 "frame_id": frame.frame_id,
                 "capture_ms": capture_ms,
                 "source_type": source_type,
-                "detector": args.model.name,
+                "detector": detector.name,
                 "inference_ms": inference_ms,
                 "detections": detections,
+                "ground_points": ground_points,
                 "jpeg_base64": jpeg,
             }),
             on_delivery=delivery_report,
@@ -207,13 +274,10 @@ def main() -> None:
             frames = list(slot)
             last_relative_ms = frames[-1].relative_ms
             time.sleep(max(0, started_at + last_relative_ms / 1000 - time.monotonic()))
-            results = model.predict(
-                [frame.image for frame in frames],
-                device="cpu", imgsz=args.imgsz, conf=0.30, iou=0.50,
-                classes=person_classes, verbose=False,
-            )
-            for frame, result in zip(frames, results, strict=True):
-                send(frame, result)
+            images, regions = zip(*(prepare(frame) for frame in frames), strict=True)
+            results = detector.predict(list(images))
+            for frame, result, region in zip(frames, results, regions, strict=True):
+                send(frame, result, region)
         # Advance both Kafka partitions beyond the last window on a finite replay.
         end_ms = last_relative_ms + 400
         time.sleep(max(0, started_at + end_ms / 1000 - time.monotonic()))
@@ -222,9 +286,11 @@ def main() -> None:
     except KeyboardInterrupt:
         pass
     finally:
+        if isinstance(detector, RemoteDetector):
+            detector.close()
         for source in sources:
             source.close()
-        if producer.flush(10):
+        if producer.flush(delivery_timeout_seconds):
             raise RuntimeError("Kafka did not acknowledge every queued frame")
 
 

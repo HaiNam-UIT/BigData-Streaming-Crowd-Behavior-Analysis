@@ -5,6 +5,8 @@ tổng hợp bằng Kafka + Flink và dự báo occupancy/flow.
 
 Thiết kế đầy đủ: [PROJECT_DESIGN_AND_DATA.md](PROJECT_DESIGN_AND_DATA.md).
 
+Xem [hướng dẫn Terraform](infra/azure/README.md) để triển khai hạ tầng demo trên Azure.
+
 ## Trạng thái hiện tại (cập nhật 12/2026)
 
 | Phase | Nội dung | Trạng thái |
@@ -186,7 +188,15 @@ docker compose --profile demo up -d --wait
 
 Mở [Streamlit](http://127.0.0.1:8501) để xem `CAM01` và `CAM03` cạnh nhau. Producer đọc `data/raw/cam01.mp4` và `data/raw/cam03.mp4`, chạy YOLO trên CPU để mô phỏng thiết bị biên, rồi gửi ảnh JPEG đã vẽ bounding box cùng tọa độ và độ tin cậy của từng detection vào Kafka. Nếu cả hai video đều vắng mặt, producer dùng hai cảnh tổng hợp làm đầu vào YOLO.
 
-Flink ghép khung hình trong cửa sổ 100 ms theo timestamp. Streamlit hiển thị các bounding box, số người phát hiện được, thời gian inference và độ lệch giữa hai góc nhìn. Theo dõi job trên [Flink](http://127.0.0.1:8081).
+Job **PyFlink camera pairing and ground fusion** đọc Kafka, ghép khung hình theo event time trong cửa sổ 100 ms, hợp nhất detection và gán Map ID. Streamlit đọc kết quả từ Kafka để hiển thị. Mở [Flink](http://127.0.0.1:8081) để xem job và operator **Pair 100 ms frames and fuse ground tracks**.
+
+Với hai video WILDTRACK mặc định, đường viền vàng đánh dấu cùng một vùng mặt đất được định nghĩa trong `configs/wildtrack_ground.json`. Producer cắt khung hình tới vùng quan sát, che phần ngoài vùng đưa vào YOLO và chừa phần ảnh phía trên mặt đất để thấy cả người gần ranh giới. Producer chỉ giữ detection có điểm giữa cạnh dưới của bounding box chiếu vào trong vùng.
+
+**Đồng bộ không gian.** Producer hiệu chỉnh méo ống kính và dùng homography riêng của mỗi camera để chiếu vị trí chân về cùng hệ tọa độ (mét). Biểu đồ **Unified ground plane** hiển thị vị trí từ cả hai camera trên cùng mặt phẳng. [Calibration WILDTRACK của EPFL](https://www.epfl.ch/labs/cvlab/data/data-wildtrack/)
+
+**Đồng bộ thời gian.** Producer cộng offset của từng camera vào timestamp video trên cùng mốc phát. Flink ghép khung hình trong cùng cửa sổ 100 ms. Dashboard hiển thị **Capture skew**, độ chênh giữa hai timestamp sau khi áp dụng offset.
+
+**Ghép detection giữa camera.** Với độ lệch tối đa 50 ms, PyFlink ghép hai vị trí nếu chúng là ứng viên gần nhau nhất ở cả hai phía, cách nhau tối đa 0,75 m và đủ tách biệt với ứng viên kế tiếp. Cặp ghép hiện thành một điểm tại trung điểm, có nguồn **Both cameras**. Các điểm còn lại giữ nguồn camera. **Map ID** là mã theo dõi ngắn hạn của phiên replay. Khi vị trí chiếu gần nhau hoặc bị che khuất, số người trên bản đồ là ước lượng.
 
 Có thể ghi đè đường dẫn video, offset và cấu hình YOLO trong `.env`.
 
@@ -195,11 +205,61 @@ CAM01_VIDEO=data/raw/cam01.mp4
 CAM03_VIDEO=data/raw/cam03.mp4
 CAM01_OFFSET_MS=0
 CAM03_OFFSET_MS=0
+EDGE_MODEL_PATH=artifacts/models/yolo11n.pt
+EDGE_GROUND_PLANE=auto
 EDGE_MODEL_PATH=artifacts/models/plaza-yolo26n-v7.pt
 EDGE_IMGSZ=512
 ```
 
 Đặt offset theo mốc chung đo được trong hai video. Offset dương nghĩa là video bắt đầu muộn hơn. Chạy lại lệnh Compose để áp dụng cấu hình.
+
+`EDGE_GROUND_PLANE=auto` bật homography cho hai đường dẫn mặc định. Dùng `wildtrack` nếu trỏ đến bản sao của đúng hai góc quay này, hoặc `off` để tắt.
+
+### Chạy YOLO trên GPU Apple Silicon
+
+Chạy producer trực tiếp trên macOS bằng PyTorch MPS. Kafka, Flink và Streamlit tiếp tục chạy trong Docker. Từ thư mục gốc, dùng `uv` để chạy producer với Python arm64.
+
+```bash
+docker compose --profile demo stop demo-producer
+docker compose --profile demo up -d --wait demo-flink streamlit
+uv run --python 3.13 --with-requirements producer/requirements.txt \
+  --with 'torch==2.11.0' --with 'torchvision==0.26.0' \
+  python -u -m producer.camera_producer --device mps
+```
+
+Producer kết nối đến Kafka qua `127.0.0.1:9092`. Nếu dùng cổng khác, đặt `KAFKA_BOOTSTRAP_SERVERS` cho lệnh chạy producer. Streamlit vẫn mở ở cổng 8501.
+
+### FastAPI và dashboard React
+
+FastAPI giữ model YOLO trong bộ nhớ và nhận một hoặc hai ảnh ở `POST /api/infer`. Producer vẫn thực hiện homography và gửi kết quả vào Kafka. PyFlink ghép hai góc nhìn và phát track đã hợp nhất. FastAPI chuyển các cặp JPEG cùng tọa độ sang React qua `/ws/live` trên cùng cổng.
+
+Chạy từ thư mục gốc. Trên Apple Silicon, đặt `EDGE_DEVICE=mps` cho FastAPI. Dùng `EDGE_DEVICE=cpu` cho môi trường CPU.
+
+```bash
+docker compose --profile demo stop demo-producer
+docker compose --profile demo up -d --wait demo-flink
+uv venv --python 3.13 .venv
+uv pip install --python .venv/bin/python -r server/requirements.txt 'torch==2.11.0' 'torchvision==0.26.0'
+npm ci --prefix web
+npm run build --prefix web
+EDGE_DEVICE=mps .venv/bin/python -m uvicorn server.app:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+Trong terminal thứ hai, chạy producer qua API.
+
+```bash
+.venv/bin/python -u -m producer.camera_producer --inference-url http://127.0.0.1:8000
+```
+
+Mở [Plaza monitor](http://127.0.0.1:8000). **Freeze view** giữ hình và map tại cặp frame đang xem trong trình duyệt. **Resume view** trở về cặp mới nhất. Khi chỉnh React, `npm run dev --prefix web` mở Vite với proxy API và WebSocket về FastAPI.
+
+### Xử lý và lưu trạng thái trong PyFlink
+
+Luồng chính nằm trong `streaming/camera_demo.py`. Kafka cung cấp event time từ timestamp producer gắn vào mỗi record. PyFlink phân vùng theo `(site_id, session_id)`, chờ watermark với độ trễ 200 ms, rồi xuất một record cho mỗi cửa sổ có frame. Logic tạo record nằm trong `streaming/camera_pairing.py` và logic ghép người trong `streaming/fusion.py`. Có thể thêm phép biến đổi DataStream trên các dict đã hợp nhất trước bước mã hóa JSON cho Kafka.
+
+Embedded RocksDB lưu frame đang chờ ghép và các track đang hoạt động trong `MapState`. `ValueState` lưu ID kế tiếp. Timer theo event time xóa track vắng mặt quá 800 ms. Flink tạo checkpoint tăng dần mỗi 5 giây trong volume `flink-checkpoints`, lưu cả trạng thái và offset Kafka. Tab **Checkpoints** trong Flink UI hiển thị các lần checkpoint hoàn tất. [Flink state backends](https://nightlies.apache.org/flink/flink-docs-release-2.2/docs/ops/state/state_backends/) · [Flink checkpointing](https://nightlies.apache.org/flink/flink-docs-release-2.2/docs/dev/datastream/fault-tolerance/checkpointing/)
+
+Khi chủ động gửi lại job từ checkpoint, truyền đường dẫn **External Path** của checkpoint vào `FLINK_RESTORE_PATH` lúc khởi chạy service `demo-flink`. Kafka sink dùng at-least-once. Dashboard bỏ qua cửa sổ đã hiển thị khi nhận lại cùng timestamp.
 
 ## Cấu trúc repo
 
@@ -227,6 +287,10 @@ workers/
 └── camera_events.py     phát camera-metrics, zone-state và zone-crossings
 
 streaming/
+├── camera_demo.py      job PyFlink ghép frame và theo dõi trên mặt phẳng
+├── camera_pairing.py   quy tắc cửa sổ và record đã ghép
+├── fusion.py           ghép detection và gán Map ID
+├── crowd_stream_job.py (chưa làm — tổng hợp chỉ số)
 ├── camera_demo.sql     ghép khung hình theo thời điểm ghi hình trong Flink
 ├── crowd_stream_job.py tổng hợp sự kiện Kafka theo phút bằng Spark
 └── rules.py            (chưa làm — quy tắc cảnh báo)

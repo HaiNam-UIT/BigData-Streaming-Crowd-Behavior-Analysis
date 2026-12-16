@@ -9,6 +9,16 @@ x-flink: &flink
       ADD --chmod=644 --checksum=sha256:f3db8802b23523d6dbc2142ac6c6a5fecdc99881b24d5e1db82256aa32568b6e \
         https://repo.maven.apache.org/maven2/org/apache/flink/flink-sql-connector-kafka/5.1.0-2.2/flink-sql-connector-kafka-5.1.0-2.2.jar \
         /opt/flink/lib/flink-sql-connector-kafka-5.1.0-2.2.jar
+      USER root
+      RUN apt-get update \
+          && apt-get install -y --no-install-recommends python3-venv python3-dev build-essential \
+          && rm -rf /var/lib/apt/lists/* \
+          && python3 -m venv /opt/pyflink \
+          && install -d -o flink -g flink /opt/flink/checkpoints
+      RUN --mount=type=cache,target=/root/.cache/pip \
+          /opt/pyflink/bin/pip install apache-flink==2.2.2
+      ENV PATH="/opt/pyflink/bin:$PATH"
+      USER flink
 
 services:
   postgres:
@@ -101,6 +111,8 @@ services:
       timeout: 3s
       retries: 12
       start_period: 15s
+    volumes:
+      - flink-checkpoints:/opt/flink/checkpoints
 
   taskmanager:
     <<: *flink
@@ -113,6 +125,8 @@ services:
         jobmanager.rpc.address: jobmanager
         taskmanager.memory.process.size: 1536m
         taskmanager.numberOfTaskSlots: 2
+    volumes:
+      - flink-checkpoints:/opt/flink/checkpoints
 
   demo-flink:
     <<: *flink
@@ -120,13 +134,25 @@ services:
     depends_on:
       taskmanager:
         condition: service_started
-    command: ["/opt/flink/bin/sql-client.sh", "-f", "/demo/camera_demo.sql"]
+    command:
+      - /bin/bash
+      - -ec
+      - |
+        restore=()
+        if [[ -n "$${FLINK_RESTORE_PATH:-}" ]]; then
+          restore=(-s "$$FLINK_RESTORE_PATH")
+        fi
+        exec /opt/flink/bin/flink run -m jobmanager:8081 "$${restore[@]}" \
+          -py /app/streaming/camera_demo.py -pyfs /app/streaming/camera_pairing.py,/app/streaming/fusion.py \
+          -pyclientexec /opt/pyflink/bin/python -pyexec /opt/pyflink/bin/python
     environment:
+      FLINK_RESTORE_PATH: ${FLINK_RESTORE_PATH:-}
       FLINK_PROPERTIES: |
         jobmanager.rpc.address: jobmanager
         rest.address: jobmanager
     volumes:
-      - ./streaming/camera_demo.sql:/demo/camera_demo.sql:ro
+      - ./streaming:/app/streaming:ro
+      - ./configs/wildtrack_ground.json:/app/configs/wildtrack_ground.json:ro
 
   demo-producer:
     profiles: [demo]
@@ -143,7 +169,7 @@ services:
     depends_on:
       demo-flink:
         condition: service_started
-    command: ["python", "-u", "/app/camera_producer.py"]
+    command: ["python", "-u", "/app/producer/camera_producer.py"]
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       CAM01_VIDEO: ${CAM01_VIDEO:-}
@@ -152,8 +178,10 @@ services:
       CAM03_OFFSET_MS: ${CAM03_OFFSET_MS:-}
       EDGE_MODEL_PATH: ${EDGE_MODEL_PATH:-artifacts/models/plaza-yolo26n-v7.pt}
       EDGE_IMGSZ: ${EDGE_IMGSZ:-512}
+      EDGE_GROUND_PLANE: ${EDGE_GROUND_PLANE:-auto}
     volumes:
-      - ./producer/camera_producer.py:/app/camera_producer.py:ro
+      - ./producer:/app/producer:ro
+      - ./configs/wildtrack_ground.json:/app/configs/wildtrack_ground.json:ro
       - ./data:/app/data:ro
       - ./artifacts/models:/app/artifacts/models:ro
 
@@ -171,13 +199,14 @@ services:
     depends_on:
       kafka-init:
         condition: service_completed_successfully
-    command: ["streamlit", "run", "/app/app.py", "--server.address=0.0.0.0", "--server.headless=true", "--browser.gatherUsageStats=false"]
+    command: ["streamlit", "run", "/app/dashboard/app.py", "--server.address=0.0.0.0", "--server.headless=true", "--browser.gatherUsageStats=false"]
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
     ports:
       - "127.0.0.1:${STREAMLIT_PORT:-8501}:8501"
     volumes:
-      - ./dashboard/app.py:/app/app.py:ro
+      - ./dashboard:/app/dashboard:ro
+      - ./configs/wildtrack_ground.json:/app/configs/wildtrack_ground.json:ro
     healthcheck:
       test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8501/_stcore/health', timeout=2)"]
       interval: 5s
@@ -186,4 +215,5 @@ services:
 
 volumes:
   kafka-data:
+  flink-checkpoints:
   postgres-data:
