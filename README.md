@@ -307,6 +307,6 @@ Kết quả GRU này thuộc thử nghiệm trước GD5.1. Cần đo lại trê
 - [x] **GD6.1 · Phát lại** [Mở dashboard Streamlit cho 7 camera](docs/gd6-1.md). Xem tình trạng nguồn, bản đồ mật độ, lưu lượng, dự báo, lịch sử và cảnh báo trên 210 mốc của phiên V7. Chọn một cảnh báo để xem ảnh đồng bộ và hướng qua vạch.
 - [x] **GD6.1 · Dữ liệu trực tiếp** [Theo dõi phiên Kafka và Spark](docs/gd6-2.md). Hiển thị dữ liệu từ worker GD4–GD5 sau khi đối chiếu với PostgreSQL và ghi nhận mốc trình duyệt cập nhật.
 - [x] **GD6.2** [Benchmark từ Kafka đến trình duyệt với 1, 3 và 7 camera](docs/gd6-2.md). Trên cùng 82 giây, worker đạt 10,01 / 24,25 / 28,10 ảnh/s. Độ trễ hiển thị p95 lần lượt 8,21 / 26,83 / 120,04 giây. Đã đo hàng đợi, Spark và CPU/GPU. Chọn 1 camera cho demo trực tiếp ở 10 FPS.
-- [ ] **GD6.3** Thử mất nguồn và khôi phục dịch vụ. Ghi số sự kiện thiếu hoặc trùng.
+- [x] **GD6.3** [Thử mất nguồn CAM07 và khôi phục Spark](docs/gd6-3.md). Đối chiếu 120 sự kiện trên 7 camera, không thiếu hoặc trùng sau khi chạy lại lô.
 - [ ] **GD6.4** Phân tích điểm nghẽn và đề xuất mở rộng đến 100–1.000 camera. Tách số đo thực khỏi dự tính.
 - [ ] **GD6.5** Tổng hợp kết quả AI và hệ thống, hoàn thiện báo cáo và chạy lại demo từ tài liệu cài đặt.

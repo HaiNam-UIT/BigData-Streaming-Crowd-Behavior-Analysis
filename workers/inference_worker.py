@@ -17,7 +17,7 @@ from confluent_kafka import Consumer
 
 from ai_service.config import DEFAULT_CONFIG_PATH, REPO_ROOT, load_yaml
 from ai_service.detection_api import FrameResult, MAX_BATCH
-from producer.plaza_replay import SOURCES, TOPIC, broker, load_sources
+from producer.plaza_replay import SOURCES, TOPIC, broker, session_sources
 from workers.frame_stream import TickBuffer, consume_ticks, subscribe
 
 
@@ -114,7 +114,7 @@ def infer(client, cameras, events, pool, codec, timing=None):
 
 def run(report, directory, url, codec, timeout, publish_events=False, trace=False, dashboard=False):
     cfg = load_yaml(SOURCES)
-    sources = load_sources(cfg, report.get("cameras"))
+    sources = session_sources(cfg, report)
     if report["site_id"] != cfg["site_id"] or len(sources) > MAX_BATCH:
         raise ValueError("Unexpected site or batch size")
     buffer = TickBuffer(sources, report["site_id"], report["session_id"], report["start_tick"], report["stop_tick"])

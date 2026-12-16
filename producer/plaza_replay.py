@@ -1,7 +1,7 @@
 """Publish synchronized Plaza frame references, one record per camera per tick."""
 
 import argparse
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import timedelta, timezone
 import json
 import math
@@ -55,6 +55,29 @@ def load_sources(cfg, cameras=None):
     if set(sources) != selected or {c["camera_id"] for c in cfg["cameras"]} != names:
         raise ValueError("Camera list must match the timeline")
     return sources
+
+
+def session_sources(cfg, report):
+    """Keep the base timeline immutable. Only a named GD6.3 run can inject a gap."""
+    sources = load_sources(cfg, report.get("cameras"))
+    if "test_gap" in report:
+        camera, start, stop = report["test_gap"]
+        if (not report["session_id"].startswith("gd63-") or camera not in sources
+                or not report["start_tick"] < start < stop < report["stop_tick"]):
+            raise ValueError("Expected a bounded GD6.3 camera outage")
+        sources[camera] = with_gap(sources[camera], start, stop)
+    return sources
+
+
+def with_gap(source, start, stop):
+    if not 0 <= start < stop <= source.clock.ticks:
+        raise ValueError("Invalid outage interval")
+    parts = []
+    for a, b, lag in source.clock.segments:
+        for left, right in ((a, min(b, start+lag)), (max(a, stop+lag), b)):
+            if left < right:
+                parts.append((left, right, lag))
+    return replace(source, clock=replace(source.clock, segments=tuple(parts)))
 
 
 def frame_event(source, tick, site, session):

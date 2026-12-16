@@ -11,6 +11,7 @@ param(
     [switch]$Live,
     [switch]$Store,
     [switch]$Dashboard,
+    [ValidateSet('fault','restart')][string]$Recovery,
     [int]$LiveSeconds = 0
 )
 $ErrorActionPreference = 'Stop'
@@ -40,7 +41,10 @@ $params = @('streaming/crowd_stream_job.py', '--out', $Out, '--watermark', $Wate
 if ($Store) { $params += '--store' }
 if ($Live) { $params += '--live' }
 if ($LiveSeconds) { $params += @('--live-seconds', $LiveSeconds) }
-if ($Benchmark) {
+if ($Recovery) {
+    if (!$PSBoundParameters.ContainsKey('Out') -or $Session -or $Benchmark) { throw 'Specify only -Recovery and -Out.' }
+    $params = @('evaluation/gd63_spark.py', '--out', $Out, '--phase', $Recovery)
+} elseif ($Benchmark) {
     if (!$PSBoundParameters.ContainsKey('Out')) { throw 'Specify an output directory for the benchmark.' }
     $params = @('evaluation/benchmark_gd3.py', '--out', $Out, '--mode', $Benchmark,
                 '--start', $StartTick, '--ticks', $Ticks, '--counts') + $Counts

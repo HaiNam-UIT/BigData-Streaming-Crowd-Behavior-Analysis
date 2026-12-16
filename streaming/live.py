@@ -142,6 +142,8 @@ class LiveWindows:
                            flow_confirmed_1m=sum(x.confirmed for x in ctx) if len(ctx)==6 else None,
                            status="OK" if n == 100 else "NO_DATA", score=None, flag=False,
                            display_active="|".join(sorted(state.active)))
+            if b["seen"][c] < 100:
+                rows[c].update(flow=None, IN=None, OUT=None, FORWARD=None, REVERSE=None)
         if features:
             for c, score in zip(features, -self.model.score_samples(list(features.values()))):
                 flag = bool(score > self.threshold)
