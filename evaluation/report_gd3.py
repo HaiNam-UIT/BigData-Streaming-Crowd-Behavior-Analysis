@@ -93,9 +93,15 @@ def report(path):
     latency = [tick["done_ms"] - sent[tick["tick"], cam] for tick in ticks for cam in cameras]
     host = [(cpu, mem) for t, cpu, mem in info["resources"] if start <= t <= end]
     gpu = []
+    unavailable_gpu_samples = 0
     for line in (path / "gpu.log").read_text().splitlines():
         stamp, usage, memory = line.split(", ")
         if start <= datetime.strptime(stamp, "%Y/%m/%d %H:%M:%S.%f").timestamp()*1000 <= end:
+            # Some Windows drivers briefly return this string on device wake-up.
+            # Keep the raw log and disclose gaps rather than treating them as idle.
+            if usage == "[Unknown Error]" or memory == "[Unknown Error]":
+                unavailable_gpu_samples += 1
+                continue
             gpu.append((int(usage), int(memory)))
     if not host or not gpu:
         raise ValueError("No CPU/GPU samples")
@@ -112,6 +118,8 @@ def report(path):
                   available_ram_min_mib=min(x[1] for x in host), gpu_mean=round(mean(x[0] for x in gpu), 1),
                   vram_max_mib=max(x[1] for x in gpu), gpu_samples=len(gpu), cpu_samples=len(host),
                   events=audit["verified"], per_camera=cameras, tracking_sha256=hashes.hexdigest())
+    if unavailable_gpu_samples:
+        result["unavailable_gpu_samples"] = unavailable_gpu_samples
     if info["mode"] != "worker":
         progress = load(path / "spark" / "progress.jsonl")
         batches = [b for b in progress["batches"] if b["updated"]]

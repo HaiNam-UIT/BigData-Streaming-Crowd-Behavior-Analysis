@@ -1,5 +1,4 @@
-"""Streamlit entry point for the seven-camera V7 replay."""
-import json
+"""Streamlit entry point for the official H demo and archived GD6.1 replay."""
 from pathlib import Path
 import sys
 
@@ -10,8 +9,10 @@ if str(HERE.parent) not in sys.path:
     sys.path.insert(0, str(HERE.parent))
 from dashboard.session import build
 from dashboard.frames import PREVIEWS
+from dashboard import official
 
-st.set_page_config(page_title="Plaza · Giám sát quảng trường", layout="wide", initial_sidebar_state="collapsed")
+archive = st.query_params.get("replay") == "gd61"
+st.set_page_config(page_title="Plaza · " + ("GD6.1" if archive else "Demo H"), layout="wide", initial_sidebar_state="collapsed")
 st.html("""<style>
 [data-testid=stHeader], [data-testid=stToolbar] {display:none}
 .stApp {background:#f4f6fa}
@@ -21,21 +22,19 @@ st.html("""<style>
 
 
 @st.cache_data(show_spinner="Đang đọc phiên Plaza 01…")
-def load_session_json():
-    return json.dumps(build(), allow_nan=False, separators=(",", ":")).replace("<", "\\u003c")
-
-
-def page(payload):
-    source = (HERE / "plaza.html").read_text(encoding="utf8")
-    return (source.replace("/*STYLE*/", (HERE / "plaza.css").read_text(encoding="utf8"))
-            .replace("/*APP*/", (HERE / "plaza.js").read_text(encoding="utf8"))
-            .replace("/*SESSION*/", payload))
+def load_replay(archived):
+    if archived:
+        return official.render(build(), None)
+    data = official.build()
+    official.prepare_photos()
+    return official.render(data, "/app/static/plaza/" + official.SESSION)
 
 
 try:
-    payload = load_session_json()
+    page = load_replay(archive)
 except (OSError, ValueError, KeyError, AssertionError) as exc:
-    st.error("Chưa thể mở phiên V7. Kiểm tra các tệp đầu vào theo docs/gd6-1.md.")
+    st.error("Kiểm tra các tệp GD6.1 trong docs/gd6-1.md." if archive else
+             "Chưa mở được phiên H. Kiểm tra dữ liệu theo docs/plaza-h.md hoặc mở bản HTML đã giải nén.")
     st.code(str(exc))
     if st.button("Đọc lại dữ liệu"):
         st.rerun()
@@ -44,4 +43,4 @@ except (OSError, ValueError, KeyError, AssertionError) as exc:
 if not st.get_option("server.enableStaticServing") or not PREVIEWS.exists():
     st.warning("Ảnh camera chưa sẵn sàng. Tạo ảnh và bật phục vụ tệp tĩnh theo docs/gd6-1.md.")
 
-st.iframe(page(payload), height="content", alt="Giám sát Plaza 01 trên 7 camera")
+st.iframe(page, height="content", alt="Giám sát Plaza 01 trên 7 camera")

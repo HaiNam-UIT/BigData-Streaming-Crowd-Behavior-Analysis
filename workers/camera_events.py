@@ -20,7 +20,8 @@ TOPICS = ("camera-metrics", "zone-state", "zone-crossings")
 class CameraEvents:
     """One session and camera. Each zone has one owner in the Plaza geometry."""
 
-    def __init__(self, source, session, zone, lines, cfg, camera_seconds, zone_seconds, track_buffer):
+    def __init__(self, source, session, zone, lines, cfg, camera_seconds, zone_seconds, track_buffer,
+                 *, counter="legacy"):
         self.clock = source.clock
         self.site = session["site_id"]
         self.session = session["session_id"]
@@ -47,6 +48,17 @@ class CameraEvents:
         self.windows = {}
         self.counts = []
         self.missing = 0
+        self.plaza_e = None
+        self.plaza_h = None
+        self.last_hits = []
+        if counter in ("E", "H"):
+            from workers.plaza_e import PlazaE
+            self.plaza_e = PlazaE(lines, self.clock.fps)
+            if counter == "H" and self.camera == "CAM07":
+                from workers.plaza_h_runtime import PlazaH
+                self.plaza_h = PlazaH(source, lines)
+        elif counter != "legacy":
+            raise ValueError("Unknown line counter")
 
     def stamp(self, tick):
         return (self.clock.epoch.astimezone(timezone.utc) + timedelta(seconds=tick / self.clock.fps)).isoformat()
@@ -56,7 +68,7 @@ class CameraEvents:
                     window_start=self.stamp(max(self.start, bucket * size)),
                     window_end=self.stamp(min(self.stop, (bucket + 1) * size)))
 
-    def update(self, row):
+    def update(self, row, *, view=None):
         tick = row["tick"]
         if (tick != self.next_tick or tick >= self.stop or row["camera_id"] != self.camera
                 or row["session_id"] != self.session or row["site_id"] != self.site
@@ -69,6 +81,12 @@ class CameraEvents:
                 or observed != (row["frame_id"] is not None) or observed != (count is not None)
                 or len(tracks) > (count or 0) or len({t["track_id"] for t in tracks}) != len(tracks)):
             raise ValueError("Invalid observations")
+        if self.plaza_h is not None:
+            if (view is None or view.tick != tick or observed != (view.frame is not None)
+                    or observed != (view.boxes is not None)):
+                raise ValueError("CAM07 H requires the aligned detail view, including missing ticks")
+        elif view is not None:
+            raise ValueError("Unexpected CAM07 detail view")
         self.next_tick += 1
         out = []
         if observed:
@@ -94,6 +112,32 @@ class CameraEvents:
             if window["inflow"] is None:
                 window.update(inflow=0, outflow=0)
             window["occupancy"] = sum(self.zone.contains(*t["bottom_center_xy"]) for t in tracks)
+
+        if self.plaza_e is not None:
+            self.last_hits = self.plaza_e.update(tick, tracks, self.next_tick == self.stop)
+            for hit in self.last_hits:
+                line = self.plaza_e.lines[hit.line]
+                frame = self.clock.source_frame(hit.frame)
+                if frame is None:
+                    raise ValueError("E event without an observed source frame")
+                if line["line_type"] == "boundary":
+                    field = "inflow" if hit.direction == "IN" else "outflow"
+                    self.windows[hit.frame // self.zone_size][field] += 1
+                out.append(("zone-crossings", dict(
+                    site_id=self.site, session_id=self.session, camera_id=self.camera,
+                    line_id=hit.line, line_type=line["line_type"], edge_id=line["edge_id"] or None,
+                    zone_id=line["zone_id"] or None, track_id=hit.track, frame_id=frame,
+                    timestamp=self.stamp(hit.frame), direction=hit.direction, x=hit.x, y=hit.y)))
+            # H supplements flow only. Publish the same records to Kafka and LiveWindows.
+            if self.plaza_h is not None:
+                out.extend(self.plaza_h.append(self, view))
+            # Only D can add a boundary event, up to 12 ticks after a raw change.
+            from workers.plaza_e import PHASE
+            for index in list(self.windows):
+                if self.next_tick < self.stop and (index+1)*self.zone_size+PHASE.horizon > self.next_tick:
+                    break
+                out.append(("zone-state", self.windows.pop(index)))
+            return out
 
         for track in tracks:
             tid = track["track_id"]
@@ -132,7 +176,9 @@ class CameraEvents:
         return out
 
 
-def build_counters(sources, session, sizes, track_buffers):
+def build_counters(sources, session, sizes, track_buffers, *, counter="legacy"):
+    if counter == "H" and "CAM07" not in sources:
+        raise ValueError("Counter H needs CAM07")
     geometry = load_yaml(GEOMETRY)
     zones = [z for z in load_zones_from_dict(geometry) if z.camera_id in sources]
     lines = load_lines_from_dict(geometry)
@@ -150,7 +196,8 @@ def build_counters(sources, session, sizes, track_buffers):
             raise ValueError(f"Expected geometry in 960 x 540 for {z.camera_id}")
         cfg = LineCountingConfig(fps=src.clock.fps, **geometry["line_counting"])
         result[z.camera_id] = CameraEvents(src, session, z, selected, cfg, seconds,
-                                           geometry["zone_occupancy"]["window_seconds"], track_buffers[z.camera_id])
+                                           geometry["zone_occupancy"]["window_seconds"], track_buffers[z.camera_id],
+                                           counter=counter)
     return result
 
 
@@ -167,9 +214,9 @@ class EventPublisher:
         self.deliveries = {topic: Delivery() for topic in TOPICS}
         self.sent = Counter()
 
-    def update(self, row):
+    def update(self, row, *, view=None):
         self.producer.poll(0)
-        records = self.counters[row["camera_id"]].update(row)
+        records = self.counters[row["camera_id"]].update(row, view=view)
         for topic, record in records:
             key, value = encode_event(topic, record)
             delivery = self.deliveries[topic]

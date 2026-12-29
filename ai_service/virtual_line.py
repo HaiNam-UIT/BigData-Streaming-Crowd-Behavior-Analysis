@@ -33,6 +33,8 @@ from typing import Any, Iterable, Sequence
 import numpy as np
 import pandas as pd
 
+from spatial.polygon import covers_xy
+
 logger = logging.getLogger(__name__)
 
 Point = tuple[float, float]
@@ -402,17 +404,10 @@ class Zone:
             raise ValueError(f"Zone {self.zone_id}: cần >= 3 đỉnh")
 
     def contains(self, x: float, y: float) -> bool:
-        """Point-in-polygon (ray casting)."""
-        inside = False
-        n = len(self.polygon)
-        for i in range(n):
-            x1, y1 = self.polygon[i]
-            x2, y2 = self.polygon[(i + 1) % n]
-            if (y1 > y) != (y2 > y):
-                xint = (x2 - x1) * (y - y1) / (y2 - y1 + 1e-12) + x1
-                if x < xint:
-                    inside = not inside
-        return inside
+        """Tính cả trung điểm hai chân trên cạnh hoặc đỉnh của vùng."""
+        if not (math.isfinite(x) and math.isfinite(y)):
+            return False
+        return bool(covers_xy(float(x), float(y), self.polygon))
 
 
 def assign_zones(tracking: pd.DataFrame, zones: Sequence[Zone]) -> pd.DataFrame:

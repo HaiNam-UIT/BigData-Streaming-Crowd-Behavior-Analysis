@@ -28,7 +28,8 @@ try {
         '--no-default-browser-check', '--window-size=1440,1180', ('--user-data-dir="' + $profile + '"'),
         'http://127.0.0.1:8507/'
     )
-    & .\scripts\run_gd35.ps1 -Benchmark full -Dashboard -Counts 1,3,7 -StartTick $StartTick -Ticks $Ticks -Out $runs
+    # This historical comparison uses the HTTP service. H needs raw local GPU frames.
+    & .\scripts\run_gd35.ps1 -Benchmark full -Dashboard -Counter E -Counts 1,3,7 -StartTick $StartTick -Ticks $Ticks -Out $runs
     if ($LASTEXITCODE) { throw 'Live trials failed' }
     foreach ($file in Get-ChildItem "$runs/*/delivery.json") {
         & $python -m evaluation.check_camera_replay $file.FullName
