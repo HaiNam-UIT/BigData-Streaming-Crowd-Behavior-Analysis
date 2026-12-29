@@ -62,6 +62,13 @@ def committed(meta):
 def snapshot(meta, path, cams, metrics, hits):
     data = dict(session=meta["session"], phase=meta["phase"], cameras=deepcopy(cams),
                 points={}, events=[], ticks=meta["start"] + meta["ticks"], live=True)
+    profile_file = path / "worker/profile.json"
+    if profile_file.is_file():
+        profile = json.loads(profile_file.read_bytes())
+        if profile.get("session") != meta["session"] or profile.get("counter") not in ("H", "E", "legacy"):
+            raise ValueError("Incompatible worker profile")
+        data["counter"] = profile["counter"]
+        data["imgsz"] = profile["imgsz"]
     for start in range(meta["start"], data["ticks"]-119, 100):
         file = path / "worker/live" / f"{start}.json"
         if not file.exists() or any((c["name"], start+100) not in metrics for c in cams):

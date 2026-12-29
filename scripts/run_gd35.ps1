@@ -11,6 +11,11 @@ param(
     [switch]$Live,
     [switch]$Store,
     [switch]$Dashboard,
+    [ValidateSet('H','E','legacy')][string]$Counter,
+    [switch]$LocalGpu,
+    [switch]$Overlap,
+    [switch]$Preseek,
+    [ValidateSet(640,768,960)][int]$GpuSize = 960,
     [ValidateSet('fault','restart')][string]$Recovery,
     [int]$LiveSeconds = 0
 )
@@ -49,6 +54,13 @@ if ($Recovery) {
     $params = @('evaluation/benchmark_gd3.py', '--out', $Out, '--mode', $Benchmark,
                 '--start', $StartTick, '--ticks', $Ticks, '--counts') + $Counts
     if ($Dashboard) { $params += '--dashboard' }
+    if ($Dashboard -and $Counter) { $params += @('--counter', $Counter) }
+    if ($Dashboard -and !$PSBoundParameters.ContainsKey('GpuSize')) { $GpuSize = 640 }
+    if ($LocalGpu) {
+        $params += @('--local-gpu', '--trigger', $Trigger, '--gpu-imgsz', $GpuSize)
+        if ($Overlap) { $params += '--overlap' }
+        if ($Preseek) { $params += '--preseek' }
+    }
 } elseif (!$Session) {
     throw 'Specify -Session or -Benchmark'
 }

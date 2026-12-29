@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 let data = JSON.parse($("session").textContent), cams = data?.cameras, events = data?.events;
 const live = !data;
+const official = !live && data.counter==="H" && !!data.scores;
 let idx = 19, selected = 6, page = "home", horizon = 1, timer;
 let last = live ? -1 : cams[0].rows.length-1;
 const paths = {
@@ -27,7 +28,8 @@ const pad = n=>String(n).padStart(2,"0");
 const time = tick => pad(Math.floor(tick/600))+":"+pad(Math.floor(tick%600/10))+(tick%10?","+tick%10:"");
 const row = i=>cams[i].rows[idx], now=()=>row(0).last+1;
 const names = x => (x||"").split("|").filter(Boolean).map(k=>kinds[k][0]).join(" · ");
-const src=(i,r)=>live?"/image/"+data.session+"/"+cams[i].name+"/"+r.last:"/app/static/plaza/"+cams[i].name+"/"+r.last+".jpg";
+const src=(i,r)=>live?"/image/"+data.session+"/"+cams[i].name+"/"+r.last:
+ official?data.photoBase+"/"+cams[i].name+"-"+r.last+".jpg":"/app/static/plaza/"+cams[i].name+"/"+r.last+".jpg";
 const selectedCam = () => cams[selected];
 const muted = t=>'<div class="muted">'+t+'</div>';
 const opt = (v,t)=>'<option value="'+v+'">'+t+'</option>';
@@ -164,6 +166,9 @@ function render(){
  $("seek").value=idx;
  $("seek").title=time(r.start_tick)+" – "+time(now());
  $("notice").textContent=r.status!=="NO_DATA"?"":live?"Thiếu khung hình. Tạm ngừng tổng hợp vùng.":idx===last?"Cuối phiên chỉ có 8,3 giây. Không đủ dữ liệu để tổng hợp.":"CAM07 thiếu khung tại 13:57,8. Không đủ dữ liệu hợp nhất. Giữ cảnh báo đang mở.";
+ if(official&&idx===last)$("notice").textContent="Phiên 35 phút dùng lại 1,7 giây đầu để hoàn tất cửa sổ cuối.";
+ if(official&&r.start_tick===19200&&selectedCam().name==="CAM07"&&page==="home")
+  $("notice").textContent="CAM07 · Bản H xác nhận thêm một lượt thuận ở 32:00,1. Ảnh bên dưới chụp cuối khoảng 10 giây.";
  document.querySelectorAll("[data-step]").forEach(b=>b.disabled=idx+Number(b.dataset.step)<0||idx+Number(b.dataset.step)>last);
  if(page==="home"){
   summary();drawMap();monitor();chart();detail();
@@ -200,10 +205,46 @@ function download(){
  let rows=page==="log"?[["camera","window_end","emitted","type","value","threshold"],...filtered().slice().reverse().map(e=>[e.cam,time(e.tick),time(e.emitted),e.kind,e.value,e.threshold])]:
  [["camera","zone","start_tick","stop_tick","source_ticks","occupancy","density_m2","IN","OUT","FORWARD","REVERSE","mean_60s","flow_next_"+horizon+"m","score","flag","display_active","status"],
  ...cams.flatMap(c=>c.rows.slice(0,idx+1).map(r=>[c.name,c.zone,r.start_tick,r.last+1,r.source_ticks,r.occupancy,r.density_m2,r.IN,r.OUT,r.FORWARD,r.REVERSE,r.mean_1m,r.flow_confirmed_1m==null?null:r.flow_confirmed_1m*horizon,r.score,r.flag,r.display_active,r.status]))];
+ if(data.counter)rows.forEach((r,i)=>r.unshift(...(i?[data.session,data.counter,data.imgsz]:["session","counter","imgsz"])));
  const csv=rows.map(r=>r.map(x=>'"'+String(x??"").replaceAll('"','""')+'"').join(",")).join("\r\n");
  const a=document.createElement("a");
  a.href=URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"}));
- a.download="plaza-01-"+page+"-"+now()+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ a.download=(data.counter?data.session:"plaza-01")+"-"+page+"-"+now()+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function initOfficial(){
+ const m=data.measured, scores=data.scores, photoScore=data.photoScore;
+ const pct=s=>num(100*s.f1,2)+"%";
+ document.title="Plaza 01 · Demo H · 7 camera";
+ document.querySelector(".source").innerHTML="<i></i>Phát lại · Bản H";
+ document.querySelector(".heading .muted").textContent="Plaza 01 · YOLO26n V7 · 640 FP16 · 7 camera × 10 ảnh/giây";
+ document.querySelector(".end").textContent=time(data.ticks);
+ $("seek").max=last;
+ const btn=$("benchmark");
+ btn.hidden=false;
+ btn.textContent="F1 "+pct(scores.test)+" · 7 clip";
+ btn.title="Mở kết quả đánh giá bản H";
+ btn.onclick=()=>{
+  const scopes=[["7 clip kiểm tra",scores.test],["CAM07 · 1 clip",scores.cam07],["14 clip hiệu chỉnh",scores.calibration],["Cả 21 clip",scores.all]];
+  const table=scopes.map(([name,s])=>'<tr><td>'+name+'</td><td>'+s.tp+'/'+s.reference+'</td><td>'+s.fp+'</td><td>'+s.fn+'</td><td><strong>'+pct(s)+'</strong></td></tr>').join("");
+  openDialog('<h2>Đếm qua vạch · Bản H</h2><p>Nhóm ghép từng lượt theo vạch, hướng và thời điểm trong ±0,5 giây. Nhóm đã xem lỗi của 7 clip kiểm tra khi cải tiến H.</p>'+
+   '<div class="scroll"><table class="report-table"><thead><tr><th>Phạm vi</th><th>Khớp</th><th>Thừa</th><th>Thiếu</th><th>F1</th></tr></thead><tbody>'+table+'</tbody></table></div>'+
+   '<p>CAM07 là một trong 7 clip kiểm tra. Nhãn chốt theo Nguyên gồm cả lượt qua biên đỏ và lượt qua vạch vàng.</p>'+
+   '<h3>Đếm vùng · Phép thử riêng trên ảnh</h3><p>V7 đếm đúng '+photoScore.exact+'/'+photoScore.images+' ảnh kiểm tra. MAE '+num(photoScore.mae,3)+' người/ảnh · RMSE '+num(photoScore.rmse,3)+'.</p>'+
+   '<h3>Phiên cục bộ 35 phút</h3><p>'+num(m.images)+' ảnh nguồn · '+num(m.fps,4)+' ảnh/giây · '+m.complete_windows+'/'+m.windows+' cửa sổ đủ ảnh.</p>'+
+   '<p>P95 xử lý lô là '+num(m.worker_p95_ms,2)+' ms. P95 từ ảnh cuối đến khi xuất cửa sổ là '+num(m.window_p95_s,3)+' giây. Phép đo này chưa bao gồm Kafka, Flink, lưu trữ dịch vụ hay trình duyệt.</p>'+
+   '<button class="replay-jump" id="jumpH">Xem CAM07 · 32:00–32:10 →</button>');
+  $("jumpH").onclick=()=>{
+   $("dialog").close();selected=cams.findIndex(c=>c.name==="CAM07");
+   idx=cams[0].rows.findIndex(r=>r.start_tick===19200);show("home");
+   document.querySelector("header").scrollIntoView({block:"start"});
+  };
+ };
+ $("help").onclick=()=>openDialog('<h2>Phiên Plaza 01 · Bản H</h2><p>'+data.session+' · 35 phút phát lại. Mỗi cửa sổ hiển thị một ảnh cuối kỳ cho từng camera. Tốc độ phát lại chỉ điều khiển thanh thời gian.</p>'+
+  '<p>Vạch đỏ đo vào và ra, vạch vàng đo thuận và ngược. Tổng lưu lượng trên màn hình chỉ cộng hai hướng của vạch vàng. Người trong vùng là trung bình 10 giây. Chấm trên bản đồ thể hiện vị trí ở khung cuối.</p>'+
+  '<p>H kiểm tra thêm vùng phía trên CAM07 khi có người đi sát nhau. Ảnh phụ không cộng vào số người trong vùng hay tốc độ xử lý ảnh nguồn.</p>'+
+  '<p>CAM07 thiếu một ảnh ở 13:57,8. Các chỉ số thiếu dữ liệu để trống. Cửa sổ cuối dùng lại 1,7 giây đầu video. Phần chờ xác nhận thêm 2 giây nằm ngoài thời gian đo.</p>'+
+  '<p>Nhật ký có '+events.length+' cảnh báo, trong đó '+events.filter(e=>e.kind==="FOREST").length+' đợt từ Isolation Forest. Dự báo trên màn hình ngoại suy từ 60 giây trước.</p>');
+ document.querySelector("footer").textContent="SE363 · "+data.session+" · Kết quả cục bộ đã ghi · Mỗi mốc cách nhau 10 giây";
 }
 $("help").innerHTML=icons("info");
 $("help").onclick=()=>openDialog('<h2>Đọc dữ liệu Plaza 01</h2><p>Phiên đã ghi dài 34 phút 58,3 giây. Thanh thời gian chọn cuối cửa sổ 10 giây. Ảnh và chấm trên bản đồ lấy ở khung cuối. Màu vùng theo mật độ trung bình, vòng cam chỉ vùng có cảnh báo. Mũi tên xanh là hướng nhìn. CAM01 và CAM04 ở gần cùng vị trí.</p><p>Vạch đỏ đo vào và ra một phần biên. Vạch vàng đo thuận và ngược. Một người có thể qua nhiều vạch. Dự báo lấy trung bình số người và tổng lượt xác nhận trong phút qua, ngoại suy cho 1, 3 hoặc 5 phút.</p><p>Nhật ký gồm 62 cảnh báo theo luật, 68 đợt Isolation Forest và 2 cảnh báo nghi đếm thiếu thử nghiệm. Các nguồn có thể trùng nhau. Điểm AI lớn hơn '+num(data.threshold,5)+' gợi ý cần xem lại. Điểm này không phải xác suất.</p><p>Nhật ký sắp theo cuối cửa sổ. Giờ phát có thể muộn hơn 2 giây. Dữ liệu thiếu được để trống, cảnh báo theo luật chờ 2 cửa sổ phục hồi. Luật GD5.3 và điểm AI vẫn có thể dùng 99/100 khung.</p>');
@@ -262,10 +303,13 @@ async function refresh(){
   const res=await fetch("/live",{cache:"no-store"});
   if(!res.ok)throw Error(res.status===404?"Đang chờ phiên GD6.2":"Mất kết nối dữ liệu");
   const next=await res.json(), reset=next.session!==data?.session;
+  if(!next.recovery&&(reset||next.counter!==data?.counter)){
+   const profile=next.counter?" · Bộ đếm "+next.counter+(next.imgsz?" · "+next.imgsz:""):"";
+   document.querySelector(".heading .muted").textContent=next.session+" · YOLO26n V7"+profile+" · "+next.cameras.length+" vùng phụ trách";
+  }
   if(reset){
    stop();last=-1;selected=next.cameras.length-1;idx=0;page="home";$("dialog").close();
    data=next;cams=data.cameras;events=data.events;menus();
-   document.querySelector(".heading .muted").textContent=next.session+" · YOLO26n V7 · "+cams.length+" vùng phụ trách";
    document.querySelector(".breakdown h2").textContent="Chi tiết "+cams.length+" vùng";
    document.querySelector(".end").textContent=time(data.ticks);
    $("heading").textContent="Đang chờ cửa sổ đầu tiên";
@@ -303,4 +347,4 @@ if(live){
  $("cameraInfo").insertAdjacentHTML("afterend",'<p class="muted" style="margin-top:12px" id="sql"></p>');
  $("help").onclick=()=>openDialog("<h2>Luồng trực tiếp</h2><p>Camera phát video đã ghi qua Kafka. Mỗi 10 giây, dashboard nhận một ảnh cuối kỳ cùng số liệu đã đối chiếu với Spark và PostgreSQL. Với ít hơn 7 nguồn, chỉ hiển thị vùng phụ trách của các camera đang chạy. Phục hồi vùng giao chỉ bật khi có đủ 7 góc nhìn.</p><p>Mũi tên đỏ chỉ hướng vào và mũi tên vàng chỉ hướng thuận. Cần 60 giây lịch sử để dự báo và 70 giây để có điểm AI đầu tiên. Tua tới cuối để theo dõi cập nhật mới.</p>");
  refresh();
-}else{menus();stop();show("home")}
+}else{if(official)initOfficial();menus();stop();show("home")}

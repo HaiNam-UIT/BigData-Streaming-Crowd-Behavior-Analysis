@@ -5,15 +5,16 @@ import numpy as np
 import yaml
 
 from spatial.plaza import BOUNDS, CAMERAS, ROOT, Camera, load_config, on_grid
+from spatial.polygon import covers_xy
 
 
 def inside(uv, polygon):
     """Vectorised Zone.contains, with the same boundary convention as GD1."""
-    x, y = np.asarray(uv, float).reshape(-1, 2).T
-    mask = np.zeros(len(x), dtype=bool)
-    for (x1, y1), (x2, y2) in zip(polygon, polygon[1:] + polygon[:1]):
-        hit = (y1 > y) != (y2 > y)
-        mask[hit] ^= x[hit] < (x2-x1)*(y[hit]-y1)/(y2-y1+1e-12) + x1
+    points = np.asarray(uv, float).reshape(-1, 2)
+    valid = np.isfinite(points).all(axis=1)
+    mask = np.zeros(len(points), dtype=bool)
+    x, y = points[valid].T
+    mask[valid] = covers_xy(x, y, polygon)
     return mask
 
 
