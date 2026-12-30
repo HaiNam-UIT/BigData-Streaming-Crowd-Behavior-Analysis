@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plaza 01 · Kiểm đếm độc lập</title>
+<link rel="stylesheet" href="style.css"><link rel="icon" href="data:,">
+<script src="app.js" defer></script></head>
+<body>
+<header><div class="wrap top">
+  <div class="brand"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#00786e"/><path stroke="white" stroke-width="2.3" d="M8 16V9h8m8 0h8v7M8 24v7h8m8 0h8v-7"/><circle cx="20" cy="20" r="5" fill="#91f0d6"/></svg><div><b>Kiểm đếm Plaza</b><small>SE363 &nbsp; / &nbsp; NHÓM 19</small></div></div>
+  <div class="actions"><span id="sync" role="status">Đang mở…</span><button id="retry" hidden>Thử lưu lại</button>
+  <button id="help">Hướng dẫn</button><button id="person" title="Đổi người ghi">Người ghi</button>
+  <button class="solid" id="export">↓ &nbsp; Xuất 14 CSV</button></div>
+</div></header>
+<main class="wrap">
+  <div class="taskbar"><div class="tabs" aria-label="Chọn nhiệm vụ">
+    <button id="forecast" class="active"><span>33</span> Đếm người và lượt <em id="n33">0/420</em></button>
+    <button id="alerts"><span>34</span> Sự kiện bất thường <em id="n34">0/245</em></button>
+  </div><div class="total"><span id="total">0 / 665 đoạn</span><progress value="0" max="665" id="progress"></progress><button id="jump">Đoạn chưa xong ↗</button></div></div>
+  <nav id="cams" aria-label="Camera"></nav>
+  <div id="reason" hidden></div><div class="layout">
+    <section id="viewer" class="card">
+      <div class="spread videohead"><div class="row"><b id="camera">CAM01</b><span class="sub" id="zone"></span></div><span id="wideInfo"></span><div class="row">
+        <button class="tiny" id="mask" title="Bật hoặc tắt nét vẽ (V)">Ẩn viền</button>
+        <button class="tiny" id="expand" title="Phóng to (Z)">⛶ &nbsp;Phóng to</button></div>
+      </div>
+      <div class="screen" id="screen">
+        <video muted playsinline preload="auto" id="movie"></video><canvas id="overlay" width="960" height="540"></canvas>
+        <div class="loading" id="loading">Đang mở video…</div>
+      </div>
+      <div class="playbar">
+        <div class="spread"><b id="time">24:50.0</b><span id="frame"></span></div>
+        <div id="track"><div id="markers"></div><input id="bar" type="range" min="0" max="99" value="0" aria-label="Khung tương đối"></div>
+        <div class="spread buttons">
+          <div class="row"><button id="play" class="solid" title="Phím cách">▶ &nbsp;Phát</button>
+            <button id="back" title="Lùi một khung (←)">−1</button><button id="forward" title="Tiến một khung (→)">+1</button>
+            <select id="rate" aria-label="Tốc độ phát"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1">1×</option><option value="1.5">1,5×</option></select>
+          </div>
+          <div class="row"><button id="history">↶ &nbsp;60 giây trước</button><button id="reset">Về đầu</button></div>
+        </div>
+      </div>
+      <div class="legend"><span><i></i>Đếm theo điểm giữa hai chân</span><span><i class="gold"></i>Mũi tên vàng chỉ chiều thuận</span><span id="src"></span></div>
+    </section>
+    <aside class="card" id="editor">
+      <div class="spread"><div><small id="index">Đoạn 01 / 60</small><div id="stamp">24:50 – 25:00</div></div>
+        <div class="row"><button id="prev" aria-label="Đoạn trước">‹</button>
+        <select id="slot" aria-label="Chọn đoạn"></select><button id="next" aria-label="Đoạn sau">›</button></div>
+      </div>
+      <div class="spread statusline"><span id="status">Chưa ghi</span><button class="flat" id="undo" title="Ctrl + Z">↶ Hoàn tác</button></div>
+      <div id="countForm">
+        <div class="spread"><label for="initial">Số người ở khung 0</label><input id="initial" type="number" min="0" max="999" step="1" placeholder="Nhập số" autocomplete="off"></div>
+        <div class="counter">
+          <button id="minus" aria-label="Bớt một người" title="Phím ↓">−</button>
+          <div><strong id="people">–</strong><span id="peopleAt">người hiện tại</span></div>
+          <button id="plus" aria-label="Thêm một người" title="Phím ↑">+</button>
+        </div>
+        <div class="spread caption"><span>Mốc thay đổi · khung : số người</span><span id="mean">TB —</span></div>
+        <div id="steps"></div>
+        <div class="crossings">
+          <section><button id="F"><span>Thuận <kbd>F</kbd></span><b id="fc">0</b></button><button id="lessF" title="Bỏ lượt thuận ghi gần nhất">−</button></section>
+          <section><button id="R"><span>Ngược <kbd>R</kbd></span><b id="rc">0</b></button><button id="lessR" title="Bỏ lượt ngược ghi gần nhất">−</button></section>
+        </div>
+        <div id="hits"></div>
+      </div>
+      <div id="alertForm" hidden>
+        <div id="comparison"></div>
+        <div id="questions"></div>
+        <div class="row ruler"><button id="measure" class="tiny">Đo bán kính 1,5 m</button><span id="rulerHint">Chọn tâm trên mặt đất</span></div>
+      </div>
+      <label for="notes" id="noteLabel">Ghi chú</label>
+      <textarea id="notes" maxlength="1800" rows="2" placeholder="Ghi lý do nếu khó quan sát…"></textarea>
+      <div role="status" id="message"></div>
+      <button id="done" class="solid">Xác nhận và tiếp tục <kbd>Enter</kbd></button>
+    </aside>
+  </div>
+  <div class="bottom"><span><kbd>Space</kbd> Phát / dừng</span><span><kbd>←</kbd> <kbd>→</kbd> Từng khung</span><span><kbd>↑</kbd> <kbd>↓</kbd> Số người</span><span><kbd>F</kbd> Thuận</span><span><kbd>R</kbd> Ngược</span><span><kbd>Ctrl Z</kbd> Hoàn tác</span><span><kbd>V</kbd> Viền</span></div>
+</main>
+<dialog id="login"><form id="loginForm"><small>PLAZA 01 &nbsp; / &nbsp; 7 CAMERA</small><h2>Ai đang kiểm đếm?</h2>
+  <p>Tên này được ghi vào CSV cùng ngày xác nhận. Dùng lại đúng tên để tiếp tục phần đã lưu trên máy.</p>
+  <label for="name">Tên người ghi</label><input id="name" placeholder="Nhập tên của bạn" autocomplete="off" maxlength="60" required autofocus>
+  <div class="error" id="loginError"></div><div class="row right"><button id="cancel" type="button">Quay lại</button><button class="solid" type="submit">Bắt đầu / tiếp tục →</button></div>
+</form></dialog>
+<dialog id="guide"><h2>Kiểm đếm độc lập</h2>
+<p>Chọn camera để mở video tương ứng. Ngày ghi và phiên bản 1.0 được lưu trên máy. Đoạn chỉ được tính sau khi bạn bấm <b>Xác nhận và tiếp tục</b>. Khi đổi số liệu đã xác nhận, cần xác nhận lại.</p>
+<h3>33 · Đếm người và lượt</h3><p>Nhập số người ở khung 0, kể cả khi là 0. Điểm giữa hai chân trên viền xanh được tính. Bấm ↑ hoặc ↓ ngay khung số người thay đổi. Phím số 0–9 đặt số người tại khung đang xem. Chọn mốc để xem lại, bấm × để bỏ mốc.</p>
+<p>Qua đoạn vàng theo mũi tên bấm F, ngược mũi tên bấm R. Chạm rồi quay lại hoặc cắt phần kéo dài thì bỏ qua. Đếm riêng từng lượt kể cả khi ở ngoài vùng xanh. Không có lượt thì giữ 0. Bấm nhiều lần cho nhiều người cùng khung.</p>
+<h3>34 · Sự kiện bất thường</h3>
+<p>Hoàn tất Task 33 trên cùng camera trước để có bảng tính từ lượt đếm của chính bạn. Bấm 60 giây trước để kiểm tra. Số trung bình tính trên 100 khung của đoạn và 600 khung liền trước.</p>
+<ul><li>Tăng mật độ khi tăng đồng thời ít nhất 1 người, 50% mức trước và 0,04 người/m².</li><li>Tụ tập khi có từ 3 người trong bán kính 1,5 m quanh cùng tâm, ít nhất 70/100 khung ở mỗi đoạn trong hai đoạn liên tiếp. Đặt tâm thước trên mặt đất, quan sát vị trí chân. Thước là ước lượng theo hiệu chuẩn.</li><li>Ngược dòng khi phút trước có ít nhất 6 lượt, ít nhất 75% cùng một hướng, còn đoạn hiện tại có ít nhất 2 lượt ngược hướng chính và nhiều hơn số lượt cùng hướng cũ.</li></ul>
+<p>Chọn đủ ba câu dựa vào video. Nếu không đủ căn cứ, chọn Chưa rõ. Ghi mốc thời gian và lý do trong ghi chú. Bảng tính chỉ hỗ trợ đối chiếu.</p>
+<p>Nhấn Xuất 14 CSV để tạo bản sao mới trên máy. Khi chưa xong, các dòng chưa xác nhận sẽ để trống. Xem trạng thái Đã lưu trước khi đóng.</p>
+<button class="solid close">Đã hiểu</button></dialog>
+<dialog id="result"><h2 id="exportTitle"></h2><p id="exportInfo"></p><p id="folder"></p><div class="row right"><button class="close">Đóng</button><a class="solid" id="zip" download>Tải ZIP chứa 14 CSV</a></div></dialog>
+</body></html>

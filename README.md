@@ -12,6 +12,10 @@ Xem [hướng dẫn Terraform](infra/azure/README.md) để triển khai hạ t�
 - [Plaza H trên 7 camera](docs/plaza-h.md) dùng YOLO26n V7 ở 640. Dashboard phát lại phiên 35 phút của nhóm. F1 qua vạch đạt 90,51% trên 7 clip đã dùng để rà lỗi và 76,42% trên cả 21 clip. Dữ liệu phát lại và trọng số được lưu riêng.
 - [Tích hợp Flink](docs/flink-handoff.md) mô tả ba topic của worker, cách tính theo thời gian sự kiện và kiểm thử không cần video. Bản demo PyFlink CAM01 và CAM03 bên dưới vẫn chạy riêng. Cần đo lại sau khi tích hợp đủ bảy camera.
 
+## Công cụ Task 5, 33 và 34
+
+[Chạy dự báo](docs/task5-forecast.md) · [Xem dự báo trên dashboard riêng](docs/task5-dashboard.md) · [Đếm tay, rà soát cảnh báo và chấm lại từ CSV](docs/manual-review.md)
+
 ## Trạng thái hiện tại (cập nhật 12/2026)
 
 | Phase | Nội dung | Trạng thái |

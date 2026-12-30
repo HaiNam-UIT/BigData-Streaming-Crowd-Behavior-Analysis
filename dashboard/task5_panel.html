@@ -1,0 +1,50 @@
+<section id="predict" hidden>
+ <div class="fc-toolbar">
+  <div class="fc-selects">
+   <label>Camera <select id="fc-camera" aria-label="Camera dự báo"></select></label>
+   <label>Chỉ số <select id="fc-metric" aria-label="Đại lượng dự báo">
+    <option value="0">Số người trong vùng</option><option value="1">Lượt qua vạch</option>
+   </select></label>
+  </div>
+  <div class="fc-range">Dự báo cho <div class="switch" id="fc-period">
+   <button data-min="1">1 phút</button><button data-min="3">3 phút</button><button data-min="5">5 phút</button>
+  </div></div>
+ </div>
+ <div class="fc-grid">
+  <section class="card fc-comparison">
+   <div class="fc-head"><h2>So sánh dự báo</h2><span class="muted" id="fc-until"></span></div>
+   <div class="fc-pair">
+    <div class="fc-method" id="fc-card-a">
+     <label><i>A</i><select id="fc-a" aria-label="Mô hình A"></select></label>
+     <div class="fc-stat"><strong id="fc-val-a"></strong><small class="fc-unit"></small><span id="fc-err-a"></span></div>
+    </div>
+    <div class="fc-method" id="fc-card-b">
+     <label><i>B</i><select id="fc-b" aria-label="Mô hình B"></select></label>
+     <div class="fc-stat"><strong id="fc-val-b"></strong><small class="fc-unit"></small><span id="fc-err-b"></span></div>
+    </div>
+   </div>
+   <div class="fc-key" id="fc-key"></div>
+   <div id="fc-chart" tabindex="0" aria-label="Dự báo tại từng mốc. Dùng phím mũi tên để xem từng điểm."></div>
+   <div class="fc-sub" id="fc-quality"></div>
+   <div class="fc-delta" id="fc-delta"></div>
+  </section>
+  <section class="card fc-view">
+   <div class="fc-head"><h2 id="fc-cam-name"></h2><span id="fc-status"></span></div>
+   <div id="fc-photo"></div>
+   <div class="stat" id="fc-observed"></div>
+   <div class="fc-meta" id="fc-context"></div>
+  </section>
+ </div>
+ <section class="card fc-board">
+  <div class="fc-head"><h2>Tất cả mô hình</h2><span id="fc-count" class="muted"></span></div>
+  <div class="scroll"><table>
+   <thead><tr><th>Mô hình</th><th>Người trong vùng</th><th>Lượt qua vạch</th><th>MAE</th><th>RMSE</th><th>Đưa lên biểu đồ</th></tr></thead>
+   <tbody id="fc-body"></tbody>
+  </table></div>
+  <p class="fc-sub" id="fc-explain"></p>
+ </section>
+</section>
+<div id="fc-wait" class="card" hidden>
+ <h2>Chờ dữ liệu camera</h2><p id="fc-wait-msg" role="status"></p>
+ <a href="/">Mở phiên phát lại V7</a>
+</div>
