@@ -4,7 +4,7 @@
 
 ## Task 1 · Hai lượt đếm của Nam và Nguyên
 
-Hai người đã ghi riêng 210 ảnh và 21 clip. Thống kê trước phân xử nằm trong `01_Nam_Nguyen_20261228/dong_thuan` của bộ nộp. Chạy `python -B tinh_lai.py` trong thư mục có dữ liệu nguồn để đối chiếu.
+Theo xác nhận của Nam ngày 31/12/2026, Nam và Nguyên đã đếm độc lập cả 210 ảnh và 21 clip. Trước khi chốt từng lượt, mỗi người không xem đáp án của người kia hoặc gợi ý từ mô hình. Xác nhận này chỉ áp dụng cho Task 1. Thống kê trước phân xử nằm trong `01_Nam_Nguyen_20261228/dong_thuan` của bộ nộp. Chạy `python -B tinh_lai.py` trong thư mục có tệp `doi_chieu_210_anh_Nam.csv` và thư mục con `nguon` để đối chiếu.
 
 | Đơn vị | Khớp chính xác | Lệch tối đa 1 | ICC(A,1) | Kappa bậc hai |
 |---|---:|---:|---:|---:|
@@ -17,7 +17,7 @@ Nam ghi 748 lượt, Nguyên ghi 708 lượt. Ghép một đối một theo clip
 
 Tệp ảnh của Nam trên máy và bản nộp trùng khớp từng byte. Thư mục kiểm tra riêng được tạo lúc 14:54 ngày 13/12/2026. Bản sao dự phòng và lần lưu cuối lúc 23:59 cùng ngày đều có đủ 210 ảnh. [Hướng dẫn GD1 tại phiên bản 51c2134](https://github.com/HaiNam-UIT/BigData-Streaming-Crowd-Behavior-Analysis/blob/51c21343d70ad821d416c4cdb965527ad12d7c87/docs/gan-nhan.md) quy định đếm điểm giữa hai chân trong hoặc trên viền xanh và nhập 0 nếu vùng trống.
 
-Ứng dụng cũ không lưu ngày gán từng ảnh hoặc phiên bản hướng dẫn đã dùng. Bảng đối chiếu Task 35 ghi riêng thời điểm lưu cả bộ và hướng dẫn có trong kho mã lúc đó. Hai trường về ngày gán và hướng dẫn thực tế chờ người gán xác nhận.
+Nam xác nhận đã đếm đủ 210 ảnh ngày **13/12/2026** theo đúng hướng dẫn **GD1@51c2134**. Tệp `doi_chieu_210_anh_Nam.csv` bổ sung ngày gán và phiên bản hướng dẫn cho 210 mã ảnh. Cột `confirmation_date` ghi ngày bổ sung xác nhận 31/12/2026. Công cụ tính đồng thuận đối chiếu mã ảnh, camera, người gán và số đếm với tệp gốc. Sáu tệp nhãn nguồn được giữ nguyên.
 
 Các số liệu GD1 bên dưới mô tả giai đoạn trước khi nhóm có đủ hai bộ nhãn người. Nhãn tự động của giai đoạn đó không tham gia tính đồng thuận giữa hai người.
 
