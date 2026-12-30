@@ -1,6 +1,6 @@
 # Giao việc cho Dot · Đọc video Plaza trực tiếp
 
-Thư mục dự án trên máy này là `D:\BigData-SE363\se363-crowd-streaming`. Làm việc từ đây. Không cần mở trình duyệt hay Streamlit. Nguyên phụ trách bộ dữ liệu. Dot điền `reviewer=Dot-AI` trên những dòng đã rà. Giữ riêng phần nhãn AI đề xuất để nhóm kiểm tra sau.
+Thư mục dự án trên máy này là `D:\BigData-SE363\se363-crowd-streaming`. Làm việc từ đây. Không cần mở trình duyệt hay Streamlit. Nguyên phụ trách bộ dữ liệu. Dùng `reviewer=automated_model_review` cho các dòng do mô hình rà. Giữ riêng phần nhãn tự động đề xuất để nhóm kiểm tra sau.
 
 ## 1. Thử trước và tự tiếp tục
 

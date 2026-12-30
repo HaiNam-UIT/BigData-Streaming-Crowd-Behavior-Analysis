@@ -29,7 +29,7 @@ def proposals(clips, original):
             raise ValueError("Invalid proposal")
         extra.append(dict(file=r.file, camera_id=r.camera, frame_id=int(r.frame), clip_frame=offset,
                           tick=clip.tick + offset, line_id=r.line, direction=r.direction,
-                          reviewer="Codex-AI-proposed", notes=r.observation))
+                          reviewer="automated_model_proposal", notes=r.observation))
     proposed = pd.concat([original, pd.DataFrame(extra)], ignore_index=True)
     if len(proposed) != 628 or len(original) != 621:
         raise ValueError("Expected 621 GD1 labels and 7 provisional additions")

@@ -248,7 +248,7 @@ def publish(db, result, url):
                 print("Kept existing work:",k)
                 continue
             payload = dict(revision=0,boxes=doc["boxes"],status=doc["status"],
-                           reviewer="Codex AI",note=doc["note"])
+                           reviewer="automated_model_review",note=doc["note"])
             res = client.post("/api/items/"+k,json=payload)
             if res.status_code==409:
                 print("Concurrent change:",k)

@@ -2,6 +2,25 @@
 
 [Checklist GD1](../README.md#gd1) · [Camera và vùng đếm](camera.md)
 
+## Task 1 · Hai lượt đếm của Nam và Nguyên
+
+Hai người đã ghi riêng 210 ảnh và 21 clip. Thống kê trước phân xử nằm trong `01_Nam_Nguyen_20261228/dong_thuan` của bộ nộp. Chạy `python -B tinh_lai.py` trong thư mục có dữ liệu nguồn để đối chiếu.
+
+| Đơn vị | Khớp chính xác | Lệch tối đa 1 | ICC(A,1) | Kappa bậc hai |
+|---|---:|---:|---:|---:|
+| Ảnh | 176/210 | 203/210 | 0,9844 | 0,9844 |
+| Tổng lượt mỗi clip | 2/21 | 5/21 | 0,9793 | 0,9783 |
+
+Nam ghi 748 lượt, Nguyên ghi 708 lượt. Ghép một đối một theo clip, vạch, hướng và sai lệch tối đa 5 khung cho 620 cặp, F1 đạt 85,16%. Nhóm chốt 34 ảnh bất đồng và chọn bộ 708 lượt của Nguyên. 216 lượt chưa ghép chưa được phân xử riêng trên video.
+
+### Nguồn của lượt đếm ảnh cũ
+
+Tệp ảnh của Nam trên máy và bản nộp trùng khớp từng byte. Thư mục kiểm tra riêng được tạo lúc 14:54 ngày 13/12/2026. Bản sao dự phòng và lần lưu cuối lúc 23:59 cùng ngày đều có đủ 210 ảnh. [Hướng dẫn GD1 tại phiên bản 51c2134](https://github.com/HaiNam-UIT/BigData-Streaming-Crowd-Behavior-Analysis/blob/51c21343d70ad821d416c4cdb965527ad12d7c87/docs/gan-nhan.md) quy định đếm điểm giữa hai chân trong hoặc trên viền xanh và nhập 0 nếu vùng trống.
+
+Ứng dụng cũ không lưu ngày gán từng ảnh hoặc phiên bản hướng dẫn đã dùng. Bảng đối chiếu Task 35 ghi riêng thời điểm lưu cả bộ và hướng dẫn có trong kho mã lúc đó. Hai trường về ngày gán và hướng dẫn thực tế chờ người gán xác nhận.
+
+Các số liệu GD1 bên dưới mô tả giai đoạn trước khi nhóm có đủ hai bộ nhãn người. Nhãn tự động của giai đoạn đó không tham gia tính đồng thuận giữa hai người.
+
 ## Chuẩn bị
 
 Cần Python 3.11 và bộ mẫu cục bộ `data/own_data/plaza_01/session_001/annotations/gt_v1/`.
@@ -35,7 +54,7 @@ Mở một phiên chỉnh sửa và đóng CSV trong Excel trước khi lưu.
 
 ## GD1.8 · Kết quả gán nhãn lần đầu
 
-Codex-AI đã đếm trên ảnh có viền xanh và đối chiếu thêm video gốc ở các trường hợp khó.
+Hệ thống tự động đã đếm trên ảnh có viền xanh và đối chiếu thêm video gốc ở các trường hợp khó.
 Tệp cục bộ `gt_v1/zone_occupancy_gt.csv` có đủ 210 số đếm, trong đó 43 ảnh có vùng trống.
 Đây là mốc ban đầu để so sánh với [bộ nhãn đã chốt](#chot-anh).
 
@@ -49,11 +68,11 @@ Tệp cục bộ `gt_v1/zone_occupancy_gt.csv` có đủ 210 số đếm, trong 
 | CAM06 | 30 | 2 | 6 |
 | CAM07 | 30 | 7 | 4 |
 
-Trong 98 ảnh có ghi chú ở cột `notes`, lọc theo “AI rà lần 2” để xem 23 ảnh khó đã được
+Trong 98 ảnh có ghi chú ở cột `notes`, lọc phần “rà lần 2” không phân biệt chữ hoa và chữ thường để xem 23 ảnh khó đã được
 đối chiếu với video gốc ở frame mẫu và hai frame cách 0,4 giây trước và sau.
 Giữ nguyên 19 ảnh và sửa 4 ảnh theo frame nguồn gồm CAM03 4182 (9 → 10),
 CAM05 1930 (10 → 9), CAM06 4330 và 7620 (đều 10 → 9).
-Khi kiểm tra, đếm lại trên ảnh gốc trước khi so sánh với nhãn AI. Dùng chế độ
+Khi kiểm tra, đếm lại trên ảnh gốc trước khi so sánh với nhãn tự động. Dùng chế độ
 [kiểm tra độc lập](#blind-review) để lưu riêng. Dữ liệu ảnh và CSV nằm trên máy gán nhãn.
 
 <a id="chot-anh"></a>
@@ -61,11 +80,11 @@ Khi kiểm tra, đếm lại trên ảnh gốc trước khi so sánh với nhãn
 ## GD1.8 · Đã chốt 210 ảnh ngày 14/12/2026
 
 Lượt đếm độc lập của `nam` khớp nhãn ban đầu ở 150 ảnh. Có 50 ảnh lệch một người,
-9 ảnh lệch hai người và 1 ảnh lệch ba người. Codex-AI đã xem lại 60 ảnh trên frame
+9 ảnh lệch hai người và 1 ảnh lệch ba người. Hệ thống tự động đã xem lại 60 ảnh trên frame
 nguồn và hai frame cách 0,5 giây. Với những người bị che, có đối chiếu thêm frame lân cận
 hoặc góc quay đồng bộ. Chỉ đếm theo điểm giữa hai chân tại đúng frame mẫu của camera đó.
 
-| Camera | Ảnh bất đồng | Số ảnh thay đổi so với nhãn AI ban đầu |
+| Camera | Ảnh bất đồng | Số ảnh thay đổi so với nhãn tự động ban đầu |
 |---|---:|---:|
 | CAM01 | 7 | 4 |
 | CAM02 | 24 | 4 |
@@ -76,10 +95,10 @@ hoặc góc quay đồng bộ. Chỉ đếm theo điểm giữa hai chân tại 
 | CAM07 | 5 | 3 |
 | **Tổng** | **60** | **17** |
 
-Trong 60 ảnh, 43 ảnh giữ số đếm AI, 12 ảnh dùng số đếm độc lập và 5 ảnh có kết quả
+Trong 60 ảnh, 43 ảnh giữ số đếm tự động, 12 ảnh dùng số đếm độc lập và 5 ảnh có kết quả
 khác cả hai lượt. Riêng 23 ảnh có cờ `sensitive=1` do khó phân định sát biên hoặc
 che khuất. Cờ này thuộc lần phân xử mới, tách biệt với đợt rà 23 ảnh trước đó.
-Số đếm đã chốt có sự hỗ trợ của AI. Người kiểm tra độc lập chưa xác nhận lại từng quyết định.
+Số đếm đã chốt có sự hỗ trợ của mô hình. Người kiểm tra độc lập chưa xác nhận lại từng quyết định.
 
 Các tệp nằm dưới `data/own_data/plaza_01/session_001/annotations/gt_v1/`.
 
@@ -103,16 +122,16 @@ Các tệp nằm dưới `data/own_data/plaza_01/session_001/annotations/gt_v1/`
 | CAM07 | 13 | 2 | 33 | 12 | 60 |
 | **Tổng** | **254** | **22** | **313** | **32** | **621** |
 
-Đợt đầu có 624 lượt. Sau khi đối chiếu video gốc, AI bỏ 3 nhãn ngoài đoạn vàng của
+Đợt đầu có 624 lượt. Sau khi đối chiếu video gốc, hệ thống loại 3 nhãn ngoài đoạn vàng của
 `CAM03_t19100_f19102.mp4` tại frame clip 89, 360 và 475. Giữ nguyên các mốc chưa chắc
 ở frame 68, 354 và 356. Xem [lý do và kết quả đối chiếu](danh-gia-plaza.md#gd110-review).
 
 Mỗi clip có ít nhất một lượt trên một trong hai vạch. Cả 21 clip đã được đọc đủ 600 frame.
-Codex-AI dùng quỹ đạo YOLO11n và ByteTrack để tìm lượt ứng viên, quét dọc hai vạch
+Hệ thống tự động dùng quỹ đạo YOLO11n và ByteTrack để tìm lượt ứng viên, quét dọc hai vạch
 trên video gốc và xem các khung hình chọn lọc để điều chỉnh. Có 358 lượt có ghi chú,
 bao gồm các mốc thời gian ước lượng, che khuất và lượt sát đầu đoạn đo.
 
-Trong đợt này, `reviewed=yes` ghi nhận đã rà bằng AI. Trước khi dùng làm tập kiểm thử
+Trong đợt này, `reviewed=yes` ghi nhận đã rà tự động. Trước khi dùng làm tập kiểm thử
 GD1.10, cần người xem lại video không kèm dự đoán để tránh thiên lệch khi đánh giá
 chính YOLO11n. Kiểm tra cả lượt thiếu và lượt thừa.
 

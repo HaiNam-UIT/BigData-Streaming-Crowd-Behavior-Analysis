@@ -1,0 +1,129 @@
+<!doctype html><html lang="vi"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SE363 · Kiểm đếm độc lập</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:22px;max-width:1480px;background:#f3f6f8;color:#163249;font:16px/1.45 "Segoe UI",sans-serif}
+header,nav,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{justify-content:space-between}h1{margin:0;font-size:24px}
+strong{color:#07655e}h2{font-size:18px;margin:0 0 8px}label{display:grid;gap:4px;font-size:14px;font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1fr) 335px;gap:18px}article,aside{background:white;padding:16px;border:1px solid #d5e1e5;border-radius:12px}
+nav{margin:18px 0}input,button,select,textarea{border:1px solid #bfcfd8;padding:8px;border-radius:7px;background:white;color:inherit;font:inherit;max-width:100%;min-width:0}
+button{cursor:pointer;font-weight:600}button:hover{background:#e4f3ef;color:#12433d}button.action{background:#006e64;color:white}button:disabled{opacity:.45}
+#screen{position:relative;background:#122539;aspect-ratio:16/9;margin-bottom:12px}video,canvas{position:absolute;width:100%;height:100%}
+#bar{width:100%;padding:0}p,small{font-size:14px}#msg{color:#954415;font-weight:600}aside>*,section>*{margin-bottom:10px}
+#fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}#fields input{width:100%}#entry{width:100%}#save,#export{width:100%}
+@media(max-width:920px){main{grid-template-columns:1fr}body{padding:10px}}
+</style>
+<header><h1>Kiểm đếm độc lập</h1><strong>SE363 &nbsp; / &nbsp; PLAZA 01 &nbsp; / &nbsp; 10 FPS</strong></header>
+<nav>
+<label>Người ghi <input id="person" placeholder="Nhập tên trước khi ghi"></label>
+<label>Nội dung<select id="mode"><option value="forecast">Đếm người và lượt</option><option value="alerts">Sự kiện bất thường</option></select></label>
+<label>Camera<select id="cam"></select></label>
+<label><span id="filename">Video gốc</span><input id="file" type="file" accept="video/mp4"></label>
+</nav>
+<main><article>
+<div id="screen"><video muted playsinline id="video"></video><canvas id="overlay" width="960" height="540"></canvas></div>
+<div class="row"><strong id="stamp"></strong><span id="frame"></span></div>
+<input type="range" min="0" max="99" value="0" id="bar" aria-label="Khung trong đoạn">
+<div class="row"><button id="play">Phát / Dừng</button><button id="back">−1 khung</button><button id="next">+1 khung</button>
+<select id="rate" aria-label="Tốc độ"><option value=".25">0,25×</option><option value=".5" selected>0,5×</option><option value="1">1×</option></select>
+<button id="mask">Ẩn / hiện vùng</button><button id="history">Xem 60 giây trước</button></div>
+<p id="help"></p><p id="msg" role="status"></p>
+</article><aside>
+<div class="row"><button id="prev">‹</button><select id="slot" aria-label="Khoảng 10 giây"></select><button id="later">›</button></div>
+<strong id="progress"></strong>
+<section id="forecast"><h2>Đếm trong 100 khung</h2>
+<label>Số người từ từng khung <input id="entry" placeholder="Ví dụ 0:2, 40:3, 85:1"></label>
+<small>Ghi khung tương đối và số người. Bắt đầu ở khung 0, thêm mốc mỗi lần số người thay đổi. Nếu trống suốt đoạn, nhập 0:0.</small>
+<div id="fields"><label>Thuận chiều<input type="number" min="0" id="forward"></label><label>Ngược chiều<input type="number" min="0" id="reverse"></label></div>
+<strong id="sum"></strong></section>
+<section id="alerts" hidden><h2>Sự kiện trong 10 giây</h2><div id="choices"></div></section>
+<label>Ghi chú<textarea id="notes" rows="2"></textarea></label>
+<button id="save" class="action">Lưu và tiếp tục</button>
+<button id="export">Tải CSV</button>
+<small id="storage">Bản nháp lưu theo tên, camera và nội dung trên trình duyệt này. Tải CSV trước khi đóng.</small>
+</aside></main>
+<script>
+const cfg=/*SETTINGS*/null, $=id=>document.getElementById(id), v=$('video'), ctx=$('overlay').getContext('2d');
+const flags=['density_spike','gathering','counterflow'], names=['Tăng mật độ','Tụ tập','Ngược dòng'];
+const datasets={}, mask=new Image(); let show=true, url='', start=0, end=0, job=0;
+function add(select,value,text){select.add(new Option(text,value))}
+for(const id of Object.keys(cfg)) add($('cam'),id,id);
+flags.forEach((id,i)=>{let l=document.createElement('label'),s=document.createElement('select');s.id=id;
+l.textContent=names[i];[['','Chưa chọn'],['yes','Có'],['no','Không'],['uncertain','Chưa rõ']].forEach(x=>add(s,...x));l.append(s);$('choices').append(l)});
+const who=()=>$('person').value.trim(), cam=()=>$('cam').value, mode=()=>$('mode').value;
+const windows=()=>cfg[cam()].windows.filter(x=>mode()==='forecast'||x.start_tick>=17400);
+const current=()=>windows()[Number($('slot').value)];
+const key=()=>JSON.stringify(['SE363-v1.0',who(),cam(),mode()]);
+function data(){let k=key();if(!datasets[k]){try{datasets[k]=JSON.parse(localStorage.getItem(k)||'{}')}catch{datasets[k]={};$('storage').textContent='Trình duyệt không lưu được bản nháp. Hãy tải CSV thường xuyên.'}}return datasets[k]}
+function stamp(t){return [Math.floor(t/600),Math.floor(t/10)%60].map(i=>String(i).padStart(2,'0')).join(':')}
+function note(s){$('msg').textContent=s}
+function draw(){
+ ctx.clearRect(0,0,960,540);if(!show||!mask.naturalWidth)return;
+ ctx.drawImage(mask,0,0,960,540);let rgba=ctx.getImageData(0,0,960,540),p=rgba.data;
+ for(let i=0;i<p.length;i+=4){let on=p[i]>0;p[i]=0;p[i+1]=255;p[i+2]=155;p[i+3]=on?205:0}ctx.putImageData(rgba,0,0);
+ let {x1,y1,x2,y2,inside_side}=cfg[cam()].line, x=(x1+x2)/2,y=(y1+y2)/2;
+ let a=Math.atan2(y2-y1,x2-x1)+(inside_side==='positive'?1:-1)*Math.PI/2;
+ ctx.lineWidth=2;ctx.strokeStyle='#ffde22';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.moveTo(x,y);
+ x+=34*Math.cos(a);y+=34*Math.sin(a);ctx.lineTo(x,y);
+ for(let b of [a-.5,a+.5]){ctx.moveTo(x,y);ctx.lineTo(x-11*Math.cos(b),y-11*Math.sin(b))}ctx.stroke()
+}
+mask.onload=draw;
+function total(s){
+ let prev=-1, count=0, sum=0;
+ for(let part of s.split(',')){let m=part.trim().match(/^(\d+)\s*:\s*(\d+)$/);if(!m)throw Error('Cần nhập dạng 0:2, 40:3');
+ let t=Number(m[1]);if(t<=prev||t>=100||(prev===-1&&t!==0))throw Error('Khung phải tăng dần từ 0 tới 99.');
+ sum+=count*(t-prev);prev=t;count=Number(m[2])}
+ return sum+count*(100-prev)
+}
+$('entry').oninput=()=>{try{$('sum').textContent='Trung bình '+(total($('entry').value)/100).toFixed(2)+' người'}catch{$('sum').textContent=''}};
+function refresh(){let t=Math.floor(v.currentTime*10);$('bar').value=t-start;$('frame').textContent='Khung nguồn '+t+' · tương đối '+(t-current().start_frame)}
+function seek(n){v.pause();if(!url)return;v.currentTime=(Math.max(start,Math.min(end-1,n))+.25)/10;refresh()}
+function select(){
+ let r=current();v.pause();start=r.start_frame;end=r.stop_frame;$('bar').max=99;seek(start);
+ $('stamp').textContent=stamp(r.start_tick)+' – '+stamp(r.stop_tick);let saved=data()[r.start_tick]||{};
+ for(let id of ['entry','forward','reverse','notes',...flags])$(id).value=saved[id]??'';
+ $('entry').oninput();$('progress').textContent=Object.keys(data()).length+' / '+windows().length+' đoạn đã lưu';
+ note(url?'':'Chọn tệp '+cfg[cam()].video+' ở thư mục processed để bắt đầu.')
+}
+function setup(){
+ let c=cfg[cam()],f=mode()==='forecast';$('forecast').hidden=!f;$('alerts').hidden=f;
+ $('slot').replaceChildren();windows().forEach((r,i)=>add($('slot'),i,stamp(r.start_tick)+' – '+stamp(r.stop_tick)));
+ $('filename').textContent='Chọn '+c.video;$('help').textContent='Vùng xanh '+c.zone+' ('+c.area+' m²). Tính cả người có trung điểm hai chân nằm trên viền xanh. Mũi tên vàng chỉ chiều thuận. '+(f?'Ghi lượt ở khung qua vạch, không dùng lúc hệ thống xác nhận.':'Đối chiếu phút trước. Mật độ tăng ít nhất 1 người, 50% và '+(c.area*.04).toFixed(4)+' người. Tụ tập khi ≥3 người trong bán kính 1,5 m ở ≥70 khung mỗi đoạn trong hai đoạn liền. Ngược dòng khi phút trước ≥6 lượt, ≥75% cùng chiều và đoạn mới có ≥2 lượt ngược nhiều hơn lượt thuận theo chiều cũ.');
+ mask.src='data:image/png;base64,'+c.mask;select()
+}
+$('cam').onchange=()=>{v.pause();v.removeAttribute('src');v.load();if(url)URL.revokeObjectURL(url);url='';$('file').value='';$('frame').textContent='';setup()};
+$('mode').onchange=setup;$('person').onchange=setup;$('slot').onchange=select;
+$('file').onchange=()=>{let f=$('file').files[0];if(!f)return;
+ if(f.name.toLowerCase()!==cfg[cam()].video.toLowerCase()){$('cam').onchange();note('Tên video không khớp camera.');return}
+ if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);v.src=url};
+v.onloadedmetadata=()=>{if(v.duration*10<windows().at(-1).stop_frame){$('cam').onchange();note('Video quá ngắn.');return}select()};
+v.onerror=()=>{if(url){url='';note('Không đọc được video gốc.')}};
+v.onplay=()=>{const task=++job;function loop(){if(v.paused||task!==job)return;if(v.currentTime*10>=end){seek(end-1);return}refresh();requestAnimationFrame(loop)}loop()};
+$('play').onclick=()=>{if(!url)return;if(!v.paused){v.pause();return}if(Math.floor(v.currentTime*10)>=end-1)seek(start);v.playbackRate=Number($('rate').value);v.play()};
+$('rate').onchange=()=>v.playbackRate=Number($('rate').value);
+$('back').onclick=()=>seek(Math.floor(v.currentTime*10)-1);$('next').onclick=()=>seek(Math.floor(v.currentTime*10)+1);
+$('bar').oninput=()=>seek(start+Number($('bar').value));$('mask').onclick=()=>{show=!show;draw()};
+$('history').onclick=()=>{start=current().start_frame-600;$('bar').max=699;seek(start)};
+function shift(n){let i=$('slot').selectedIndex+n;if(i>=0&&i<windows().length){$('slot').selectedIndex=i;select()}}
+$('prev').onclick=()=>shift(-1);$('later').onclick=()=>shift(1);
+$('save').onclick=()=>{try{
+ if(!who()||!url||!v.videoWidth)throw Error('Cần tên người ghi và video đúng camera.');
+ if(!/^[\p{L}\p{N} ._-]+$/u.test(who())||/^[.-]/.test(who()))throw Error('Kiểm tra lại tên người ghi.');
+ let now=new Date(),d=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+ let row={...current(),reviewer:who(),date_yyyy_mm_dd:d,guideline_version:'1.0',notes:$('notes').value.trim()};
+ if(mode()==='forecast'){
+ row.entry=$('entry').value;row.person_ticks=total(row.entry);
+ for(let id of ['forward','reverse']){row[id]=$(id).value;if(!/^\d+$/.test(row[id]))throw Error('Nhập cả hai chiều, ghi 0 khi không có lượt.')}
+ }else for(let id of flags){row[id]=$(id).value;if(!row[id])throw Error('Chọn đủ ba loại sự kiện.')}
+ data()[row.start_tick]=row;let ok=true;try{localStorage.setItem(key(),JSON.stringify(data()))}catch{ok=false}
+ if($('slot').selectedIndex+1<windows().length)shift(1);else select();
+ note(ok?'Đã lưu '+stamp(row.start_tick)+'.':'Chỉ lưu trong bộ nhớ. Hãy tải CSV ngay.')
+ }catch(e){note(e.message)}};
+$('export').onclick=()=>{
+ let fields=['camera_id','start_tick','stop_tick','start_frame','stop_frame',...(mode()==='forecast'?['person_ticks','forward','reverse','entry']:flags),'reviewer','date_yyyy_mm_dd','guideline_version','notes'];
+ let quote=x=>'"'+String(x??'').replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';
+ let csv=[fields,...windows().map(r=>fields.map(k=>(data()[r.start_tick]||r)[k]))].map(row=>row.map(quote).join(',')).join('\r\n');
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));a.download=mode()+'_'+cam()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+};
+setup();
+</script></html>

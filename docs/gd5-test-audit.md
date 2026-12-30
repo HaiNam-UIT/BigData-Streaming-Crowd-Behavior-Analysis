@@ -1,6 +1,6 @@
 # GD5.3 và GD5.4 · Rà ba đoạn kiểm thử và chấm lại
 
-**Đánh giá sơ bộ bằng nhãn AI.** Dot-AI rà video, Codex-AI xem lại ba đoạn khó và ghi [quyết định riêng cho 8 cửa sổ](gd5-test-review.csv). Giữ nguyên bảng Dot và Ground Truth gốc. Chưa có hai người phân xử độc lập. Đoạn và cửa sổ được tính từ mốc đầu đến trước mốc cuối, 10 tick mỗi giây.
+**Đánh giá lịch sử trước Task 34 bằng nhãn tự động.** Hai lượt rà bằng mô hình gồm một lượt rà video và một lượt kiểm tra lại ba đoạn khó. Xem [quyết định riêng cho 8 cửa sổ](gd5-test-review.csv). Giữ nguyên bảng rà đầu tiên và dữ liệu gốc. Xem [Task 34](manual-review.md) để đối chiếu với số đếm tay. Chưa có hai người phân xử độc lập. Đoạn và cửa sổ được tính từ mốc đầu đến trước mốc cuối, 10 tick mỗi giây.
 
 ## Kiểm tra hình ảnh
 

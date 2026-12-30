@@ -12,6 +12,10 @@ Xem [hướng dẫn Terraform](infra/azure/README.md) để triển khai hạ t�
 - [Plaza H trên 7 camera](docs/plaza-h.md) dùng YOLO26n V7 ở 640. Dashboard phát lại phiên 35 phút của nhóm. F1 qua vạch đạt 90,51% trên 7 clip đã dùng để rà lỗi và 76,42% trên cả 21 clip. Dữ liệu phát lại và trọng số được lưu riêng.
 - [Tích hợp Flink](docs/flink-handoff.md) mô tả ba topic của worker, cách tính theo thời gian sự kiện và kiểm thử không cần video. Bản demo PyFlink CAM01 và CAM03 bên dưới vẫn chạy riêng. Cần đo lại sau khi tích hợp đủ bảy camera.
 
+## Công cụ Task 5, 33 và 34
+
+[Chạy dự báo](docs/task5-forecast.md) · [Xem dự báo trên dashboard riêng](docs/task5-dashboard.md) · [Đếm tay, rà soát cảnh báo và chấm lại từ CSV](docs/manual-review.md)
+
 ## Trạng thái hiện tại (cập nhật 12/2026)
 
 | Phase | Nội dung | Trạng thái |
@@ -101,7 +105,7 @@ theo dõi bằng ByteTrack và đo số người trong vùng cùng lưu lượng
 CLI xử lý lần lượt từng camera. Producer Kafka đã phát đồng bộ tham chiếu frame của 7 nguồn.
 
 **Đã chốt phần ảnh GD1 và hoàn thành GD3.6.** [Báo cáo đếm người](docs/danh-gia-plaza.md#chot-anh)
-dùng 115 ảnh kiểm thử. Việc kiểm chứng độc lập 21 clip vẫn mở. [FastAPI](docs/chay-du-an.md#ai-server)
+dùng 115 ảnh kiểm thử. [Hai lượt đếm 210 ảnh và 21 clip](docs/gan-nhan.md) đã được đối chiếu. [FastAPI](docs/chay-du-an.md#ai-server)
 đã nhận ảnh qua HTTP. [Đo riêng API](docs/trien-khai.md#gd24) đạt 70 FPS ở 2 trong 4 lượt dùng batch.
 [Worker trên 7 camera](docs/gd3-3.md) đạt 48,82 ảnh/giây khi tính cả đọc video và tracking.
 [GD3.4](docs/gd3-4.md) đã phát thống kê camera, trạng thái vùng và lượt qua vạch lên Kafka.
@@ -158,15 +162,15 @@ GD1–GD6 là thứ tự triển khai của nhóm. Mã P1–P9 dùng để tra c
 - [x] [So sánh YOLO11n, YOLO11s và YOLO26n trên 7 camera](docs/benchmark-yolo.md). Giữ YOLO11n làm mốc đối chiếu cho pipeline GD3.
 - [x] [Thử 10 cấu hình YOLO26n và ByteTrack](docs/yolo26-tuning.md). Đếm cảnh đông tốt hơn trên tập hiệu chỉnh, sai số tăng trên tập kiểm thử. Giữ nguyên cấu hình chạy chính.
 - [x] [Trích 280 ảnh Plaza để gán nhãn YOLO26n](docs/plaza-yolo26n-data.md) từ 7 camera, chia theo thời gian chung.
-- [x] [Codex AI đã duyệt 9.882 hộp trên 280 ảnh V7](docs/duyet-bbox.md) cho thí nghiệm.
+- [x] [Rà tự động 9.882 hộp trên 280 ảnh V7](docs/duyet-bbox.md) cho thí nghiệm.
 - [x] [Fine-tune YOLO26n và so sánh với pretrained trên cùng 42 ảnh test](docs/plaza-yolo26n-finetune.md). mAP50–95 tăng từ 50,72% lên 60,50%. Precision giảm ở ngưỡng 0,30.
 - [x] [Đối chiếu YOLO11n, YOLO26n gốc và V7 trên 210 ảnh và 21 clip GD1](docs/benchmark-gd1-v7.md). V7 giảm MAE trong vùng 20% trên tập kiểm thử. YOLO26n gốc đạt F1 qua vạch cao nhất trên 7 clip kiểm thử.
 - [ ] Kiểm chứng nhãn V7 độc lập bởi người trước khi công bố kết quả chính thức.
 - [x] Rà 12 lượt chưa khớp ban đầu, thử xử lý mất dấu và [so sánh bộ đếm trên cả phiên 7 camera](docs/danh-gia-plaza.md#gd110-review).
 - [x] [Đối chiếu tự động bằng YOLO26n và BoT-SORT](docs/danh-gia-plaza.md#blind-model) trên video gốc, không đọc đáp án khi dự đoán.
 - [x] **GD1.10 · Ảnh đã chốt**. Đối chiếu 210 ảnh với lượt đếm độc lập, phân xử 60 bất đồng và [chạy lại MAE/RMSE](docs/danh-gia-plaza.md#chot-anh).
-- [ ] **GD1.10 · Video**. [Kiểm tra độc lập](docs/gan-nhan.md#blind-review) 21 clip, gồm cả những đoạn AI không ghi nhận lượt. Hiện 0/21 clip đã được người kiểm tra xác nhận.
-- [ ] Thống nhất các lượt qua vạch, chạy lại precision, recall và F1 cho từng loại vạch để chốt phần video GD1.10.
+- [x] **Task 1 · Nhãn người**. [Đối chiếu 210 ảnh và 21 clip](docs/gan-nhan.md) trước phân xử. Dùng 708 lượt của Nguyên làm tham chiếu cho đánh giá qua vạch.
+- [ ] Nếu cần xác minh từng bất đồng trên video, rà riêng 216 lượt chưa ghép. Cách chốt hiện tại là quy ước chọn một bộ lượt.
 
 <a id="gd2"></a>
 
@@ -365,7 +369,8 @@ Kết quả GRU này thuộc thử nghiệm trước GD5.1. Cần đo lại trê
   - [ ] Gán nhãn sự kiện độc lập và phân xử bất đồng trước khi báo precision/recall cho GD5.4.
 - [ ] **GD5.4** [Isolation Forest trong Spark và so sánh với luật](docs/gd5-4.md).
   - [x] Chạy toàn phiên V7 trên 7 camera. Đối chiếu 1.421 điểm số, 68 đợt AI và 62 cảnh báo theo luật. Đo thời gian chấm điểm và xử lý lô.
-  - [x] [Rà 3 đoạn khó và benchmark sơ bộ trên 243/245 cửa sổ](docs/gd5-test-audit.md). Nhãn do AI rà. F1 kết hợp đạt 72,0%, còn 2 cửa sổ mật độ chưa xác định.
+  - [x] [Rà tự động sơ bộ trên 243/245 cửa sổ](docs/gd5-test-audit.md). Đây là kết quả lịch sử trước Task 34.
+  - [x] [Chấm Task 34 trên 245 đoạn](docs/manual-review.md). F1 kết hợp là 25,23% theo nhãn đã ghi và 70,27% theo tham chiếu chuẩn hóa dùng cho đối chiếu nội bộ.
   - [ ] Chấm precision, recall và F1 trên nhãn sự kiện đã phân xử. Giữ luật làm nguồn cảnh báo trong lúc chờ.
 - [ ] **GD5.5 · Ngoài MVP** Thử Person Re-ID và Global ID khi có nhãn liên kết xuyên camera.
 
