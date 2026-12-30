@@ -22,9 +22,10 @@ def test_skip_missing_and_distinguish_zero():
         alerts.compare(data, predictions)
 
 
-def test_guard_review_metadata():
+@pytest.mark.parametrize("name", ["Dot-AI", "automated_model_review", "automated_model_proposal"])
+def test_guard_review_metadata(name):
     with pytest.raises(ValueError):
-        identify([dict(reviewer="Dot-AI", date_yyyy_mm_dd="2026-01-01", guideline_version="1")])
+        identify([dict(reviewer=name, date_yyyy_mm_dd="2026-01-01", guideline_version="1")])
 
 
 def test_video_changes_match_integrated_headcount():

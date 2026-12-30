@@ -1,7 +1,8 @@
 """Reproduce the Plaza manual review tables using only Python 3.11+ and exported CSV.
 
 Example: python rescore_manual.py inputs new_results
-The original annotations are never modified. A flag requests video review.
+Add --reference rules to reproduce the submission's non-independent score.
+Both modes leave all recorded annotations intact.
 """
 import argparse
 from collections import Counter, defaultdict
@@ -128,8 +129,8 @@ def forecast(root, counts, out):
     write(out/'33_validation_vs_manual.csv', comparison)
 
 
-def audit(info, counts, labels, out):
-    results, marked = [], set()
+def reference_rows(info, counts, labels):
+    """One set of tests for the review interface and the rule-based reference."""
     for (cam,t), row in sorted(labels.items()):
         current = counts[cam,t]
         past = [counts[cam,t-j*100] for j in range(1,7)]
@@ -148,20 +149,45 @@ def audit(info, counts, labels, out):
                 flags.append(field)
         if row['gathering']=='yes' and not possible:
             flags.append('gathering')
-        if flags:
-            marked.add((cam,t))
-        results.append(dict(camera_id=cam,start_tick=t,time_start=seconds(t),time_stop=seconds(t+100),
+        details = dict(camera_id=cam,start_tick=t,time_start=seconds(t),time_stop=seconds(t+100),
             task33_slot=(t-14900)//100+1,task34_slot=(t-17400)//100+1,
             **{k:row[k] for k in FIELDS}, mean_prev60=float(previous),mean_now=float(now),
             gain=float(gain),required_gain=float(threshold),density_threshold=int(gain>=threshold),
             forward_prev60=f,reverse_prev60=r,forward=current[1],reverse=current[2],counterflow_threshold=int(reverse),
             frames_ge3_prev=past[0][3],frames_ge3_now=current[3],gathering_count_possible=int(possible),
-            review='|'.join(flags)))
+            review='|'.join(flags))
+        yield (cam,t), details
+
+
+def audit(info, counts, labels, out):
+    results, marked = [], set()
+    for key, row in reference_rows(info, counts, labels):
+        results.append(row)
+        if row['review']:
+            marked.add(key)
     write(out/'34_consistency.csv',results)
     return marked
 
 
-def alerts(root, labels, marked, out):
+def rule_reference(info, counts, labels, out):
+    """Only the two numeric criteria can be fully derived from counts."""
+    targets, checks = {}, []
+    for key, row in reference_rows(info, counts, labels):
+        require(all(row[k] in ('yes','no') for k in FIELDS),
+                'Rules mode requires resolved labels. Use recorded mode for uncertain cases.')
+        row['density_spike'] = 'yes' if row.pop('density_threshold') else 'no'
+        row['counterflow'] = 'yes' if row.pop('counterflow_threshold') else 'no'
+        # Enough people does not establish that they stood within 1.5 metres.
+        if not row['gathering_count_possible']:
+            row['gathering'] = 'no'
+        row.pop('review')
+        targets[key] = {k: row[k] for k in FIELDS}
+        checks.append(row)
+    write(out/'34_consistency.csv', checks)
+    return targets
+
+
+def alerts(root, labels, marked, out, *, normalized=False):
     predictions = read(root/'alert_flags.csv')
     index = {(r['camera_id'],int(r['start_tick'])):r for r in predictions}
     require(labels.keys()==index.keys() and len(predictions)==len(index),'Alert keys')
@@ -173,13 +199,16 @@ def alerts(root, labels, marked, out):
         a, b = pred['rule_active']=='True', pred['flag']=='True'
         values = [row[k] for k in FIELDS]
         target = True if 'yes' in values else None if 'uncertain' in values else False
-        windows.append(dict(camera_id=cam,start_tick=t,target=target,rules=a,forest=b,union=a or b,
-                            check_video=(cam,t) in marked))
+        window = dict(camera_id=cam,start_tick=t,target=target,rules=a,forest=b,union=a or b)
+        if not normalized:
+            window['check_video'] = (cam,t) in marked
+        windows.append(window)
     scores = []
-    for subset in ('as_recorded','excluding_flagged'):
+    scopes = ('rule_normalized_not_independent',) if normalized else ('as_recorded','excluding_flagged')
+    for subset in scopes:
         for c in ('ALL',*CAMS):
             keep = [w for w in windows if (c=='ALL' or w['camera_id']==c) and w['target'] is not None
-                    and (subset=='as_recorded' or not w['check_video'])]
+                    and (subset!='excluding_flagged' or not w['check_video'])]
             for method in ('rules','forest','union'):
                 matrix=Counter((w['target'],w[method]) for w in keep)
                 tp,fp,fn,tn=[matrix[k] for k in [(True,True),(False,True),(True,False),(False,False)]]
@@ -190,10 +219,15 @@ def alerts(root, labels, marked, out):
     write(out/'34_alert_scores.csv',scores)
 
 
-def evaluate(root,out):
+def evaluate(root,out, *, reference='recorded'):
+    require(reference in ('recorded','rules'), 'Unknown reference')
     info, counts, labels = load_grid(root)
     out.mkdir(exist_ok=False)
     forecast(root,counts,out)
+    if reference == 'rules':
+        targets = rule_reference(info,counts,labels,out)
+        alerts(root,targets,set(),out,normalized=True)
+        return len(targets)
     marked=audit(info,counts,labels,out)
     alerts(root,labels,marked,out)
     return len(marked)
@@ -203,5 +237,8 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('inputs',type=Path)
     parser.add_argument('output',type=Path)
+    parser.add_argument('--reference', choices=('recorded','rules'), default='recorded',
+                        help='Use recorded labels (default) or the non-independent submission reference.')
     args=parser.parse_args()
-    print('Windows requiring review',evaluate(args.inputs,args.output))
+    description = 'Reference windows scored' if args.reference=='rules' else 'Windows requiring review'
+    print(description, evaluate(args.inputs,args.output,reference=args.reference))

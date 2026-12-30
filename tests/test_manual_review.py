@@ -24,12 +24,39 @@ def test_review_flags_use_elapsed_ticks_and_never_correct_answers(tmp_path):
     assert labels["CAM01",600] == initial
 
 
+@pytest.mark.parametrize('enough,recorded,expected', [(69,'yes','no'),(70,'yes','yes'),(90,'no','no')])
+def test_rule_reference_preserves_inputs_and_requires_proximity_review(tmp_path, enough, recorded, expected):
+    counts = {('CAM01',i*100):(200,1,0,enough) for i in range(6)}
+    key = ('CAM01',600)
+    counts[key]=(400,0,2,100)
+    labels={key:dict(density_spike='no',gathering=recorded,counterflow='no')}
+    original = dict(labels[key])
+    result=score.rule_reference({'CAM01':(50,0)},counts,labels,tmp_path)
+    assert result[key]==dict(density_spike='yes',gathering=expected,counterflow='yes')
+    assert labels[key]==original
+    score.write(tmp_path/'alert_flags.csv',[dict(camera_id='CAM01',start_tick=600,split='test',
+        status='scored',isolated='True',rule_active='False',flag='True')])
+    score.alerts(tmp_path,result,set(),tmp_path,normalized=True)
+    rows=score.read(tmp_path/'34_alert_scores.csv')
+    assert {r['scope'] for r in rows}=={'rule_normalized_not_independent'}
+    assert len(rows)==24
+    assert next(r for r in rows if r['camera_id']=='ALL' and r['method']=='union')['tp']=='1'
+    labels[key]['gathering']='uncertain'
+    with pytest.raises(ValueError, match='resolved labels'):
+        score.rule_reference({'CAM01':(50,0)},counts,labels,tmp_path)
+
+
 def test_uncertain_never_becomes_negative(tmp_path):
     alerts = {("CAM01",17400):dict(density_spike="no",gathering="uncertain",counterflow="no")}
     score.write(tmp_path/"alert_flags.csv", [dict(camera_id="CAM01",start_tick=17400,split="test",
                 status="scored",isolated="True",rule_active="False",flag="False")])
     score.alerts(tmp_path, alerts, set(), tmp_path)
     assert all(r["n"]=="0" for r in score.read(tmp_path/"34_alert_scores.csv"))
+
+
+def test_preliminary_model_export_is_not_a_human_reviewer():
+    with pytest.raises(ValueError):
+        server.text_name("automated_model_review")
 
 
 def test_change_points_and_duplicate_crossing_times():

@@ -37,7 +37,7 @@ Huấn luyện hoàn tất 20 epoch trong khoảng 402 giây. Epoch 20 đạt mA
 
 ## Phương pháp
 
-Ngày 15/12/2026, Codex AI duyệt nhãn V7 cho thí nghiệm. Bộ ảnh lấy từ cùng một phiên quay tại một quảng trường. Mỗi camera có 28 ảnh train, 6 validation và 6 test, với khoảng cách thời gian tối thiểu 11,2 giây giữa các tập. Tổng cộng có 196 ảnh train với 6.540 hộp, 42 ảnh validation với 1.634 hộp và 42 ảnh test với 1.708 hộp.
+Ngày 15/12/2026, hệ thống tự động duyệt nhãn V7 cho thí nghiệm. Bộ ảnh lấy từ cùng một phiên quay tại một quảng trường. Mỗi camera có 28 ảnh train, 6 validation và 6 test, với khoảng cách thời gian tối thiểu 11,2 giây giữa các tập. Tổng cộng có 196 ảnh train với 6.540 hộp, 42 ảnh validation với 1.634 hộp và 42 ảnh test với 1.708 hộp.
 
 YOLO11s và chính YOLO26n đã góp phần tạo nhãn ban đầu. Các lượt rà bổ sung dùng ảnh gốc, video, góc khác và cả RetinaNet. Việc chấm trên nhãn do AI duyệt có thể thiên lệch do model và nhãn cùng bỏ sót người hoặc cùng mắc lỗi. Cần một lượt rà độc lập của con người và một phiên quay khác để kiểm tra khả năng khái quát. Sáu ảnh mỗi camera là mẫu nhỏ và có thể chứa cùng người ở nhiều thời điểm.
 

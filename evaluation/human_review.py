@@ -48,7 +48,7 @@ def one(values, field):
 
 def identify(data):
     name = one({r["reviewer"].strip().casefold() for r in data}, "reviewer")
-    if re.search(r"\b(ai|codex|chatgpt|dot-ai)\b", name):
+    if re.search(r"\b(ai|codex|chatgpt|dot-ai)\b|^automated_model_", name):
         raise ValueError("AI review cannot be submitted as human")
     for r in data:
         stamp = date.fromisoformat(r["date_yyyy_mm_dd"])

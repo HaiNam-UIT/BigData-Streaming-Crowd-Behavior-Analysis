@@ -51,7 +51,7 @@ def read_human(folder):
     events = pd.read_csv(folder / EVENTS)
     for table in (photos, clips, events):
         names = table.reviewer.astype("string").fillna("").str.strip().str.lower()
-        if names.isin(["", "codex-ai"]).any():
+        if names.isin(["", "codex-ai", "codex ai", "dot-ai", "chatgpt"]).any() or names.str.startswith("automated_model_").any():
             raise ValueError("Cần người kiểm tra ghi tên cho từng mẫu")
     if not clips.reviewed.eq("yes").all():
         raise ValueError("Còn clip chưa xem xong")

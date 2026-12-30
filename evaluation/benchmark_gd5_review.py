@@ -1,4 +1,4 @@
-"""Provisional AI-reviewed GD5 scores, separate from adjudicated score_gd54."""
+"""Provisional model-reviewed GD5 scores, separate from adjudicated score_gd54."""
 import json
 from hashlib import sha256
 from itertools import product
@@ -101,7 +101,7 @@ def report(rows):
         other = rows.copy()
         other.loc[mask, "target"] = list(values)
         scenarios["/".join(values)] = summarize(other)
-    return dict(source="AI review only", original=summarize(rows[rows.original_complete]),
+    return dict(source="Automated model review only, historical reference before manual Task 34", original=summarize(rows[rows.original_complete]),
                 complete_segments_only=summarize(rows[~rows.sample_id.isin(rows.loc[mask, "sample_id"])]),
                 reviewed=summarize(valid), resolved_segments=int(rows.groupby("sample_id").target.apply(
                     lambda x: not x.eq("uncertain").any()).sum()),

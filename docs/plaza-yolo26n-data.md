@@ -2,7 +2,7 @@
 
 Ngày 15/12/2026 · Nhánh `data/yolo26n-crowd-occlusion` · [Benchmark trước khi fine-tune](benchmark-yolo.md)
 
-Bộ ảnh bổ sung gồm 280 khung hình gốc 1920 × 1080 từ phiên `session_001`. Mỗi camera đóng góp 28 ảnh train, 6 ảnh val và 6 ảnh test. Codex AI đã duyệt V7 với 9.882 hộp để fine-tune YOLO26n. Chưa có người kiểm chứng nhãn độc lập. Xem [lịch sử rà nhãn](duyet-bbox.md).
+Bộ ảnh bổ sung gồm 280 khung hình gốc 1920 × 1080 từ phiên `session_001`. Mỗi camera đóng góp 28 ảnh train, 6 ảnh val và 6 ảnh test. Quy trình tự động đã duyệt V7 với 9.882 hộp để fine-tune YOLO26n. Chưa có người kiểm chứng nhãn độc lập. Xem [lịch sử rà nhãn](duyet-bbox.md).
 
 [Danh sách 280 ảnh](plaza-yolo26n-manifest.csv) · [Kết quả kiểm tra](plaza-yolo26n-audit.json)
 

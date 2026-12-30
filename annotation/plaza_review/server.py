@@ -83,7 +83,7 @@ def text_name(value):
     name = unicodedata.normalize('NFC',' '.join(value.split()))
     check(1<=len(name)<=60 and name[0].isalnum() and all(c.isalnum() or c in ' -_.' for c in name),
           'Nhập tên người ghi, bắt đầu bằng chữ hoặc số.')
-    check(not re.search(r'\b(ai|codex|chatgpt|dot-ai)\b',name,re.I), 'Cần tên người đếm.')
+    check(not re.search(r'\b(ai|codex|chatgpt|dot-ai)\b|^automated_model_',name,re.I), 'Cần tên người đếm.')
     return name
 
 def forecast(row):
