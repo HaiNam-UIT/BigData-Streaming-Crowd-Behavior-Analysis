@@ -55,9 +55,33 @@ def test_changed_data_stops_before_staging(tmp_path, monkeypatch, file):
 def test_missing_file_stops_before_staging(tmp_path, monkeypatch):
     files = tiny_package(monkeypatch)
     del files['base/17']
-    with pytest.raises(KeyError, match='base/17'):
+    with pytest.raises(ValueError, match='Download incomplete, missing base/17'):
         check.stage(files.__getitem__, tmp_path / 'out')
     assert not (tmp_path / 'out').exists()
+
+
+@pytest.mark.parametrize('zipped', [True, False])
+def test_split_drive_download_names_missing_file(tmp_path, monkeypatch, zipped):
+    files = tiny_package(monkeypatch)
+    del files['base/17']
+    source = tmp_path / 'source'
+    if zipped:
+        with zipfile.ZipFile(source, 'w') as archive:
+            for path, content in files.items():
+                archive.writestr('SE363_NHOM19/' + path, content)
+    else:
+        for path, content in files.items():
+            (source / path).parent.mkdir(exist_ok=True, parents=True)
+            (source / path).write_bytes(content)
+    with pytest.raises(ValueError, match='Download incomplete, missing base/17'):
+        check.stage_download(source, tmp_path / 'out')
+    assert not (tmp_path / 'out').exists()
+
+
+def test_wrong_folder_is_explained(tmp_path):
+    (tmp_path / 'SE363_NHOM19').mkdir()
+    with pytest.raises(ValueError, match='pass the SE363_NHOM19 folder itself'):
+        check.stage_download(tmp_path, tmp_path / 'out')
 
 
 @pytest.mark.parametrize('name', ['../x', '/abs', r'C:\x', 'a/../b'])

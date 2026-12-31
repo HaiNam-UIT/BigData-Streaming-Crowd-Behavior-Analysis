@@ -371,7 +371,7 @@ Kết quả GRU này thuộc thử nghiệm trước GD5.1. Cần đo lại trê
   - [x] Chạy toàn phiên V7 trên 7 camera. Đối chiếu 1.421 điểm số, 68 đợt AI và 62 cảnh báo theo luật. Đo thời gian chấm điểm và xử lý lô.
   - [x] [Rà tự động sơ bộ trên 243/245 cửa sổ](docs/gd5-test-audit.md). Đây là kết quả lịch sử trước Task 34.
   - [x] [Chấm Task 34 trên 245 đoạn](docs/manual-review.md). F1 kết hợp là 25,23% theo nhãn đã ghi và 70,27% theo tham chiếu chuẩn hóa dùng cho đối chiếu nội bộ.
-  - [x] [Đối chiếu cảnh báo và kiểm tra bộ nộp, Task 39, 40, 42](docs/manual-review.md#kiem-tra-bo-nop). Sau rà video có hỗ trợ, F1 kết hợp là 76,47% theo đoạn và 80,00% theo đợt trên cùng dữ liệu.
+  - [x] [Đối chiếu cảnh báo và kiểm tra bộ nộp, Task 39, 40, 42](docs/manual-review.md#kiem-tra-bo-nop). Sau rà video có hỗ trợ, F1 kết hợp là 76,47% theo đoạn và 80,00% theo đợt trên cùng dữ liệu. Mức tăng từ 70,27% lên 76,47% do thay đổi nhãn tham chiếu, dự đoán giữ nguyên. Chưa có người thứ hai xác minh độc lập 5 đoạn đã rà.
   - [ ] Chấm precision, recall và F1 trên nhãn sự kiện đã phân xử. Giữ luật làm nguồn cảnh báo trong lúc chờ.
 - [ ] **GD5.5 · Ngoài MVP** Thử Person Re-ID và Global ID khi có nhãn liên kết xuyên camera.
 

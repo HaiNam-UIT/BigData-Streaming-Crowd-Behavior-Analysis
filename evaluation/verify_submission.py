@@ -37,8 +37,15 @@ def manifest(blob):
     return entries
 
 
-def stage(read, target):
+def stage(read_file, target):
     """Copy only hash-verified files. Unrelated teammate files never enter the replay."""
+    def read(name):
+        try:
+            return read_file(name)
+        except (KeyError, FileNotFoundError):
+            raise ValueError(f'Download incomplete, missing {name}. If Drive split it into several ZIPs, '
+                             'extract them all into one folder and pass its SE363_NHOM19 folder') from None
+
     verified = {name: checked(read(name), pin, name) for name, pin in PINS.items()}
     updates = manifest(verified[INDEX])
     verified[BASE] = checked(read(BASE), updates[BASE], BASE)
@@ -56,7 +63,10 @@ def stage(read, target):
 
 
 def stage_download(source, target):
+    wrong_source = 'Download SE363_NHOM19 with both 06 and 07, including Task 42'
     if source.is_dir():
+        if not (source / INDEX).is_file():
+            raise ValueError(f'{wrong_source}, and pass the SE363_NHOM19 folder itself')
         stage(lambda name: (source / name).read_bytes(), target)
         return
     with zipfile.ZipFile(source) as archive:
@@ -65,7 +75,7 @@ def stage_download(source, target):
             raise ValueError('Repeated ZIP entry')
         prefix = '' if INDEX in names else 'SE363_NHOM19/'
         if prefix + INDEX not in names:
-            raise ValueError('Download SE363_NHOM19 with both 06 and 07, including Task 42')
+            raise ValueError(wrong_source)
         stage(lambda name: archive.read(prefix + name), target)
 
 
