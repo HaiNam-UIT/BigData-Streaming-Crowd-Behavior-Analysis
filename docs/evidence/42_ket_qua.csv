@@ -1,0 +1,15 @@
+﻿muc,loai_kiem_tra,ket_qua,doi_chieu
+Bộ nộp,SHA-256,DAT,193 tệp trong hai danh sách. Bảng kết quả được đối chiếu riêng.
+01 · Task 1,Tính lại và đối soát,DAT,"6 CSV gốc, 210 ảnh, 21 clip, ICC, kappa, ghép lượt và quyết định đã lưu."
+02 · V2,Đối soát,DAT,280 ảnh tách theo camera và mã băm trọng số V2. Không huấn luyện lại.
+03 · Task 27,Tính lại,DAT,"7 bảng đếm vùng, mật độ và qua vạch từ dự đoán đã lưu."
+03 · H,Tính lại,DAT,"Ghép sự kiện G/H, điểm và kiểm tra hồi quy từ bản ghi đã lưu."
+04 · Spark,Đối soát,DAT,"35 phút, 210 mốc, 146.999 ảnh và P95 hiển thị. Không bật dịch vụ."
+05 · Task 33–34,Tính lại,DAT,"ZIP gốc, 14 CSV nhãn và 6 bảng dự báo, cảnh báo từ dự đoán đã lưu."
+06–07 · Task 35–37,Tính lại và đối soát,DAT,"Ngày gán, 90 đoạn đối chiếu, 5 đoạn rà, điểm cảnh báo và H trong cùng phiên."
+06 · Task 39,Tính lại,DAT,4 bảng khớp với tệp đã nộp.
+06 · Task 40,Tính lại,DAT,5 bảng khớp với tệp đã nộp.
+08 · Task 28,Tính lại,DAT,Đối chiếu MOT20 từ sự kiện lưu sẵn.
+08 · 07_Canh_bao_theo_dot,Tính lại,DAT,7 tệp khớp dữ liệu phụ lục.
+08 · 09_Uoc_tinh_quy_mo,Tính lại,DAT,2 tệp khớp dữ liệu phụ lục.
+08 · Chuyển vùng và PR,Đối soát,DAT,Đếm ca chuyển vùng theo từng phần và đọc trạng thái PR #7 đã lưu.
