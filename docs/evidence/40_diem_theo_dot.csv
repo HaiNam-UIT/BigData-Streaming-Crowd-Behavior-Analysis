@@ -1,0 +1,4 @@
+﻿method,reference_events,alarm_events,tp,fp,fn,precision,recall,f1,duplicate,isolated_fp,median_first_s,covered_s,reference_s
+rules,13,8,8,0,5,1.0,0.6153846153846154,0.7619047619047619,0,0,0.0,80,180
+forest,13,8,6,2,7,0.75,0.46153846153846156,0.5714285714285714,1,1,0.0,90,180
+union,13,12,10,2,3,0.8333333333333334,0.7692307692307693,0.8,1,1,0.0,130,180

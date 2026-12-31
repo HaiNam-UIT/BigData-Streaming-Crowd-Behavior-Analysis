@@ -16,7 +16,9 @@ python -m pytest -q tests/test_official_h.py::test_detail_integration_and_clock 
 
 ## Mẫu đối chiếu Spark trước bản H
 
-Bảng đối chiếu trong gói nộp riêng của nhóm áp dụng cho worker cũ. Khi đổi sang H, tạo bảng mới trên cùng đầu vào với Flink. Phát 620 lô từ tick 0, 10 lô mỗi giây. Đối chiếu từng trường theo camera ở phút UTC đầu, dùng 20 lô cuối để xác nhận. Không so mã phiên, mã lô hoặc thứ tự phần tử trong danh sách vạch. Kết quả tham chiếu lấy từ ba phiên Spark đã đối chiếu với Kafka, PostgreSQL và Parquet. Trong gói nộp, bảng nằm tại `10_kiem_chung/audit/minute_reference.csv`.
+[Bảng Spark một phút](evidence/minute_reference.csv) chứa 7 dòng của worker trước H. Dùng bảng để xem cấu trúc các trường và cách cộng theo phút. Khi chuyển sang H, tạo bảng đối chứng mới từ cùng bản ghi Kafka mà Flink đọc. Phát 620 lô từ tick 0, 10 lô mỗi giây. Đối chiếu từng trường theo camera ở phút UTC đầu, dùng 20 lô cuối để xác nhận. Bỏ qua mã phiên, mã lô và thứ tự phần tử trong danh sách vạch. Bảng lịch sử lấy từ ba phiên Spark đã đối chiếu với Kafka, PostgreSQL và Parquet.
+
+[Cách kiểm tra bộ nộp ngày 31/12](manual-review.md#kiem-tra-bo-nop) dùng dữ liệu đã lưu. Lưu kết quả chạy Flink riêng trong `04_HIEU_NANG_THOI_GIAN_THUC/Flink/<ma_phien>/`. Để đối chiếu cảnh báo trên cùng khoảng Plaza, ghép theo `camera_id` và `start_tick` của cửa sổ 10 giây. Giữ riêng cờ luật và cờ Isolation Forest. Cờ kết hợp là phép OR. Chỉ so điểm giữa hai lần chạy khi trùng cả đầu vào, mốc thời gian và phiên bản nhãn.
 
 ## 1 · Điểm bắt đầu
 
